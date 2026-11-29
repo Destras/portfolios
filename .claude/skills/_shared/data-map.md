@@ -41,6 +41,10 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 | `now.*` | `/now` page, see `/now` below | |
 | `uses.*` | `/uses` page, see `/uses` below | |
 
+## Typed counts
+
+List lengths are tuple-typed in `src/i18n/types.ts`: `home.facts` 3, `uses.rows` 6, `now.building` 1, `now.learning` 1, `now.offline` 3, `now.films` 3. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails.
+
 ## Work: projects and experience
 
 | Fact | File | Key / shape |
@@ -63,7 +67,7 @@ A theme touches exactly these places; everything else derives.
 
 | Step | File | Rule |
 |---|---|---|
-| CSS | `src/styles/themes/<id>.css` | Copy the structure of `salvia.css`: selector `:root[data-theme="<id>"]`, all color tokens as `light-dark(day, night)`, plus `--swatch-<id>`. Auto-imported via `import.meta.glob`. |
+| CSS | `src/styles/themes/<id>.css` | Copy `brasa.css` (the non-default template; `salvia.css` is the default and carries a bare `:root,` that a new theme must not have). Block 1: selector `:root[data-theme="<id>"]` with all color tokens as `light-dark(day, night)`. Block 2: a separate bare `:root { --swatch-<id>: light-dark(...) }` outside the data-theme selector, so the swatch exists whichever theme is active. Only the default theme's block 1 has `:root,` in front. Auto-imported via `import.meta.glob`. |
 | Registry | `src/scripts/appearance.ts` `THEMES` | Add `{ id, name }`. `id` matches `THEME_ID_PATTERN` (`^[a-z][a-z0-9-]*$`). Order = selector order. |
 | Default | same `THEMES` | `DEFAULT_THEME` is `THEMES[0]`. To make a theme default: move it first in `THEMES` AND give its CSS the bare `:root,` selector (and remove the bare `:root,` from the old default). |
 | Contrast table | `src/data/styleguide.ts` `contrast` | One `{ theme: '<Name>', rows }` entry per theme: rows `[pair, required, day ratio, night ratio]` for text/bg, text-muted/bg, text/surface, accent/bg, accent-hover/bg, focus/bg. Compute real ratios. |
@@ -80,9 +84,7 @@ Remove a theme: reverse every step; it cannot be the default.
 | Update date, machine form | `src/components/pages/NowPage.astro` | `NOW_UPDATED_ISO` (`YYYY-MM-DD`). |
 | Update date, shown | `es.ts`, `en.ts` | `now.updated.{label,date,place}`. `place` = where the owner is. |
 | Footer date | `es.ts`, `en.ts` | `site.footer.updated`. |
-| Page copy | `es.ts`, `en.ts` | `now.meta.{title,description}`, `now.title`, `now.work.{heading,body}`, `now.building`, `now.learning`, `now.offline`, `now.films`, `now.openTo` (`heading` plus `items` or `body`), `now.closing` (inline link to nownownow.com/about). Item shape: `NowItem`, `ExternalLink`, `InlineLink` in `src/i18n/types.ts`.
-
-Tuple lengths are typed: `building`/`learning` 1 item, `offline` 3, `films` 3, `uses.rows` 6, `home.facts` 3. Changing a count means editing `src/i18n/types.ts` first, or `npm run check` fails. |
+| Page copy | `es.ts`, `en.ts` | `now.meta.{title,description}`, `now.title`, `now.work.{heading,body}`, `now.building`, `now.learning`, `now.offline`, `now.films`, `now.openTo` (`heading` plus `items` or `body`), `now.closing` (inline link to nownownow.com/about). Item shape: `NowItem`, `ExternalLink`, `InlineLink` in `src/i18n/types.ts`. Counts: see Typed counts. |
 
 Every `/now` update changes four things: `NOW_UPDATED_ISO`, `now.updated.date` (es+en), `site.footer.updated` (es+en), and the changed copy.
 
