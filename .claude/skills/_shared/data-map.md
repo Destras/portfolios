@@ -51,15 +51,15 @@ List lengths are tuple-typed in `src/i18n/types.ts`: `home.facts` 3, `uses.rows`
 |---|---|---|
 | Experience rows | `src/data/experiences.json` | Array, one object per row, `id` unique. |
 | Project rows | `src/data/projects.json` | Same shape plus `name`, `status`, `stakeholders`. |
-| Row fields | schema in `src/content.config.ts` | Localized `{es,en}`: `role`, `start`, `end`, `summary`, `metaDescription?`, `slug?`. Plain: `startIso` (`YYYY-MM`), `endIso` (`null` = ongoing), `stack?`. Missing translation fails the build. |
-| Detail body | `src/content/{experiences,projects}/{es,en}/<id>.md` | File name = `id`. Shape: `## Context`, then `## Highlights` with `###` per piece (decision, why, outcome, bold lead-ins). |
+| Row fields | schema in `src/content.config.ts` | Experiences: `org` (plain string). Projects: `name` (localized), `status?`, `stakeholders?` (localized). Both, localized `{es,en}`: `role`, `start`, `end`, `summary`, `metaDescription`, `slug?`. Plain: `startIso` (`YYYY-MM`), `endIso` (`null` = ongoing), `stack?`. `metaDescription` is optional in the schema but effectively required: `tests/dist.test.mjs` needs 120-160 chars on every detail page, and the fallback (`summary`) is usually shorter. Missing translation fails the build. |
+| Detail body | `src/content/{experiences,projects}/{es,en}/<id>.md` | File name = `id`. No frontmatter. Shape: ES `## Contexto` then `## Proyectos destacados`; EN `## Context` then `## Highlighted projects`; `###` per piece (decision, why, outcome, bold lead-ins). |
 | Featured on home | `src/data/home.ts` `featuredRefs` | Ordered `{ kind: 'projects'|'experiences', id, ...t.home.work.<key>? }`. |
-| Home override | `home.work.<key>` in `es.ts`, `en.ts` | Add only when the home row needs different `org`/`summary`. |
+| Home override | `home.work.<key>` in `es.ts`, `en.ts`, typed in `src/i18n/types.ts` | Add only when the home row needs different `org`/`summary`. Each key must also be declared `<key>: WorkOverride;` under `home.work` in `types.ts` (only `clinical` today), or `npm run check` fails. |
 | Detail URL bases | `src/i18n/routeMap.ts` `detailBases` | Fixed per kind (`projects`, `experience`/`experiencia`). Edit only for a new kind. |
 | Detail slug | row `slug` field, resolved by `detailSlugs` in `src/i18n/routes.ts` | Omit `slug` and the URL uses `id`. |
 | Renamed or removed URL | `public/_redirects` | Add `old new 301` lines, both locales. |
 
-Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` entry, its `home.work.<key>`, and add a redirect if it was live.
+Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` entry, its `home.work.<key>` in both dictionaries and its `<key>: WorkOverride` line in `types.ts`, and add a redirect if it was live.
 
 ## Theme registration
 

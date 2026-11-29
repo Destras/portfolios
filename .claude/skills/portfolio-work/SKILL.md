@@ -59,17 +59,17 @@ Pasamos la lista de pedidos a paginación en el servidor, en vez de cachear todo
 
 EN uses `## Context`, `## Highlighted projects`, and the lead-ins `**Why:**`, `**Trade-off:**`, `**Outcome:**`. One `###` per piece of work; drop a lead-in the forker has no answer for rather than inventing one.
 
-**Write** after approval: the JSON row (append; the projects page sorts by `startIso`), both `.md` bodies. Projects also carry localized `name`, and `status` / `stakeholders` when given. Add `slug` only when a locale's slug differs from the id, and then give both locales.
+**Write** after approval: append the JSON row (array position doesn't matter: the projects page sorts by `startIso`), and both `.md` bodies. Edit JSON and TypeScript files in place, matching their existing formatting (tabs, inline `stack` arrays); never re-serialize a whole file. Projects also carry localized `name`, and `status` / `stakeholders` when given. Add `slug` only when a locale's slug differs from the id, and then give both locales.
 
-**Feature it?** Ask: "Should it appear on the home, under Featured work?" If yes, show the current featured order and ask where it goes. Then ask whether the home should show it with different wording than the list (a different organization label or a longer summary). If yes, draft that wording in both languages, get approval, and write the override: a camelCase key under `home.work` in both dictionaries, the same key typed as `WorkOverride` in `home.work` of `src/i18n/types.ts` (or `npm run check` fails), and the `...t.home.work.<key>` spread on the entry in `featuredRefs`.
+**Feature it?** Ask: "Should it appear on the home, under Featured work?" If yes, show the current featured list numbered (projects and experiences together, 1 = first on the home) and ask which position it takes. Then ask whether the home should show it with different wording than the list (a different organization label or a longer summary). If yes, draft that wording in both languages, get approval, and write the override: a camelCase key under `home.work` in both dictionaries, the same key typed as `WorkOverride` in `home.work` of `src/i18n/types.ts` (or `npm run check` fails), and the `...t.home.work.<key>` spread on the entry in `featuredRefs`.
 
 ## 3. Edit
 
-Show the entry's current facts and body in the forker's language and ask what changed. Apply each change to both locales together: a changed ES summary gets a new EN translation, shown for approval; a changed date updates both display months and the ISO month. Leave everything they didn't mention untouched, bodies included. The id and file names never change. Change a slug only when the forker asks for a different address; if the site is already published, add the redirect as in **Remove**.
+Show the entry's current facts and body in the forker's language and ask what changed. Apply each change to both locales together: a changed ES summary gets a new EN translation, shown for approval; a changed date updates both display months and the ISO month. Leave everything they didn't mention untouched, bodies included. The id and file names never change. Change a slug only when the forker asks for a different address. If the site is already published, append to `public/_redirects`, for each locale whose slug changed, old address → new address, `301`, with and without trailing slash.
 
 ## 4. Remove
 
-Confirm first: "This deletes <name> and its detail page in both languages. Continue?" Then delete, per the data map: the JSON row, both bodies, its `featuredRefs` entry, its `home.work.<key>` override in both dictionaries plus that key in `src/i18n/types.ts`.
+Confirm first: "This deletes <name> and its detail page in both languages. Continue?" Then delete with per-key edits, per the data map (never `git checkout`/`git restore`, which would also undo unrelated changes): the JSON row, both bodies, its `featuredRefs` entry, its `home.work.<key>` override in both dictionaries plus that key in `src/i18n/types.ts`.
 
 Ask: "Is your site already published?" Only on yes, append to `public/_redirects`, for each locale, the removed detail address (with and without trailing slash) → that locale's projects page, `301`, and retarget any existing line whose target was the removed address. On no, add nothing.
 
@@ -81,7 +81,7 @@ Show the featured list numbered; ask for the new order (they may also add or dro
 
 ## 6. Projects page description
 
-When the set of organizations and projects on the page changed (an add, a remove, a renamed entry), regenerate `projects.meta.description` in both dictionaries: the owner's name and job title from `src/data/site.ts`, then the organizations and projects currently on the page, 120–155 characters. Show both locales and wait for approval.
+Regenerate `projects.meta.description` in both dictionaries only when the set of entries on the page changed (an add, a remove, a renamed entry). Keep the current text's opening (owner name and job title, worded as today), then name the featured entries in home order, then the others while the text stays within 120–155 characters. If the new set equals an earlier one, the result may equal the earlier text. Show both locales and wait for approval.
 
 ## 7. Verify
 
@@ -89,7 +89,7 @@ Once, after the forker has nothing else to change, run the data map's verificati
 
 ## Success checks
 
-Replace `<kind>` (`experiences` or `projects`), `<id>`, and the slugs. Detail bases: experiences `es/experiencia`, `en/experience`; projects `es/proyectos`, `en/projects`.
+Replace `<kind>` (`experiences` or `projects`), `<id>`, and the slugs. `<base-es>`/`<base-en>` are bare segments (`detailBases` in `src/i18n/routeMap.ts`): experiences `experiencia`/`experience`, projects `proyectos`/`projects`. Slugs default to `<id>`.
 
 After an add or edit:
 
@@ -107,5 +107,5 @@ After a remove:
 grep -rn "<id>" src/   # expect no output (owner ids like harness also appear as examples in code comments; ignore those)
 test ! -e src/content/<kind>/es/<id>.md && test ! -e src/content/<kind>/en/<id>.md
 npm run check && npm test && npm run build && npm run test:dist
-test ! -e dist/es/<base-es>/<slug-es>/index.html
+test ! -e dist/es/<base-es>/<slug-es>/index.html && test ! -e dist/en/<base-en>/<slug-en>/index.html
 ```
