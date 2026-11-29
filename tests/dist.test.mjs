@@ -167,7 +167,10 @@ test('CV, when the owner has one, is built and linked from home', { skip: !site.
 	for (const l of locales) assert.ok(readDist(`${l}/index.html`).includes(`href="${site.cvHref}"`), l);
 });
 
-const astroConfig = readFileSync(join(root, 'astro.config.mjs'), 'utf8');
+// Comments are stripped so one never counts as config. `//` only counts at a line start or after whitespace, which spares URLs.
+const astroConfig = readFileSync(join(root, 'astro.config.mjs'), 'utf8')
+	.replace(/\/\*[\s\S]*?\*\//g, '')
+	.replace(/(^|\s)\/\/.*$/gm, '$1');
 const insightsHosts = ['https://cloudflareinsights.com', 'https://static.cloudflareinsights.com'];
 
 const sha256 = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
