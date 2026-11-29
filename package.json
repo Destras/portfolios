@@ -13,7 +13,7 @@
     "check": "astro check",
     "preview:cf": "astro build && wrangler dev",
     "deploy": "astro build && wrangler deploy",
-    "test": "node --test \"src/**/*.test.mjs\"",
+    "test": "node --test \"src/**/*.test.mjs\" \".claude/skills/**/*.test.mjs\"",
     "test:dist": "node --test tests/dist.test.mjs"
   },
   "dependencies": {
