@@ -27,6 +27,11 @@ const detailRows = Object.entries(rows).flatMap(([kind, list]) => list.filter((r
 const detailFile = (kind, row, locale) => `${locale}/${detailBases[kind][locale]}/${rowSlug(row, locale)}/index.html`;
 const detailUrl = (kind, row, locale) => `${site.url}/${locale}/${detailBases[kind][locale]}/${rowSlug(row, locale)}/`;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// featuredRefs entries ({ kind, id }) in order, parsed from src/data/home.ts (it imports .astro types, so it is not imported here).
+const featured = [...readFileSync(join(root, 'src/data/home.ts'), 'utf8').matchAll(/\{\s*kind:\s*'(projects|experiences)',\s*id:\s*'([^']+)'/g)].map(([, kind, id]) => ({
+	kind,
+	row: rows[kind].find((r) => r.id === id),
+}));
 
 
 /** A file of the build, by its path relative to dist/. Throws if it doesn't exist. */
@@ -128,7 +133,7 @@ test('detail pages with a translated slug cross-link both ways', () => {
 test('_redirects, if present, holds only permanent or temporary redirects', () => {
 	if (!existsSync(join(dist, '_redirects'))) return;
 	const lines = readDist('_redirects').split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'));
-	for (const l of lines) assert.match(l, /^\S+ \S+ 30[18]$/, l);
+	for (const l of lines) assert.match(l, /^\S+ \S+ 30[1278]$/, l);
 });
 
 test('home uses one positioning label and shows availability', () => {
@@ -139,6 +144,20 @@ test('home uses one positioning label and shows availability', () => {
 		assert.ok(decode(html).includes(t.home.title), `${l}: h1 text`);
 		assert.match(html, /<h1[ >]/, l);
 		assert.ok(decode(html).includes(t.home.availability), `${l}: availability`);
+	}
+});
+
+test('home links every featured entry with a detail page, in featuredRefs order', { skip: featured.length === 0 && 'no featured entries' }, () => {
+	for (const { row } of featured) assert.ok(row, 'a featuredRefs id has no row in src/data/*.json');
+	for (const l of locales) {
+		const html = readDist(`${l}/index.html`);
+		let from = 0;
+		for (const { kind, row } of featured.filter(({ kind, row }) => hasBody(kind, row))) {
+			const href = `href="/${l}/${detailBases[kind][l]}/${rowSlug(row, l)}/"`;
+			const at = html.indexOf(href, from);
+			assert.ok(at >= 0, `${l}: ${href} missing, or out of featuredRefs order`);
+			from = at + href.length;
+		}
 	}
 });
 
@@ -209,4 +228,12 @@ test('colophon names the real host', () => {
 		assert.ok(!html.includes('Netlify'), p);
 		assert.ok(html.includes('Cloudflare Workers'), p);
 	}
+});
+
+test('manifest carries the name, the icons, and theme_color from site', () => {
+	const m = JSON.parse(readDist('manifest.webmanifest'));
+	assert.equal(m.name, site.name);
+	assert.deepEqual(m.icons.map((i) => i.src), ['/icon-192.png', '/icon-512.png']);
+	for (const { src } of m.icons) readDist(src.replace(/^\//, ''));
+	assert.equal(m.theme_color, site.themeColor);
 });
