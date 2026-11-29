@@ -25,7 +25,7 @@ Edit TypeScript in place with the Edit tool (not `sed -i`), matching the existin
 - **Note** is one opinionated line on why they use it, not a spec. A note that is a spec ("16 GB RAM, 512 GB SSD") gets one question back: "Why does that matter to you?" Notes are translated.
 - **Lead** also serves as the meta description: `uses.meta.description` is the lead, word for word, in each locale. The title, table caption, and column headers stay as they are unless the forker asks.
 
-A row order is the display order. There is no upper or lower bound on rows beyond at least one.
+A row order is the display order. Rows are zero or more: zero shows the lead alone, with no table.
 
 ## 1. Show the current state, pick the mode
 

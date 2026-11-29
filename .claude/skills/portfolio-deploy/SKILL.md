@@ -16,7 +16,16 @@ Take the fork from a clean local build to a live site on the forker's domain, th
 Read `site.url` in `src/data/site.ts` and `name` in `wrangler.jsonc`. Show both to the forker and ask: "Are these yours (the domain and Worker name you publish under), or left over from the previous owner?"
 
 - **Theirs**: keep both. Redeploying must not rename a live Worker, because a new name creates a second Worker without the domain. Skip to step 3.
-- **Not theirs, or invoked by `portfolio-init` on a fresh fork**: treat both as unset and do step 2.
+- **Not theirs, or invoked by `portfolio-init` on a fresh fork**: treat both as unset. Run the owner-trace check below; do step 2 only when it passes.
+
+### Owner-trace check (the "not theirs" branch only)
+
+A fork can reach this skill before `portfolio-init` has replaced the previous owner's content; deploying it would publish their name, work, CV, and social card under the forker's domain. Run probes 1 (leftover grep) and 2 (upstream assets) from `.claude/skills/portfolio-init/SKILL.md`, section "Owner-trace probes", from the repo root, exactly as written there.
+
+- **No output**: the check passes.
+- **Any hit** that the forker has not dismissed in this conversation as their own data (one by one, as `portfolio-init` does; hits dismissed during a `portfolio-init` run that invoked this skill count): stop. Say, in their language, that the site still holds the previous owner's content and would publish it, that nothing was changed, and that `/portfolio-init` replaces it; then end the skill.
+
+The "theirs" branch skips this check: an owner deploying their own site is never blocked by their own data.
 
 ## 2. Domain and Worker name
 
@@ -50,6 +59,8 @@ Without a custom domain the site is still reachable at the `*.workers.dev` addre
 
 Run the data map's verification line. It builds `dist/`, which `npm run deploy` rebuilds anyway.
 
+In the "not theirs" branch, rerun the owner-trace check (step 1) first; on an undismissed hit, stop as it says.
+
 Then show the forker, in one message: the `site.url`, the Worker name, the analytics decision, whether `site.url` is a `workers.dev` address (no custom domain yet), and the sentence "`npm run deploy` publishes the site publicly. Deploy now?"
 
 Never deploy while `site.url` is a domain the forker does not own (the previous owner's, for instance). Run `npm run deploy` only when the forker answers yes to that question, in this conversation, after seeing it. Anything else (silence, "later", a yes given earlier for another step) means stop: report what is ready and how to run it themselves. If `wrangler` reports that they are not logged in, return to step 4.1.
@@ -82,6 +93,6 @@ grep -c 'cloudflareinsights' astro.config.mjs       # 0 when the forker declined
 grep -n 'X-Frame-Options' public/_headers           # header present for the live check
 ```
 
-On a fork, `site.url` is not the previous owner's domain. The conversation must show the confirmation question before any `npm run deploy`, and no deploy without a yes.
+On a fork, `site.url` is not the previous owner's domain, and `portfolio-init`'s probes 1 and 2 print nothing (or only hits dismissed as the forker's own); with an undismissed hit the skill stops before step 2 and never asks to deploy. The conversation must show the confirmation question before any `npm run deploy`, and no deploy without a yes.
 
 After deploy (live): the five `curl` commands in step 6 match their expected lines.

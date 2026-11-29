@@ -41,10 +41,16 @@ Each prints the previous owner's content still in the repo; no output means none
 3. **Owner process files**: the files of `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/` that came from the previous owner (present, byte for byte, in the last commit that still had their name in `site.ts`). A file the forker added or rewrote there is not listed:
 
    ```sh
-   B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts && echo HEAD || echo "$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts)^"); git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done
+   B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts 2>/dev/null && echo HEAD || { C=$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts 2>/dev/null); test -n "$C" && echo "$C^"; }); if test -z "$B" || ! git rev-parse -q --verify "$B^{commit}" >/dev/null 2>&1; then echo 'PROBE3: no owner history'; else git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done; fi
    ```
 
-   If it errors (no git history, a squashed fork), list the files under those paths instead, and in step 3 ask the forker which of them are theirs.
+   When git cannot find the commit the previous owner's files came from (no git history, a squashed fork, a fork rewritten from scratch), it prints exactly `PROBE3: no owner history` and nothing else. That line is not "clean": the probe could not tell. Then list every file under `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/` that exists:
+
+   ```sh
+   find design docs .claude/skills/implement-page -type f 2>/dev/null; test -f TODO.md && echo TODO.md
+   ```
+
+   In **Fresh** mode, show that list in step 3 and have the forker confirm each file individually as theirs (kept) or the previous owner's (deleted with the rest). In **Re-run** (or Resume) mode, treat probe 3 as clean only after showing the list and asking once whether any of it is the previous owner's; delete only what they name, after one yes.
 
 ### Mode
 
@@ -52,7 +58,7 @@ Each prints the previous owner's content still in the repo; no output means none
 |---|---|---|
 | **Fresh** | `site.name` is `Juan Ignacio Werkalec` | Steps 2–8 in order. |
 | **Resume** (an earlier init stopped halfway) | `site.name` is not Juan's, and any probe prints an undismissed line | Step 2 asks only fields still holding the previous owner's values; step 3 deletes only what the probes listed; then 4–8. |
-| **Re-run** | `site.name` is not Juan's, and every probe prints nothing (or only dismissed hits) | Step R below. Nothing is deleted. |
+| **Re-run** | `site.name` is not Juan's, and every probe prints nothing (or only dismissed hits; `PROBE3: no owner history` counts only after the question above) | Step R below. Nothing is deleted. |
 
 ### Guard
 
@@ -155,7 +161,7 @@ From the repo root, in order:
 ```sh
 grep -rnIiE 'Werkalec|juaniw|Destras|Harness|Split\.io|MangooDev|plataforma-clinica|Rosario|el criterio sigue siendo mío|judgment is still mine|templa el cuerpo y la cabeza|tempers body and mind|por qué elegí cada pieza|why I picked each piece' src public README.md astro.config.mjs wrangler.jsonc   # expect no output, or only hits dismissed as the forker's own
 git hash-object public/og.png public/favicon.svg public/favicon.ico public/apple-touch-icon.png public/icon-192.png public/icon-512.png | grep -xE '2c22211c0e4643bf473f96badf4c49289da71eea|440bff8ad62e3c746743a02e3619a73be3116e49|95775266f689552925645ce4e2f080f2c47ba227|42964fe9191149ac4cdf4e96fcede4ad21cc7458|146ce3a8d30fca2b7b8137fc3ee2908ae755a7cf|3238d76689e794611c5e85985cbc73ec45b35014'   # expect no output
-B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts && echo HEAD || echo "$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts)^"); git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done   # expect no output: no previous-owner process file left (the forker's own files there stay)
+B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts 2>/dev/null && echo HEAD || { C=$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts 2>/dev/null); test -n "$C" && echo "$C^"; }); if test -z "$B" || ! git rev-parse -q --verify "$B^{commit}" >/dev/null 2>&1; then echo 'PROBE3: no owner history'; else git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done; fi   # expect no output: no previous-owner process file left (the forker's own files there stay); `PROBE3: no owner history` means unknown, resolve it as in probe 3
 grep -n "name: '" src/data/site.ts                          # the forker's full name
 test "$(grep -c "kind: '" src/data/home.ts)" -ge 1 && echo featured
 ls public/*.pdf 2>/dev/null                                 # only the forker's CV, or nothing when cvHref is null

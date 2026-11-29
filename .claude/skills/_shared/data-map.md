@@ -43,7 +43,7 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 
 ## Typed counts
 
-List lengths are tuple-typed in `src/i18n/types.ts`: `home.facts` 3, `uses.rows` 6, `now.building` 1, `now.learning` 1, `now.offline` 3, `now.films` 3. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails. `/now` tuples may be `readonly []`: the page skips a list block with no items and a paragraph block with an empty body.
+List lengths are tuple-typed in `src/i18n/types.ts`: `home.facts`, `uses.rows`, `now.building`, `now.learning`, `now.offline`, `now.films`. The current count of each is its tuple length there; read it, don't assume one. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails. `/now` tuples may be `readonly []`: the page skips a list block with no items and a paragraph block with an empty body.
 
 ## Work: projects and experience
 
@@ -90,7 +90,7 @@ Every `/now` update changes four things: `NOW_UPDATED_ISO`, `now.updated.date` (
 
 ## `/uses`
 
-All in `es.ts`, `en.ts` under `uses.*`: `meta.title`, `meta.description`, `title`, `lead` (duplicates as the meta description: keep `meta.description` equal to `lead`), `table.{caption,cat,item,note}`, `rows` (`UsesRow`, 6 entries, tuple-typed).
+All in `es.ts`, `en.ts` under `uses.*`: `meta.title`, `meta.description`, `title`, `lead` (duplicates as the meta description: keep `meta.description` equal to `lead`), `table.{caption,cat,item,note}`, `rows` (`UsesRow` tuple; count: see the tuple length in `src/i18n/types.ts`, zero allowed).
 
 ## Assets: `public/`
 

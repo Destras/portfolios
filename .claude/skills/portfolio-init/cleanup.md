@@ -14,7 +14,7 @@ Build the confirmation list from the repo, not from this file: name every work e
 | Home overrides | Every key under `home.work` other than `heading` and `allLink` (today: `clinical`): delete it from both dictionaries, and delete its `<key>: WorkOverride;` line and the doc comment above it from `home.work` in `src/i18n/types.ts`. |
 | Previous owner's CV | Delete the file `public/<path>` named by `cvHref` in `site.ts` (today `public/juan-ignacio-werkalec-fullstack-engineer-en.pdf`), and set `cvHref: null` so no link points at it. Step 6 sets the forker's CV. |
 | `public/_redirects` | Delete every non-comment line (they all point at the previous owner's slugs and CV). Keep the first comment line. |
-| Process files | Delete exactly the files probe 3 lists (the previous owner's `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/`, which needs `design/`), then remove any of those folders left empty. Never `rm -rf` the folders: a file the forker added there stays. |
+| Process files | Delete exactly the files probe 3 lists, or, when it printed `PROBE3: no owner history`, the files the forker confirmed one by one as the previous owner's (the previous owner's `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/`, which needs `design/`), then remove any of those folders left empty. Never `rm -rf` the folders: a file the forker added there stays. |
 | `README.md` | Replace the whole file with the template below. |
 | Code examples | Apply the table below, so the leftover grep is clean. |
 

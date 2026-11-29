@@ -13,6 +13,8 @@ Talk to the forker in the language they write in. Ask about their work, never ab
 
 ## 1. Show the current state
 
+When not invoked by `portfolio-init`, check whose site this is before anything else: if `name` in `src/data/site.ts` is still `Juan Ignacio Werkalec`, or `portfolio-init`'s owner-trace probes 1 and 2 (`.claude/skills/portfolio-init/SKILL.md`, "Owner-trace probes") print an undismissed hit, the site may still hold the previous owner's content: say so, and suggest running `/portfolio-init` first, which replaces it. Continue here only if they answer that this content is their own, or that they still want to go on.
+
 Read `src/data/experiences.json`, `src/data/projects.json`, and `featuredRefs` in `src/data/home.ts`. Show the forker a short list: each entry's name, role, dates, and featured position (or "not featured"). Then ask what they want to do: add, edit, remove, or reorder the featured list. After each action, ask whether there is anything else, and run step 6 and step 7 once at the end.
 
 When invoked by `portfolio-init`, go straight to **Add**, and repeat it until the forker says they're done and at least one entry is featured.
