@@ -80,7 +80,7 @@ test('home has a ProfilePage JSON-LD and og:type profile', () => {
 	}
 });
 
-test('detail pages have a 3-level BreadcrumbList and og:type article', () => {
+test('detail pages have a 3-level BreadcrumbList and og:type article', { skip: detailRows.length === 0 && 'no detail pages' }, () => {
 	// First row of whichever kind exists (experiences first, then projects).
 	const { kind, row } = detailRows[0];
 	const html = readDist(detailFile(kind, row, 'en'));

@@ -1,6 +1,6 @@
 # Cleanup reference for portfolio-init
 
-Read by step 3 of `SKILL.md` (and by step 2 for the colophon, step 7 for skipped pages). In fresh mode every row below applies. In resume mode, apply only the rows whose target still exists or still holds the previous owner's content; for work entries, list them and ask the forker which ones are theirs, and delete only the others.
+Read by step 3 of `SKILL.md` (and by step 2 for the colophon, step 7 for skipped pages). In fresh mode every row below applies. In resume mode, apply only the rows the owner-trace probes (SKILL.md step 0–1) still point at; for work entries, list them and ask the forker which ones are theirs, and delete only the others.
 
 ## What gets deleted or reset
 
@@ -14,8 +14,7 @@ Build the confirmation list from the repo, not from this file: name every work e
 | Home overrides | Every key under `home.work` other than `heading` and `allLink` (today: `clinical`): delete it from both dictionaries, and delete its `<key>: WorkOverride;` line and the doc comment above it from `home.work` in `src/i18n/types.ts`. |
 | Previous owner's CV | Delete the file `public/<path>` named by `cvHref` in `site.ts` (today `public/juan-ignacio-werkalec-fullstack-engineer-en.pdf`), and set `cvHref: null` so no link points at it. Step 6 sets the forker's CV. |
 | `public/_redirects` | Delete every non-comment line (they all point at the previous owner's slugs and CV). Keep the first comment line. |
-| Process folders | `rm -rf design docs` and `rm TODO.md`. |
-| `implement-page` skill | `rm -rf .claude/skills/implement-page` (it needs `design/`, which is gone). |
+| Process files | Delete exactly the files probe 3 lists (the previous owner's `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/`, which needs `design/`), then remove any of those folders left empty. Never `rm -rf` the folders: a file the forker added there stays. |
 | `README.md` | Replace the whole file with the template below. |
 | Code examples | Apply the table below, so the leftover grep is clean. |
 
@@ -105,4 +104,4 @@ When the forker skips `/now` or `/uses` in step 7, write this minimal neutral st
 `/uses`:
 
 - `uses.lead` and `uses.meta.description`: `Estoy armando la lista de herramientas que uso.` / `I'm putting together the list of tools I use.`
-- `uses.rows`: `[]`, tuple `readonly []`. The table renders its header only.
+- `uses.rows`: `[]`, tuple `readonly []`. The page then shows the lead alone; no table renders.

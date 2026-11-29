@@ -11,35 +11,58 @@ Turn a fork into the forker's portfolio: their identity in both languages, the p
 
 **Interview in the forker's language**: the language of their messages. One topic per message. Ask about their life and work, never about files, keys, ids, or formats. Edit TypeScript, JSON, and Markdown in place with the Edit tool (not `sed -i`), matching the existing formatting (tabs, single quotes, double quotes when the text has an apostrophe); never re-serialize a whole file. Every command runs in a fresh shell: write it out in full each time, no variables carried between calls. Temporary files go in your session scratchpad directory, or a `mktemp -d` directory.
 
-## 0. Guard
+## 0–1. Guard and mode
 
-Run these two read-only commands. Nothing else runs, and nothing is written, until the guard passes.
+Everything in this step only reads. Nothing else runs, and nothing is written, until the guard passes.
 
 ```sh
 git remote get-url origin
 grep -n "name: '" src/data/site.ts
 ```
 
-The guard **fires** when `origin` contains `Destras/portfolios`, or `site.name` is `Juan Ignacio Werkalec`. A fork cloned from GitHub keeps that `origin` until the forker changes it, so firing is normal on a real fork.
+Then run the three owner-trace probes below, from the repo root, and pick the mode from their output, never by asking.
 
-When it fires, say plainly, in the forker's language, which case it is:
+### Owner-trace probes
 
-- **Name is still Juan Ignacio Werkalec**: "This looks like the original repo or an untouched fork: it still holds the previous owner's data. Continuing deletes the previous owner's content (work entries, CV, `design/`, `docs/`, `TODO.md`) and replaces it with yours. Continue?"
-- **Only `origin` matches**: "`origin` still points at the original repo, but the data here is already yours. Nothing of yours gets deleted. Continue?"
+Each prints the previous owner's content still in the repo; no output means none.
 
-Continue only on an explicit yes in this conversation. Anything else ("no", "pará", silence, a question): stop, report that nothing was changed, and end the skill. Optionally mention `git remote set-url origin <their fork's URL>` so the guard stops firing on their fork.
+1. **Leftover grep**: names, domain, handles, work, and sentinel sentences that only the previous owner's `/now`, `/uses`, and colophon contain (the grep cannot see binaries; probe 2 covers those):
 
-## 1. Pick the mode
+   ```sh
+   grep -rnIiE 'Werkalec|juaniw|Destras|Harness|Split\.io|MangooDev|plataforma-clinica|Rosario|el criterio sigue siendo mío|judgment is still mine|templa el cuerpo y la cabeza|tempers body and mind|por qué elegí cada pieza|why I picked each piece' src public README.md astro.config.mjs wrangler.jsonc
+   ```
 
-Decide from the files, never by asking:
+   Review every hit. A hit that is the forker's own data (they live in Rosario, they worked at Harness) is dismissed one by one, and you tell them which; keep the term in the pattern, so the previous owner's hits for it still show.
+2. **Upstream assets**: the previous owner's icons and social card, by git blob hash:
+
+   ```sh
+   git hash-object public/og.png public/favicon.svg public/favicon.ico public/apple-touch-icon.png public/icon-192.png public/icon-512.png | grep -xE '2c22211c0e4643bf473f96badf4c49289da71eea|440bff8ad62e3c746743a02e3619a73be3116e49|95775266f689552925645ce4e2f080f2c47ba227|42964fe9191149ac4cdf4e96fcede4ad21cc7458|146ce3a8d30fca2b7b8137fc3ee2908ae755a7cf|3238d76689e794611c5e85985cbc73ec45b35014'
+   ```
+3. **Owner process files**: the files of `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/` that came from the previous owner (present, byte for byte, in the last commit that still had their name in `site.ts`). A file the forker added or rewrote there is not listed:
+
+   ```sh
+   B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts && echo HEAD || echo "$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts)^"); git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done
+   ```
+
+   If it errors (no git history, a squashed fork), list the files under those paths instead, and in step 3 ask the forker which of them are theirs.
+
+### Mode
 
 | Mode | Observable | Path |
 |---|---|---|
 | **Fresh** | `site.name` is `Juan Ignacio Werkalec` | Steps 2–8 in order. |
-| **Resume** (an earlier init stopped halfway) | `site.name` is not Juan's, and the leftover grep (step 8) has hits, or `design/`, `docs/`, or `TODO.md` exist | Step 2 asks only fields still holding the previous owner's values; step 3 deletes only what remains; then 4–8. |
-| **Re-run** | `site.name` is not Juan's and the leftover grep is empty | Step R below. Nothing is deleted. |
+| **Resume** (an earlier init stopped halfway) | `site.name` is not Juan's, and any probe prints an undismissed line | Step 2 asks only fields still holding the previous owner's values; step 3 deletes only what the probes listed; then 4–8. |
+| **Re-run** | `site.name` is not Juan's, and every probe prints nothing (or only dismissed hits) | Step R below. Nothing is deleted. |
 
-A grep hit that is the forker's own data (their city is Rosario, they worked at Harness) does not count: drop that term from the pattern before deciding.
+### Guard
+
+The guard **fires** when `origin` contains `Destras/portfolios`, or `site.name` is `Juan Ignacio Werkalec`. A fork cloned from GitHub keeps that `origin` until the forker changes it, so firing is normal on a real fork. When it fires, say plainly, in the forker's language, the message for the mode:
+
+- **Fresh**: "This looks like the original repo or an untouched fork: it still holds the previous owner's data. Continuing deletes the previous owner's content (work entries, CV, `design/`, `docs/`, `TODO.md`) and replaces it with yours. Continue?"
+- **Resume**: "`origin` still points at the original repo, and an earlier setup stopped halfway: some of the previous owner's content is still here. Continuing deletes only that, after showing you the exact list; nothing of yours is deleted. Continue?"
+- **Re-run**: "`origin` still points at the original repo, but the data here is already yours. Nothing gets deleted. Continue?"
+
+Continue only on an explicit yes in this conversation. Anything else ("no", "pará", silence, a question): stop, report that nothing was changed, and end the skill. Optionally mention `git remote set-url origin <their fork's URL>` so the guard stops firing on their fork.
 
 ## 2. Identity interview
 
@@ -81,7 +104,7 @@ After the yes, apply every row of cleanup.md, then run:
 npm run check && npm test && npm run build
 ```
 
-All three pass with zero work entries. `npm run test:dist` cannot pass until step 4 adds the first entry (its detail-page test needs at least one); say so to the forker and do not run it here.
+All three pass with zero work entries. The build prints warnings like `No items found in src/data/experiences.json` and `The collection "projects" does not exist or is empty`: expected while there are no entries, they go away in step 4. Run `npm run test:dist` from step 4 on.
 
 ## 4. Work
 
@@ -104,7 +127,7 @@ Chain `portfolio-theme` with the question "Keep the current themes (Salvia and B
    node .claude/skills/portfolio-init/scripts/brand-assets.mjs --name "<site.name>" --title "<site.jobTitle>" --bg "<bg day>" --fg "<text day>" --accent "<accent day>" --out public
    ```
 
-   It overwrites `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and `og.png` in place, so the site never lacks them. When the forker brings their own files instead, copy those over the same names.
+   Pass the values exactly as written in the CSS, `oklch(...)` included: the script converts them to hex itself. It overwrites `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and `og.png` in place, so the site never lacks them. When the forker brings their own files instead, copy those over the same names.
 
 ## 7. `/now`, `/uses`, deploy
 
@@ -113,7 +136,7 @@ Chain `portfolio-theme` with the question "Keep the current themes (Salvia and B
 
 ## 8. Final check
 
-Run the leftover grep and the success checks below. A leftover hit in the previous owner's data or prose gets fixed (rewrite it in both locales, with approval when it is prose); a term that is legitimately the forker's own (they live in Rosario, they worked at Harness) is dropped from the pattern, and you tell them which. Report done only when every check passes. Commit only if the forker asks.
+Run the three owner-trace probes (step 0–1) and the success checks below. A hit in the previous owner's data or prose gets fixed (rewrite it in both locales, with approval when it is prose); a listed upstream asset gets regenerated (step 6.2); listed process files get deleted after showing them and one yes, as in step 3. A hit that is the forker's own data is dismissed one by one, never by dropping the term, and you tell them which. Report done only when every check passes. Commit only if the forker asks.
 
 ## R. Re-run
 
@@ -130,16 +153,19 @@ The fork is already the forker's. Delete nothing, and ask nothing already answer
 From the repo root, in order:
 
 ```sh
-grep -rnIiE 'Werkalec|juaniw|Destras|Harness|Split\.io|MangooDev|plataforma-clinica|Rosario' src public README.md astro.config.mjs wrangler.jsonc   # expect no output; drop |Rosario (or another term) only when it is the forker's own
-test ! -e design && test ! -e docs && test ! -e TODO.md && test ! -e .claude/skills/implement-page && echo cleaned
+grep -rnIiE 'Werkalec|juaniw|Destras|Harness|Split\.io|MangooDev|plataforma-clinica|Rosario|el criterio sigue siendo mío|judgment is still mine|templa el cuerpo y la cabeza|tempers body and mind|por qué elegí cada pieza|why I picked each piece' src public README.md astro.config.mjs wrangler.jsonc   # expect no output, or only hits dismissed as the forker's own
+git hash-object public/og.png public/favicon.svg public/favicon.ico public/apple-touch-icon.png public/icon-192.png public/icon-512.png | grep -xE '2c22211c0e4643bf473f96badf4c49289da71eea|440bff8ad62e3c746743a02e3619a73be3116e49|95775266f689552925645ce4e2f080f2c47ba227|42964fe9191149ac4cdf4e96fcede4ad21cc7458|146ce3a8d30fca2b7b8137fc3ee2908ae755a7cf|3238d76689e794611c5e85985cbc73ec45b35014'   # expect no output
+B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts && echo HEAD || echo "$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts)^"); git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done   # expect no output: no previous-owner process file left (the forker's own files there stay)
 grep -n "name: '" src/data/site.ts                          # the forker's full name
 test "$(grep -c "kind: '" src/data/home.ts)" -ge 1 && echo featured
 ls public/*.pdf 2>/dev/null                                 # only the forker's CV, or nothing when cvHref is null
 npm run check && npm test && npm run build && npm run test:dist
 ```
 
-Assets are the forker's: regenerate them into a scratch directory with the same arguments as step 6.2 and compare, e.g. `node .claude/skills/portfolio-init/scripts/brand-assets.mjs --name "<name>" --title "<title>" --bg "<bg>" --fg "<fg>" --accent "<accent>" --out <scratch>/assets && for f in favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png og.png; do cmp <scratch>/assets/$f public/$f; done` prints nothing (generated output is deterministic).
+Assets match the forker's inputs: regenerate them into a scratch directory with the same arguments as step 6.2 and compare, e.g. `node .claude/skills/portfolio-init/scripts/brand-assets.mjs --name "<name>" --title "<title>" --bg "<bg>" --fg "<fg>" --accent "<accent>" --out <scratch>/assets && for f in favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png og.png; do cmp <scratch>/assets/$f public/$f; done` prints nothing (generated output is deterministic).
 
-Guard: on an unmodified clone of the original repo, answering no at step 0 leaves `git status --short` empty.
+Guard: on an unmodified clone of the original repo, answering no at step 0–1 leaves `git status --short` empty.
 
 Re-run: on a finished fork, `git status --short | grep -E '^( D|D )'` prints nothing (no file deleted), and `git diff` shows only the fields the forker changed.
+
+Maintenance: the blob hashes and sentinel sentences are the previous owner's as of this commit. When the original repo changes its icons, `og.png`, `/now`, `/uses`, or colophon lead, update probes 1 and 2 here.
