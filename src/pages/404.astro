@@ -7,8 +7,8 @@
  */
 import { Font } from 'astro:assets';
 import { themeBootstrap } from '../scripts/themeBootstrap';
-import '../styles/themes/salvia.css';
-import '../styles/themes/brasa.css';
+// Every file in styles/themes/ is a theme: adding or removing one is the whole CSS registration.
+import.meta.glob('../styles/themes/*.css', { eager: true });
 import '../styles/modes.css';
 import '../styles/foundations.css';
 import '../styles/base.css';

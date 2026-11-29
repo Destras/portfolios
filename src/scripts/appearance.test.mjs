@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+	DEFAULT_THEME,
 	THEMES,
 	closesOnThemePick,
 	effectiveMode,
@@ -10,11 +11,10 @@ import {
 	shouldAnimate,
 } from './appearance.ts';
 
-test('parseTheme keeps known ids and falls back to salvia', () => {
-	assert.equal(parseTheme('brasa'), 'brasa');
-	assert.equal(parseTheme('salvia'), 'salvia');
-	assert.equal(parseTheme('azul'), 'salvia');
-	assert.equal(parseTheme(null), 'salvia');
+test('parseTheme keeps known ids and falls back to the default', () => {
+	for (const { id } of THEMES) assert.equal(parseTheme(id), id);
+	assert.equal(parseTheme('not-a-theme'), DEFAULT_THEME);
+	assert.equal(parseTheme(null), DEFAULT_THEME);
 });
 
 test('parseMode keeps light/dark and returns null otherwise', () => {
@@ -41,9 +41,8 @@ test('closesOnThemePick: pointer closes, keyboard does not', () => {
 	assert.equal(closesOnThemePick(false), false);
 });
 
-test('THEMES lists salvia then brasa', () => {
-	assert.deepEqual(
-		THEMES.map((t) => t.id),
-		['salvia', 'brasa'],
-	);
+test('DEFAULT_THEME is in THEMES; ids are unique', () => {
+	const ids = THEMES.map((t) => t.id);
+	assert.ok(ids.includes(DEFAULT_THEME));
+	assert.equal(new Set(ids).size, ids.length);
 });
