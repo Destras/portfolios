@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { profilePageJsonLd, breadcrumbJsonLd, serializeJsonLd } from './structured-data.ts';
 
-test('profilePageJsonLd wraps a Person in Rosario, AR', () => {
+test('profilePageJsonLd wraps a Person with the given address', () => {
 	const d = profilePageJsonLd({
 		url: 'https://juaniw.com/en/',
 		name: 'Juan Ignacio Werkalec',
@@ -11,6 +11,7 @@ test('profilePageJsonLd wraps a Person in Rosario, AR', () => {
 		image: 'https://juaniw.com/og.png',
 		sameAs: ['https://github.com/Destras'],
 		knowsAbout: ['React'],
+		address: { locality: 'Córdoba', country: 'AR' },
 		locale: 'en',
 	});
 	assert.equal(d['@context'], 'https://schema.org');
@@ -19,7 +20,7 @@ test('profilePageJsonLd wraps a Person in Rosario, AR', () => {
 	assert.equal(d.mainEntity['@type'], 'Person');
 	assert.equal(d.mainEntity.jobTitle, 'Senior Full-Stack Engineer');
 	assert.deepEqual(d.mainEntity.sameAs, ['https://github.com/Destras']);
-	assert.deepEqual(d.mainEntity.address, { '@type': 'PostalAddress', addressLocality: 'Rosario', addressCountry: 'AR' });
+	assert.deepEqual(d.mainEntity.address, { '@type': 'PostalAddress', addressLocality: 'Córdoba', addressCountry: 'AR' });
 });
 
 test('breadcrumbJsonLd numbers items from 1', () => {

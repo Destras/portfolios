@@ -7,7 +7,7 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import { getDictionary } from '../../i18n/dictionaries';
 import { localeStaticPaths } from '../../i18n/locales';
 import { localizedPath } from '../../i18n/routes';
-import { contactEmail, cvHref, knowsAbout, socialProfiles } from '../../data/contact';
+import { site } from '../../data/site';
 import { profilePageJsonLd } from '../../lib/structured-data';
 import { featuredRefs } from '../../data/home';
 
@@ -17,11 +17,12 @@ const { locale } = Astro.props;
 const t = getDictionary(locale);
 const jsonLd = profilePageJsonLd({
 	url: new URL(localizedPath('home', locale), Astro.site).href,
-	name: 'Juan Ignacio Werkalec',
-	jobTitle: 'Senior Full-Stack Engineer',
+	name: site.name,
+	jobTitle: site.jobTitle,
 	image: new URL('/og.png', Astro.site).href,
-	sameAs: socialProfiles.map((p) => p.href),
-	knowsAbout,
+	sameAs: site.socialProfiles.map((p) => p.href),
+	knowsAbout: [...site.knowsAbout],
+	address: site.address,
 	locale,
 });
 ---
@@ -33,8 +34,8 @@ const jsonLd = profilePageJsonLd({
 		<p class="about-lead">{t.home.lead}</p>
 		<p class="about-availability">{t.home.availability}</p>
 		<div class="about-actions">
-			<ButtonLink href={`mailto:${contactEmail}`} variant="primary">{t.home.actions.email}</ButtonLink>
-			<ButtonLink href={cvHref} variant="secondary" arrow>{t.home.actions.cv}</ButtonLink>
+			<ButtonLink href={`mailto:${site.email}`} variant="primary">{t.home.actions.email}</ButtonLink>
+			{site.cvHref && <ButtonLink href={site.cvHref} variant="secondary" arrow>{t.home.actions.cv}</ButtonLink>}
 		</div>
 		<dl class="fact-list">
 			{
