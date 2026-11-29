@@ -167,6 +167,9 @@ test('CV, when the owner has one, is built and linked from home', { skip: !site.
 	for (const l of locales) assert.ok(readDist(`${l}/index.html`).includes(`href="${site.cvHref}"`), l);
 });
 
+const astroConfig = readFileSync(join(root, 'astro.config.mjs'), 'utf8');
+const insightsHosts = ['https://cloudflareinsights.com', 'https://static.cloudflareinsights.com'];
+
 const sha256 = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 
 test('inline scripts and styles are allowed by the page CSP', () => {
@@ -178,7 +181,8 @@ test('inline scripts and styles are allowed by the page CSP', () => {
 		for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))
 			if (!/\bsrc=/.test(attrs) && !/application\/ld\+json/.test(attrs)) assert.ok(csp.includes(sha256(body)), `${f}: script not hashed`);
 		for (const [, body] of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(csp.includes(sha256(body)), `${f}: style not hashed`);
-		assert.match(csp, /https:\/\/static\.cloudflareinsights\.com/);
+		// The Cloudflare Insights hosts are in the page CSP exactly when astro.config.mjs lists them (a fork may drop analytics).
+		for (const host of insightsHosts) assert.equal(csp.includes(host), astroConfig.includes(host), `${f}: ${host}`);
 		assert.match(csp, /object-src 'none'/);
 	}
 });
