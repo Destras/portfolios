@@ -43,7 +43,7 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 
 ## Typed counts
 
-List lengths are tuple-typed in `src/i18n/types.ts`: `home.facts` 3, `uses.rows` 6, `now.building` 1, `now.learning` 1, `now.offline` 3, `now.films` 3. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails.
+List lengths are tuple-typed in `src/i18n/types.ts`: `home.facts` 3, `uses.rows` 6, `now.building` 1, `now.learning` 1, `now.offline` 3, `now.films` 3. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails. `/now` tuples may be `readonly []`: the page skips a list block with no items and a paragraph block with an empty body.
 
 ## Work: projects and experience
 
