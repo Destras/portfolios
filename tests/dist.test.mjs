@@ -142,6 +142,21 @@ test('home uses one positioning label and shows availability', () => {
 	}
 });
 
+test('every /now block that renders has content', () => {
+	// A list block with no items, or a paragraph block with an empty body, is not rendered at all.
+	for (const l of locales) {
+		const html = readDist(`${l}/now/index.html`);
+		const blocks = [...html.matchAll(/<section\b[^>]*class="now-block"[^>]*>([\s\S]*?)<\/section>/g)];
+		assert.ok(blocks.length > 0, `${l}: no now blocks`);
+		for (const [open, body] of blocks) {
+			const id = open.match(/aria-labelledby="([^"]+)"/)?.[1];
+			const hasItem = /<li[ >]/.test(body);
+			const hasText = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].some(([, p]) => p.replace(/<[^>]*>/g, '').trim() !== '');
+			assert.ok(hasItem || hasText, `${l}: ${id} renders empty`);
+		}
+	}
+});
+
 test('CV, when the owner has one, is built and linked from home', { skip: !site.cvHref && 'no CV' }, () => {
 	readDist(site.cvHref.replace(/^\//, ''));
 	for (const l of locales) assert.ok(readDist(`${l}/index.html`).includes(`href="${site.cvHref}"`), l);
