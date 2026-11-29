@@ -37,6 +37,15 @@ export const PAIRS = [
 	{ pair: 'focus / bg', fg: 'accent', bg: 'bg', min: 3 },
 ];
 
+// Pairs also drawn on `--color-surface` (cards, table rows). checkPalette, derivePalette,
+// and fixPalette enforce them; the styleguide `contrast` table (contrastEntry) keeps PAIRS only.
+export const SURFACE_PAIRS = [
+	{ pair: 'accent / surface', fg: 'accent', bg: 'surface', min: 4.5 },
+	{ pair: 'accent-hover / surface', fg: 'accent-hover', bg: 'surface', min: 4.5 },
+	{ pair: 'text-muted / surface', fg: 'text-muted', bg: 'surface', min: 4.5 },
+];
+const CHECKED_PAIRS = [...PAIRS, ...SURFACE_PAIRS];
+
 // Salvia (the default theme) supplies the lightness and chroma that derivePalette keeps.
 const SALVIA = {
 	bg: { day: 'oklch(0.9589 0.0135 145.47)', night: 'oklch(0.1801 0.0202 144.68)' },
@@ -124,14 +133,14 @@ export function contrastRatio(a, b) {
 	return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Checks every AA pair in both modes. */
+/** Checks every AA pair (PAIRS and SURFACE_PAIRS) in both modes. */
 export function checkPalette(p) {
 	for (const t of TOKENS) {
 		if (!p?.[t]?.day || !p?.[t]?.night) throw new Error(`Palette is missing ${t}.day or ${t}.night`);
 	}
 	const out = [];
 	for (const mode of ['day', 'night']) {
-		for (const { pair, fg, bg, min } of PAIRS) {
+		for (const { pair, fg, bg, min } of CHECKED_PAIRS) {
 			const ratio = contrastRatio(p[fg][mode], p[bg][mode]);
 			out.push({ pair, mode, ratio, min, pass: ratio >= min });
 		}
@@ -180,7 +189,7 @@ export function derivePalette(seed) {
 	const css = () => Object.fromEntries(TOKENS.map((t) => [t, { day: toOklch(fitGamut(p[t].day)), night: toOklch(fitGamut(p[t].night)) }]));
 	for (const [mode, step] of [['day', -0.01], ['night', 0.01]]) {
 		for (const t of ['accent', 'accent-hover']) {
-			const pairs = PAIRS.filter((x) => x.fg === t);
+			const pairs = CHECKED_PAIRS.filter((x) => x.fg === t);
 			const fails = () => {
 				const cur = css();
 				return pairs.some(({ fg, bg, min }) => contrastRatio(cur[fg][mode], cur[bg][mode]) < min);
@@ -215,7 +224,7 @@ export function fixPalette(p) {
 	const changes = [];
 	for (const mode of ['day', 'night']) {
 		for (const token of ['text', 'text-muted', 'accent', 'accent-hover']) {
-			const pairs = PAIRS.filter((x) => x.fg === token);
+			const pairs = CHECKED_PAIRS.filter((x) => x.fg === token);
 			const passes = (css) => pairs.every(({ bg, min }) => contrastRatio(css, palette[bg][mode]) >= min);
 			if (passes(palette[token][mode])) continue;
 			const base = parseColor(palette[token][mode]);

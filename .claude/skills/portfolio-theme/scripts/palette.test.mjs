@@ -362,3 +362,17 @@ test('fixPalette: warns when accent-hover equals accent', () => {
 	assert.deepEqual(warnings, ['accent-hover equals accent in day: hover gives no feedback']);
 	assert.deepEqual(fixPalette(fixture('salvia')).warnings, []);
 });
+
+test('checkPalette: checks accent, accent-hover, and text-muted on surface', () => {
+	const p = fixture('salvia');
+	// A surface far from bg: every pair on bg still passes, the surface pairs fail.
+	p.surface.day = 'oklch(0.45 0.01 145)';
+	const failing = checkPalette(p).filter((r) => !r.pass).map((r) => `${r.pair} ${r.mode}`);
+	for (const pair of ['accent / surface', 'accent-hover / surface', 'text-muted / surface']) assert.ok(failing.includes(`${pair} day`), `${pair} day not reported: ${failing}`);
+	assert.ok(!failing.some((f) => f.includes('/ bg')), failing.join(', '));
+});
+
+test('contrastEntry: surface pairs stay out of the styleguide table', () => {
+	const { rows } = contrastEntry('Salvia', fixture('salvia'));
+	assert.deepEqual(rows.map((r) => r[0]), ['text / bg', 'text-muted / bg', 'text / surface', 'accent / bg', 'accent-hover / bg', 'focus / bg']);
+});
