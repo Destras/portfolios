@@ -6,6 +6,7 @@ export const GET: APIRoute = () =>
 	new Response(
 		JSON.stringify({
 			name: site.name,
+			theme_color: site.themeColor,
 			icons: [
 				{ src: '/icon-192.png', type: 'image/png', sizes: '192x192' },
 				{ src: '/icon-512.png', type: 'image/png', sizes: '512x512' },
