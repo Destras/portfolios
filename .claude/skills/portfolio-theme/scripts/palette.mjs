@@ -5,10 +5,17 @@
 // each { day: <css color>, night: <css color> }, mirroring the light-dark() pairs in
 // src/styles/themes/<id>.css.
 //
-// CLI:
+// CLI (exit 2 on bad input):
 //   node palette.mjs check <palette.json>   print the contrast table; exit 1 if any pair fails
 //   node palette.mjs derive "<seed>" <id>   derive a palette from a seed color, print the
 //                                           table and the theme CSS; exit 1 if any pair fails
+//   node palette.mjs palette "<seed>"       print the derived palette as JSON
+//   node palette.mjs normalize <in.json>    print the palette as JSON with oklch() values
+//   node palette.mjs fix <palette.json>     print the closest passing palette as JSON; the
+//                                           changes go to stderr; exit 1 if it cannot pass
+//   node palette.mjs css <palette.json> <id> "<Name>" [--default]   print the theme CSS file
+//   node palette.mjs contrast <palette.json> "<Name>"   print the styleguide `contrast` entry
+//   node palette.mjs hex "<color>"          print the color as #rrggbb
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -184,9 +191,60 @@ export function derivePalette(seed) {
 	return css();
 }
 
+/** '#rrggbb' of a CSS color, clipped to sRGB (for the manifest `theme_color`). */
+export function toHex(css) {
+	const rgb = oklchToLinearSrgb(parseColor(css)).map((v) => Math.min(1, Math.max(0, v)));
+	const enc = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+	return `#${rgb.map((v) => Math.round(enc(v) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** The same palette with every value written as an in-gamut oklch() string. */
+export function normalizePalette(p) {
+	return Object.fromEntries(TOKENS.map((t) => [t, { day: toOklch(fitGamut(parseColor(p[t].day))), night: toOklch(fitGamut(parseColor(p[t].night))) }]));
+}
+
+/**
+ * Proposes the closest passing palette: for each foreground token whose pairs fail, the
+ * nearest lightness (0.01 steps, either direction; hue kept) at which all its pairs pass.
+ * Backgrounds are never moved. Returns { palette, changes: [{ token, mode, from, to }], fixed }.
+ */
+export function fixPalette(p) {
+	const palette = structuredClone(p);
+	const changes = [];
+	for (const mode of ['day', 'night']) {
+		for (const token of ['text', 'text-muted', 'accent', 'accent-hover']) {
+			const pairs = PAIRS.filter((x) => x.fg === token);
+			const passes = (css) => pairs.every(({ bg, min }) => contrastRatio(css, palette[bg][mode]) >= min);
+			if (passes(palette[token][mode])) continue;
+			const base = parseColor(palette[token][mode]);
+			let found;
+			for (let k = 1; k <= 100 && !found; k++) {
+				for (const l of [base.l - k * 0.01, base.l + k * 0.01]) {
+					if (l < 0 || l > 1) continue;
+					const css = toOklch(fitGamut({ ...base, l: Math.round(l * 100) / 100 }));
+					if (passes(css)) {
+						found = css;
+						break;
+					}
+				}
+			}
+			if (found) {
+				changes.push({ token, mode, from: palette[token][mode], to: found });
+				palette[token][mode] = found;
+			}
+		}
+	}
+	return { palette, changes, fixed: checkPalette(palette).every((r) => r.pass) };
+}
+
+/** The `contrast` entry of src/data/styleguide.ts for this theme: rows in PAIRS order. */
+export function contrastEntry(name, p) {
+	const r = (fg, bg, mode) => `${contrastRatio(p[fg][mode], p[bg][mode]).toFixed(1)}:1`;
+	return { theme: name, rows: PAIRS.map(({ pair, fg, bg, min }) => [pair, `${min}:1`, r(fg, bg, 'day'), r(fg, bg, 'night')]) };
+}
+
 /** Theme file body in the structure of src/styles/themes/salvia.css (default) or brasa.css. */
-export function toCss(id, p, { isDefault }) {
-	const name = id.charAt(0).toUpperCase() + id.slice(1);
+export function toCss(id, p, { isDefault, name = id.charAt(0).toUpperCase() + id.slice(1) }) {
 	const order = ['bg', 'surface', 'border', 'text-muted', 'text', 'accent', 'accent-hover'];
 	const selector = `${isDefault ? ':root,\n' : ''}:root[data-theme="${id}"]`;
 	return [
@@ -215,9 +273,35 @@ function printTable(results) {
 	}
 }
 
+const readPalette = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const printJson = (p) => console.log(JSON.stringify(p, null, '\t'));
+const quote = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
 function main([cmd, ...args]) {
 	let results;
-	if (cmd === 'check' && args.length === 1) {
+	if (cmd === 'palette' && args.length === 1) {
+		printJson(derivePalette(args[0]));
+		return 0;
+	} else if (cmd === 'normalize' && args.length === 1) {
+		printJson(normalizePalette(readPalette(args[0])));
+		return 0;
+	} else if (cmd === 'fix' && args.length === 1) {
+		const { palette, changes, fixed } = fixPalette(readPalette(args[0]));
+		for (const c of changes) console.error(`${c.token.padEnd(13)} ${c.mode.padEnd(6)} ${c.from} -> ${c.to}`);
+		if (!fixed) console.error('No passing value found by moving text or accent lightness: change bg or surface.');
+		printJson(palette);
+		return fixed ? 0 : 1;
+	} else if (cmd === 'css' && (args.length === 3 || (args.length === 4 && args[3] === '--default'))) {
+		process.stdout.write(toCss(args[1], readPalette(args[0]), { isDefault: args[3] === '--default', name: args[2] }));
+		return 0;
+	} else if (cmd === 'contrast' && args.length === 2) {
+		const { theme, rows } = contrastEntry(args[1], readPalette(args[0]));
+		console.log([`\t{ theme: ${quote(theme)}, rows: [`, ...rows.map((r) => `\t\t[${r.map(quote).join(', ')}],`), '\t] },'].join('\n'));
+		return 0;
+	} else if (cmd === 'hex' && args.length === 1) {
+		console.log(toHex(args[0]));
+		return 0;
+	} else if (cmd === 'check' && args.length === 1) {
 		results = checkPalette(JSON.parse(fs.readFileSync(args[0], 'utf8')));
 		printTable(results);
 	} else if (cmd === 'derive' && args.length === 2) {
@@ -226,7 +310,7 @@ function main([cmd, ...args]) {
 		printTable(results);
 		console.log(`\n${toCss(args[1], p, { isDefault: false })}`);
 	} else {
-		console.error('Usage: node palette.mjs check <palette.json>\n       node palette.mjs derive "<seed>" <id>');
+		console.error('Usage: node palette.mjs check|derive|palette|normalize|fix|css|contrast|hex ... (see the header comment)');
 		return 2;
 	}
 	return results.every((r) => r.pass) ? 0 : 1;

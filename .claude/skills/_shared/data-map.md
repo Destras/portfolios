@@ -72,7 +72,7 @@ A theme touches exactly these places; everything else derives.
 | Default | same `THEMES` | `DEFAULT_THEME` is `THEMES[0]`. To make a theme default: move it first in `THEMES` AND give its CSS the bare `:root,` selector (and remove the bare `:root,` from the old default). |
 | Contrast table | `src/data/styleguide.ts` `contrast` | One `{ theme: '<Name>', rows }` entry per theme: rows `[pair, required, day ratio, night ratio]` for text/bg, text-muted/bg, text/surface, accent/bg, accent-hover/bg, focus/bg. Compute real ratios. |
 | Manifest color | `src/data/site.ts` `themeColor` | Only when the default theme changed. |
-| Sync guard | `src/scripts/themeFiles.test.mjs` | Fails when CSS files and `THEMES` disagree or `--swatch-<id>` is missing. |
+| Sync guard | `src/scripts/themeFiles.test.mjs` | Fails when CSS files, `THEMES`, and `contrast` theme names disagree, `--swatch-<id>` is missing, or `:root,` is on any file but `THEMES[0]`'s. |
 
 Pre-paint bootstrap (`themeBootstrap.ts`), CSS imports in `Layout.astro`/`404.astro`, and the CSP hash derive from `THEMES`: no edit.
 Remove a theme: reverse every step; it cannot be the default.

@@ -4,22 +4,71 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrast } from '../../../../src/data/styleguide.ts';
-import { parseColor, contrastRatio, checkPalette, derivePalette, toCss } from './palette.mjs';
+import { THEMES } from '../../../../src/scripts/appearance.ts';
+import { parseColor, contrastRatio, checkPalette, derivePalette, toCss, toHex, normalizePalette, fixPalette, contrastEntry } from './palette.mjs';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const TOKENS = ['bg', 'surface', 'border', 'text', 'text-muted', 'accent', 'accent-hover'];
 
-// Reads block 1 of a theme CSS file into a Palette ({ token: { day, night } }).
-function paletteFromCss(id) {
-	const css = fs.readFileSync(`${root}src/styles/themes/${id}.css`, 'utf8');
+// Reads block 1 of a theme CSS text into a Palette ({ token: { day, night } }).
+function paletteFromText(css, label) {
 	const p = {};
 	for (const t of TOKENS) {
 		const m = css.match(new RegExp(`--color-${t}:\\s*light-dark\\((oklch\\([^)]*\\)),\\s*(oklch\\([^)]*\\))\\)`));
-		assert.ok(m, `token ${t} not found in ${id}.css`);
+		assert.ok(m, `token ${t} not found in ${label}`);
 		p[t] = { day: m[1], night: m[2] };
 	}
 	return p;
 }
+
+const paletteFromCss = (id) => paletteFromText(fs.readFileSync(`${root}src/styles/themes/${id}.css`, 'utf8'), `${id}.css`);
+
+// The shipped themes as fixtures, so these tests survive a fork that replaces them
+// (portfolio-theme can delete brasa.css or salvia.css). Live files are covered by the
+// THEMES and styleguide loops below.
+const FIXTURES = {
+	salvia: `/* Salvia theme (default). light-dark(<day>, <night>); modes.css picks the branch via color-scheme. */
+:root,
+:root[data-theme="salvia"] {
+	--color-bg: light-dark(oklch(0.9589 0.0135 145.47), oklch(0.1801 0.0202 144.68));
+	--color-surface: light-dark(oklch(0.985 0.008 145), oklch(0.22 0.020 145));
+	--color-border: light-dark(oklch(0.89 0.015 145), oklch(0.32 0.020 145));
+	--color-text-muted: light-dark(oklch(0.48 0.015 145), oklch(0.72 0.015 145));
+	--color-text: light-dark(oklch(0.1623 0.0105 145.07), oklch(0.96 0.0068 145.52));
+	--color-accent: light-dark(oklch(0.4176 0.0943 142.54), oklch(0.836 0.0844 143.26));
+	--color-accent-hover: light-dark(oklch(0.33 0.085 143), oklch(0.90 0.070 144));
+	--color-focus: var(--color-accent);
+	--color-selection: color-mix(in oklch, var(--color-accent) 30%, transparent);
+	--color-on-selection: var(--color-text);
+}
+
+/* Swatch for the header's theme selector: this theme's accent, defined whatever theme is active. */
+:root {
+	--swatch-salvia: light-dark(oklch(0.4176 0.0943 142.54), oklch(0.836 0.0844 143.26));
+}
+`,
+	brasa: `/* Brasa theme. light-dark(<day>, <night>); modes.css picks the branch via color-scheme. */
+:root[data-theme="brasa"] {
+	--color-bg: light-dark(oklch(0.9905 0.0026 106.45), oklch(0.1208 0.0066 107.35));
+	--color-surface: light-dark(oklch(0.965 0.004 60), oklch(0.17 0.006 60));
+	--color-border: light-dark(oklch(0.90 0.005 40), oklch(0.28 0.007 40));
+	--color-text-muted: light-dark(oklch(0.50 0.008 10), oklch(0.70 0.008 10));
+	--color-text: light-dark(oklch(0.2339 0.0095 6.49), oklch(0.9026 0.0067 5.64));
+	--color-accent: light-dark(oklch(0.55 0.178 38.5), oklch(0.6545 0.1945 38.5));
+	--color-accent-hover: light-dark(oklch(0.46 0.149 38.5), oklch(0.72 0.18 40));
+	/* Focus = accent (5.1:1 on light bg; the earlier fixed focus color was 3.4:1). */
+	--color-focus: var(--color-accent);
+	--color-selection: color-mix(in oklch, var(--color-accent) 30%, transparent);
+	--color-on-selection: var(--color-text);
+}
+
+/* Swatch for the header's theme selector: this theme's accent, defined whatever theme is active. */
+:root {
+	--swatch-brasa: light-dark(oklch(0.55 0.178 38.5), oklch(0.6545 0.1945 38.5));
+}
+`,
+};
+const fixture = (id) => paletteFromText(FIXTURES[id], `${id} fixture`);
 
 // Styleguide pair label -> [foreground token, background token].
 const PAIRS = {
@@ -38,7 +87,9 @@ test('contrastRatio: black on white is 21', () => {
 
 for (const { theme, rows } of contrast) {
 	test(`contrastRatio reproduces the styleguide table for ${theme}`, () => {
-		const p = paletteFromCss(theme.toLowerCase());
+		const id = THEMES.find((t) => t.name === theme)?.id;
+		assert.ok(id, `styleguide theme "${theme}" has no THEMES entry with that name`);
+		const p = paletteFromCss(id);
 		for (const [pair, , day, night] of rows) {
 			const [fg, bg] = PAIRS[pair];
 			for (const [mode, expected] of [['day', day], ['night', night]]) {
@@ -73,18 +124,22 @@ test('parseColor: rejects other forms and names the accepted ones', () => {
 });
 
 test('checkPalette: Salvia passes every pair in both modes', () => {
-	const results = checkPalette(paletteFromCss('salvia'));
+	const results = checkPalette(fixture('salvia'));
 	assert.ok(results.length >= 12);
 	assert.deepEqual(new Set(results.map((r) => r.mode)), new Set(['day', 'night']));
 	for (const r of results) assert.ok(r.pass, `${r.pair} ${r.mode}: ${r.ratio.toFixed(2)} < ${r.min}`);
 });
 
+test('checkPalette: every theme in THEMES passes every pair in both modes', () => {
+	for (const { id } of THEMES) for (const r of checkPalette(paletteFromCss(id))) assert.ok(r.pass, `${id} ${r.pair} ${r.mode}`);
+});
+
 test('checkPalette: Brasa passes every pair in both modes', () => {
-	for (const r of checkPalette(paletteFromCss('brasa'))) assert.ok(r.pass, `${r.pair} ${r.mode}`);
+	for (const r of checkPalette(fixture('brasa'))) assert.ok(r.pass, `${r.pair} ${r.mode}`);
 });
 
 test('checkPalette: a low-contrast accent fails', () => {
-	const p = paletteFromCss('salvia');
+	const p = fixture('salvia');
 	p.accent.day = 'oklch(0.8 0.1 145)';
 	const failing = checkPalette(p).filter((r) => !r.pass).map((r) => `${r.pair} ${r.mode}`);
 	assert.ok(failing.includes('accent / bg day'));
@@ -104,7 +159,7 @@ test('derivePalette: a few hues all pass', () => {
 });
 
 test("derivePalette: Salvia's accent keeps Salvia's lightness", () => {
-	const salvia = paletteFromCss('salvia');
+	const salvia = fixture('salvia');
 	const p = derivePalette(salvia.accent.day);
 	for (const t of TOKENS) {
 		for (const mode of ['day', 'night']) {
@@ -134,18 +189,136 @@ test('toCss: non-default theme mirrors the brasa.css structure', () => {
 });
 
 test('toCss: default theme prefixes block 1 with :root,', () => {
-	const css = toCss('salvia', paletteFromCss('salvia'), { isDefault: true });
+	const css = toCss('salvia', fixture('salvia'), { isDefault: true });
 	assert.match(css, /^:root,\n:root\[data-theme="salvia"\] \{$/m);
 });
 
 test('toCss round-trips Salvia token values', () => {
-	const salvia = paletteFromCss('salvia');
+	const salvia = fixture('salvia');
 	const css = toCss('salvia', salvia, { isDefault: true });
-	const file = fs.readFileSync(`${root}src/styles/themes/salvia.css`, 'utf8');
+	const file = FIXTURES.salvia;
 	for (const t of TOKENS) {
 		const line = `--color-${t}: light-dark(${salvia[t].day}, ${salvia[t].night});`;
 		assert.ok(css.includes(line), line);
 	}
 	const swatch = file.match(/--swatch-salvia: .*;/)[0];
 	assert.ok(css.includes(swatch), swatch);
+});
+
+test('toCss: names the theme in the header comment', () => {
+	const css = toCss('oceano', derivePalette('#1f6feb'), { isDefault: true, name: 'Océano' });
+	assert.match(css, /^\/\* Océano theme \(default\)\./);
+});
+
+test("toHex: Salvia's day accent is the manifest theme color", () => {
+	assert.equal(toHex('oklch(0.4176 0.0943 142.54)'), '#2a5927');
+	assert.equal(toHex('#1F6FEB'), '#1f6feb');
+});
+
+test('normalizePalette: converts every value to oklch, contrast unchanged', () => {
+	const hex = Object.fromEntries(Object.entries(fixture('brasa')).map(([t, v]) => [t, { day: toHex(v.day), night: toHex(v.night) }]));
+	const p = normalizePalette(hex);
+	for (const t of TOKENS) for (const mode of ['day', 'night']) assert.match(p[t][mode], /^oklch\([\d.]+ [\d.]+ [\d.]+\)$/);
+	const before = checkPalette(hex);
+	checkPalette(p).forEach((r, i) => assert.ok(Math.abs(r.ratio - before[i].ratio) < 0.05, r.pair));
+});
+
+test('fixPalette: moves only the failing token to the closest passing lightness', () => {
+	const p = fixture('salvia');
+	p.accent.day = 'oklch(0.8 0.1 145)';
+	const { palette, changes, fixed } = fixPalette(p);
+	assert.equal(fixed, true);
+	assert.deepEqual(changes.map((c) => `${c.token} ${c.mode}`), ['accent day']);
+	for (const r of checkPalette(palette)) assert.ok(r.pass, `${r.pair} ${r.mode}`);
+	// closest: one step lighter fails again
+	const l = parseColor(palette.accent.day).l;
+	const worse = structuredClone(palette);
+	worse.accent.day = `oklch(${(l + 0.01).toFixed(2)} 0.1 145)`;
+	assert.ok(checkPalette(worse).some((r) => !r.pass));
+});
+
+test('fixPalette: a passing palette has no changes', () => {
+	const { changes, fixed } = fixPalette(fixture('brasa'));
+	assert.equal(fixed, true);
+	assert.deepEqual(changes, []);
+});
+
+test('fixPalette: text that must contrast a dark bg and a white surface cannot be fixed', () => {
+	const p = fixture('salvia');
+	p.bg.day = 'oklch(0.15 0 0)';
+	p.surface.day = 'oklch(1 0 0)';
+	p.text.day = 'oklch(0.5 0 0)';
+	assert.equal(fixPalette(p).fixed, false);
+});
+
+test('contrastEntry: reproduces every styleguide contrast entry from its theme file', () => {
+	for (const want of contrast) {
+		const { id } = THEMES.find((t) => t.name === want.theme);
+		const entry = contrastEntry(want.theme, paletteFromCss(id));
+		assert.equal(entry.theme, want.theme);
+		// Same pairs and minimums in the same order; ratios within 0.1 (hand-rounded tables).
+		assert.deepEqual(entry.rows.map((r) => r.slice(0, 2)), want.rows.map((r) => r.slice(0, 2)));
+		entry.rows.forEach((row, i) => {
+			for (const k of [2, 3]) {
+				assert.match(row[k], /^\d+\.\d:1$/);
+				assert.ok(Math.abs(parseFloat(row[k]) - parseFloat(want.rows[i][k])) <= 0.1 + 1e-9, `${want.theme} ${row[0]}: ${row[k]} vs ${want.rows[i][k]}`);
+			}
+		});
+	}
+});
+
+// --- CLI: the commands the portfolio-theme skill runs ---------------------------------------
+import { spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+
+const script = fileURLToPath(new URL('./palette.mjs', import.meta.url));
+const cli = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+const tmpJson = (obj) => {
+	const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'palette-')), 'p.json');
+	fs.writeFileSync(f, JSON.stringify(obj));
+	return f;
+};
+
+test('CLI palette: prints the derived palette as JSON that check accepts', () => {
+	const r = cli('palette', '#1f6feb');
+	assert.equal(r.status, 0, r.stderr);
+	const f = tmpJson(JSON.parse(r.stdout));
+	assert.equal(cli('check', f).status, 0);
+});
+
+test('CLI normalize, fix: hex in, oklch out; fix reports the change and exits 0', () => {
+	const p = fixture('salvia');
+	p.accent.day = '#a8d5a2';
+	const n = cli('normalize', tmpJson(p));
+	assert.equal(n.status, 0, n.stderr);
+	assert.match(JSON.parse(n.stdout).accent.day, /^oklch\(/);
+	const f = tmpJson(JSON.parse(n.stdout));
+	assert.equal(cli('check', f).status, 1);
+	const x = cli('fix', f);
+	assert.equal(x.status, 0, x.stderr);
+	assert.match(x.stderr, /accent\s+day\s+oklch\(.*\)\s+->\s+oklch\(/);
+	assert.equal(cli('check', tmpJson(JSON.parse(x.stdout))).status, 0);
+});
+
+test('CLI css: --default emits :root, and the given name', () => {
+	const f = tmpJson(derivePalette('#1f6feb'));
+	const r = cli('css', f, 'oceano', 'Océano', '--default');
+	assert.equal(r.status, 0, r.stderr);
+	assert.match(r.stdout, /^:root,\n:root\[data-theme="oceano"\] \{$/m);
+	assert.match(r.stdout, /Océano theme \(default\)/);
+	assert.doesNotMatch(cli('css', f, 'oceano', 'Océano').stdout, /^:root,$/m);
+});
+
+test('CLI contrast: prints a styleguide entry in the file format', () => {
+	const r = cli('contrast', tmpJson(fixture('brasa')), 'Brasa');
+	assert.equal(r.status, 0, r.stderr);
+	assert.ok(r.stdout.startsWith("\t{ theme: 'Brasa', rows: [\n"), r.stdout);
+	assert.ok(r.stdout.trimEnd().endsWith('] },'));
+	assert.equal(r.stdout.split('\n')[1], "\t\t['text / bg', '4.5:1', '16.3:1', '15.1:1'],");
+});
+
+test('CLI hex', () => {
+	const r = cli('hex', 'oklch(0.4176 0.0943 142.54)');
+	assert.equal(r.stdout.trim(), '#2a5927');
 });
