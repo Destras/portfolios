@@ -60,12 +60,47 @@ export function faviconSvg({ initials: text, bg, fg }) {
 `;
 }
 
+const OG_WIDTH = 1040; // usable width: x 80 -> 1120
+const CHAR_EM = 0.58; // rough average glyph width in em for bold sans-serif
+
+/** Splits text into at most two lines at the word boundary closest to the middle. */
+function wrapTwo(text) {
+	const words = text.trim().split(/\s+/);
+	if (words.length < 2) return [text];
+	let best = 1;
+	let bestDiff = Infinity;
+	for (let i = 1; i < words.length; i++) {
+		const diff = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length);
+		if (diff < bestDiff) [best, bestDiff] = [i, diff];
+	}
+	return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+}
+
+/** Font size and lines so the text fits OG_WIDTH: shrink to `floor`, then wrap onto two lines. */
+function fitText(text, base, floor) {
+	const fit = (t) => Math.floor(OG_WIDTH / ([...t].length * CHAR_EM));
+	const size = Math.min(base, fit(text));
+	if (size >= floor) return { size, lines: [text] };
+	const lines = wrapTwo(text);
+	return { size: Math.max(Math.min(base, ...lines.map(fit)), 20), lines };
+}
+
 export function ogSvg({ name, title, bg, fg, accent }) {
+	const n = fitText(String(name).trim(), 88, 52);
+	const t = fitText(String(title).trim(), 40, 26);
+	const nameLh = n.size * 1.1;
+	const nameTop = n.lines.length - 1; // extra lines stack upward so the last baseline stays at y=360
+	const nameText = n.lines
+		.map((l, i) => `<text x="80" y="${Math.round(360 - (nameTop - i) * nameLh)}" font-family="sans-serif" font-size="${n.size}" font-weight="700" fill="${esc(fg)}">${esc(l)}</text>`)
+		.join('\n');
+	const titleText = t.lines
+		.map((l, i) => `<text x="80" y="${Math.round(430 + i * t.size * 1.25)}" font-family="sans-serif" font-size="${t.size}" fill="${esc(accent)}">${esc(l)}</text>`)
+		.join('\n');
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
 <rect width="1200" height="630" fill="${esc(bg)}"/>
-<rect x="80" y="250" width="96" height="8" fill="${esc(accent)}"/>
-<text x="80" y="360" font-family="sans-serif" font-size="88" font-weight="700" fill="${esc(fg)}">${esc(name)}</text>
-<text x="80" y="430" font-family="sans-serif" font-size="40" fill="${esc(accent)}">${esc(title)}</text>
+<rect x="80" y="${Math.round(250 - nameTop * nameLh)}" width="96" height="8" fill="${esc(accent)}"/>
+${nameText}
+${titleText}
 </svg>
 `;
 }
