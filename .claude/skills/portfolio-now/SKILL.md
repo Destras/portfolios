@@ -26,18 +26,24 @@ Blocks in page order. A list block can have any number of items, including none;
 | Latest films | links | Recent films. Optional: "none" drops the block. |
 | Open to | paragraph | What conversations or roles they are open to. |
 
-Plus the **place** shown next to the date (where they live or work now). The headings and the closing line (link to nownownow.com/about) stay as they are unless the forker asks.
+Plus the **place** shown next to the date (where they live or work now). The headings and the closing line (link to nownownow.com/about) stay as they are unless the forker asks. ES headings with grammatical gender ("Abierto a") get one offer on a first fill: adapt to the forker's gender ("Abierta a") if they want; the EN heading stays.
 
 Item text: after a name, the text continues the sentence (`**Go**: lo aprendo construyendo…`, lowercase start); without a name, it is a full sentence.
 
-Films: each label links to the film's Wikipedia article in the page's language (ES article on the ES page, EN on the EN page), with the title as that Wikipedia names it. Confirm each URL answers 200 (`curl -sIL -o /dev/null -w '%{http_code}' '<url>'`). When a language has no article, use the other language's article in both.
+Films: each label links to the film's Wikipedia article in the page's language (ES article on the ES page, EN on the EN page), with the title as that Wikipedia names it. Check each URL with `curl -sIL -o /dev/null -w '%{http_code}' '<url>'`:
+
+- `200`: use it.
+- `404` (Wikipedia has no article in that language): use the other language's article in both locales, once it answers `200`.
+- `000` or any other code (no network, blocked): ask the forker for the link, or keep your best-guess URL and tell them it is unverified.
 
 ## 1. Show the current state, pick the mode
 
 Read the `now` object in both dictionaries and `NOW_UPDATED_ISO`. Show the forker the current page in their language: the date and place, then each block's heading with its body or items (films by title), in page order.
 
-- **First fill**: invoked by `portfolio-init`, or the forker says the content is not theirs. Go to step 2 and interview every block.
-- **Re-run**: otherwise. Ask "What changed?" and go to step 3.
+Then decide whose page it is. A fresh fork still holds the previous owner's page, and any item kept in a re-run ships on the forker's site.
+
+- **First fill** when any of these holds: invoked by `portfolio-init`; `now.updated.place` differs from `site.address.locality` in `src/data/site.ts`; the page names work, projects, or people the forker has not mentioned as theirs. Otherwise ask: "Is this page yours, or still the previous owner's?" Previous owner's, or any doubt: first fill. Go to step 2 and interview every block; nothing from the current page carries over.
+- **Re-run** only when the forker confirms the page is theirs. Ask "What changed?" and go to step 3.
 
 ## 2. First fill
 

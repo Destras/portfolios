@@ -147,7 +147,12 @@ test('every /now block that renders has content', () => {
 	for (const l of locales) {
 		const html = readDist(`${l}/now/index.html`);
 		const blocks = [...html.matchAll(/<section\b[^>]*class="now-block"[^>]*>([\s\S]*?)<\/section>/g)];
-		assert.ok(blocks.length > 0, `${l}: no now blocks`);
+		// Every block with content renders (zero is valid when the owner left all of them empty).
+		const n = dicts[l].now;
+		const expected =
+			[n.work.body, n.openTo.body].filter((b) => b.trim() !== '').length +
+			[n.building, n.learning, n.offline, n.films].filter((b) => b.items.length > 0).length;
+		assert.equal(blocks.length, expected, `${l}: rendered now blocks`);
 		for (const [open, body] of blocks) {
 			const id = open.match(/aria-labelledby="([^"]+)"/)?.[1];
 			const hasItem = /<li[ >]/.test(body);

@@ -84,7 +84,7 @@ Remove a theme: reverse every step; it cannot be the default.
 | Update date, machine form | `src/components/pages/NowPage.astro` | `NOW_UPDATED_ISO` (`YYYY-MM-DD`). |
 | Update date, shown | `es.ts`, `en.ts` | `now.updated.{label,date,place}`. `place` = where the owner is. |
 | Footer date | `es.ts`, `en.ts` | `site.footer.updated`. |
-| Page copy | `es.ts`, `en.ts` | `now.meta.{title,description}`, `now.title`, `now.work.{heading,body}`, `now.building`, `now.learning`, `now.offline`, `now.films`, `now.openTo` (`heading` plus `items` or `body`), `now.closing` (inline link to nownownow.com/about). Item shape: `NowItem`, `ExternalLink`, `InlineLink` in `src/i18n/types.ts`. Counts: see Typed counts. |
+| Page copy | `es.ts`, `en.ts` | `now.meta.{title,description}`, `now.title`, `now.work.{heading,body}`, `now.building`, `now.learning`, `now.offline`, `now.films`, `now.openTo` (`heading` plus `body`, like `now.work`), `now.closing` (inline link to nownownow.com/about). Item shape: `NowItem`, `ExternalLink`, `InlineLink` in `src/i18n/types.ts`. Counts: see Typed counts. |
 
 Every `/now` update changes four things: `NOW_UPDATED_ISO`, `now.updated.date` (es+en), `site.footer.updated` (es+en), and the changed copy.
 
