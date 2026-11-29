@@ -7,6 +7,7 @@ import { getDictionary } from '../../i18n/dictionaries';
 import { locales } from '../../i18n/locales';
 import { routes, sectionKeys, unindexedSections, type SectionKey } from '../../i18n/routes';
 import type { PageMeta } from '../../i18n/types';
+import { pageTitle } from '../../lib/page-meta';
 
 // One route per (section × locale), straight from the route map: /es/proyectos/, /en/projects/, …
 // Each route gets its internal key as a prop, so the page never parses the slug.
@@ -34,10 +35,10 @@ function placeholderFor(section: SectionKey): PageMeta {
 const Page = isPageKey(key) ? sectionPages[key] : null;
 const placeholder = isPageKey(key) ? null : placeholderFor(key);
 const meta = placeholder
-	? { title: `${placeholder.title} · Juan Ignacio Werkalec`, description: placeholder.description }
+	? { title: placeholder.title, description: placeholder.description }
 	: t[key as PageKey].meta;
 ---
 
-<Layout title={meta.title} description={meta.description} routeKey={key} noindex={!Page || unindexedSections.includes(key)}>
+<Layout title={pageTitle(meta.title)} description={meta.description} routeKey={key} noindex={!Page || unindexedSections.includes(key)}>
 	{placeholder ? <PlaceholderPage title={placeholder.title} /> : Page && <Page locale={locale} />}
 </Layout>

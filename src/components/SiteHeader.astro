@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../i18n/locales';
+import { site } from '../data/site';
 import { localizedPath, type LocalePaths, type RouteKey } from '../i18n/routes';
 import AppearanceMenu from './AppearanceMenu.astro';
 import LangSwitch from './LangSwitch.astro';
@@ -18,7 +19,7 @@ const { locale, routeKey, paths, navCurrent } = Astro.props;
 ---
 
 <header class="site-header">
-	<a class="site-header__brand" href={localizedPath('home', locale)}>Juan Ignacio Werkalec</a>
+	<a class="site-header__brand" href={localizedPath('home', locale)}>{site.name}</a>
 	<SiteNav class="site-header__nav" locale={locale} routeKey={routeKey} navCurrent={navCurrent} />
 	<div class="site-header__tools">
 		<LangSwitch locale={locale} paths={paths} />

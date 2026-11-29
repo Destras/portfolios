@@ -24,7 +24,7 @@ export const en: Dictionary = {
 	pages: {},
 	projects: {
 		meta: {
-			title: 'Projects · Juan Ignacio Werkalec',
+			title: 'Projects',
 			description: 'Projects and experience of Juan Ignacio Werkalec, senior full-stack engineer: a freelance clinical platform and roles at Harness, Split.io and MangooDev.',
 		},
 		title: 'Projects',
@@ -32,7 +32,7 @@ export const en: Dictionary = {
 		experienceHeading: 'Experience',
 	},
 	notFound: {
-		meta: { title: '404 · Juan Ignacio Werkalec' },
+		meta: { title: '404' },
 		title: "This page doesn't exist.",
 		pathPrefix: "I couldn't find",
 		intro: 'The link may be broken, or the page may have moved. You can keep going from here:',
@@ -50,10 +50,10 @@ export const en: Dictionary = {
 	},
 	home: {
 		meta: {
-			title: 'Juan Ignacio Werkalec · Senior Full-Stack Engineer, UI-first',
+			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Senior full-stack engineer, UI-first, in Rosario and remote. I take ambiguous features from idea to production with TypeScript, React and Next.js.',
 		},
-		eyebrow: 'Juan Ignacio Werkalec — Rosario, and remote',
+		eyebrow: 'Rosario, and remote',
 		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',
 		lead: 'I enjoy taking ambiguous features and shipping them to production, sweating the details that separate good from great.',
 		actions: {
@@ -77,7 +77,7 @@ export const en: Dictionary = {
 	},
 	uses: {
 		meta: {
-			title: 'Uses · Juan Ignacio Werkalec',
+			title: 'Uses',
 			description: 'I use AI every day. It speeds me up; the judgment is still mine.',
 		},
 		title: 'Uses',
@@ -99,7 +99,7 @@ export const en: Dictionary = {
 	},
 	now: {
 		meta: {
-			title: 'Now · Juan Ignacio Werkalec',
+			title: 'Now',
 			description: "What I'm up to now: a billing service in Go, muay thai, and conversations about problems technology can lighten.",
 		},
 		title: 'Now',
@@ -145,7 +145,7 @@ export const en: Dictionary = {
 	},
 	colophon: {
 		meta: {
-			title: 'Colophon · Juan Ignacio Werkalec',
+			title: 'Colophon',
 			description: 'How this site is built, layer by layer, and why I picked each piece.',
 		},
 		title: 'Colophon',
@@ -171,7 +171,7 @@ export const en: Dictionary = {
 	},
 	styleguide: {
 		meta: {
-			title: 'Styleguide · Juan Ignacio Werkalec',
+			title: 'Styleguide',
 			description: 'The tokens and base styles of juaniw.com.',
 		},
 		intro:

@@ -8,6 +8,7 @@ import { getDictionary } from '../../i18n/dictionaries';
 import { localeStaticPaths } from '../../i18n/locales';
 import { localizedPath } from '../../i18n/routes';
 import { site } from '../../data/site';
+import { homeTitle } from '../../lib/page-meta';
 import { profilePageJsonLd } from '../../lib/structured-data';
 import { featuredRefs } from '../../data/home';
 
@@ -27,9 +28,9 @@ const jsonLd = profilePageJsonLd({
 });
 ---
 
-<Layout title={t.home.meta.title} description={t.home.meta.description} routeKey="home" ogType="profile" jsonLd={jsonLd}>
+<Layout title={homeTitle(t.home.meta.title)} description={t.home.meta.description} routeKey="home" ogType="profile" jsonLd={jsonLd}>
 	<main id="contenido" class="page">
-		<p class="about-eyebrow">{t.home.eyebrow}</p>
+		<p class="about-eyebrow">{site.name} — {t.home.eyebrow}</p>
 		<h1 class="about-title">{t.home.title}</h1>
 		<p class="about-lead">{t.home.lead}</p>
 		<p class="about-availability">{t.home.availability}</p>
