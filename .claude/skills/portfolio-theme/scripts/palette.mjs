@@ -9,10 +9,12 @@
 //   node palette.mjs check <palette.json>   print the contrast table; exit 1 if any pair fails
 //   node palette.mjs derive "<seed>" <id>   derive a palette from a seed color, print the
 //                                           table and the theme CSS; exit 1 if any pair fails
-//   node palette.mjs palette "<seed>"       print the derived palette as JSON
+//   node palette.mjs palette "<seed>"       print the derived palette as JSON; stderr compares
+//                                           the seed with the derived accent
 //   node palette.mjs normalize <in.json>    print the palette as JSON with oklch() values
 //   node palette.mjs fix <palette.json>     print the closest passing palette as JSON; the
-//                                           changes go to stderr; exit 1 if it cannot pass
+//                                           changes and warnings go to stderr; exit 1 if it
+//                                           cannot pass
 //   node palette.mjs css <palette.json> <id> "<Name>" [--default]   print the theme CSS file
 //   node palette.mjs contrast <palette.json> "<Name>"   print the styleguide `contrast` entry
 //   node palette.mjs hex "<color>"          print the color as #rrggbb
@@ -234,7 +236,26 @@ export function fixPalette(p) {
 			}
 		}
 	}
-	return { palette, changes, fixed: checkPalette(palette).every((r) => r.pass) };
+	const warnings = ['day', 'night']
+		.filter((mode) => toHex(palette['accent-hover'][mode]) === toHex(palette.accent[mode]))
+		.map((mode) => `accent-hover equals accent in ${mode}: hover gives no feedback`);
+	return { palette, changes, fixed: checkPalette(palette).every((r) => r.pass), warnings };
+}
+
+/**
+ * Seed vs the derived accent, for the forker to judge: hex of each, and `shifted` when the
+ * day accent (the one a first visit sees) is far from the seed in OKLab (> 0.15), e.g.
+ * bright yellow, which has to darken to olive to pass on a light background.
+ */
+export function seedReport(seed, p) {
+	const lab = (css) => {
+		const { l, c, h } = parseColor(css);
+		const rad = (h * Math.PI) / 180;
+		return [l, c * Math.cos(rad), c * Math.sin(rad)];
+	};
+	const s = lab(seed);
+	const dist = (css) => Math.hypot(...lab(css).map((v, i) => v - s[i]));
+	return { seed: toHex(seed), day: toHex(p.accent.day), night: toHex(p.accent.night), shifted: dist(p.accent.day) > 0.15 };
 }
 
 /** The `contrast` entry of src/data/styleguide.ts for this theme: rows in PAIRS order. */
@@ -280,14 +301,18 @@ const quote = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 function main([cmd, ...args]) {
 	let results;
 	if (cmd === 'palette' && args.length === 1) {
-		printJson(derivePalette(args[0]));
+		const p = derivePalette(args[0]);
+		const r = seedReport(args[0], p);
+		console.error(`seed ${r.seed} -> accent day ${r.day}, night ${r.night}${r.shifted ? ' (day accent noticeably different from the seed)' : ''}`);
+		printJson(p);
 		return 0;
 	} else if (cmd === 'normalize' && args.length === 1) {
 		printJson(normalizePalette(readPalette(args[0])));
 		return 0;
 	} else if (cmd === 'fix' && args.length === 1) {
-		const { palette, changes, fixed } = fixPalette(readPalette(args[0]));
+		const { palette, changes, fixed, warnings } = fixPalette(readPalette(args[0]));
 		for (const c of changes) console.error(`${c.token.padEnd(13)} ${c.mode.padEnd(6)} ${c.from} -> ${c.to}`);
+		for (const w of warnings) console.error(`warning: ${w}`);
 		if (!fixed) console.error('No passing value found by moving text or accent lightness: change bg or surface.');
 		printJson(palette);
 		return fixed ? 0 : 1;

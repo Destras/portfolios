@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrast } from '../../../../src/data/styleguide.ts';
 import { THEMES } from '../../../../src/scripts/appearance.ts';
-import { parseColor, contrastRatio, checkPalette, derivePalette, toCss, toHex, normalizePalette, fixPalette, contrastEntry } from './palette.mjs';
+import { parseColor, contrastRatio, checkPalette, derivePalette, toCss, toHex, normalizePalette, fixPalette, contrastEntry, seedReport } from './palette.mjs';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const TOKENS = ['bg', 'surface', 'border', 'text', 'text-muted', 'accent', 'accent-hover'];
@@ -321,4 +321,44 @@ test('CLI contrast: prints a styleguide entry in the file format', () => {
 test('CLI hex', () => {
 	const r = cli('hex', 'oklch(0.4176 0.0943 142.54)');
 	assert.equal(r.stdout.trim(), '#2a5927');
+});
+
+test('contrastEntry equals checkPalette ratios rounded to one decimal, for derived palettes', () => {
+	for (const seed of ['#1f6feb', '#ffff00', '#ff0000']) {
+		const p = derivePalette(seed);
+		const check = checkPalette(p);
+		const { rows } = contrastEntry('X', p);
+		rows.forEach(([pair, min, day, night]) => {
+			const d = check.find((r) => r.pair === pair && r.mode === 'day');
+			const n = check.find((r) => r.pair === pair && r.mode === 'night');
+			assert.equal(min, `${d.min}:1`);
+			assert.equal(day, `${d.ratio.toFixed(1)}:1`, `${seed} ${pair} day`);
+			assert.equal(night, `${n.ratio.toFixed(1)}:1`, `${seed} ${pair} night`);
+		});
+	}
+});
+
+test('seedReport: flags yellow (becomes olive), not Salvia green', () => {
+	const y = seedReport('#ffff00', derivePalette('#ffff00'));
+	assert.equal(y.seed, '#ffff00');
+	assert.match(y.day, /^#[0-9a-f]{6}$/);
+	assert.match(y.night, /^#[0-9a-f]{6}$/);
+	assert.equal(y.shifted, true);
+	const b = seedReport('#2a5927', derivePalette('#2a5927'));
+	assert.equal(b.shifted, false);
+});
+
+test('CLI palette: reports seed vs derived accent on stderr', () => {
+	const r = cli('palette', '#ffff00');
+	assert.match(r.stderr, /seed #ffff00 -> accent day #[0-9a-f]{6}, night #[0-9a-f]{6}/);
+	assert.match(r.stderr, /noticeably different/);
+	assert.doesNotMatch(cli('palette', '#2a5927').stderr, /noticeably different/);
+});
+
+test('fixPalette: warns when accent-hover equals accent', () => {
+	const p = fixture('salvia');
+	p['accent-hover'].day = p.accent.day;
+	const { warnings } = fixPalette(p);
+	assert.deepEqual(warnings, ['accent-hover equals accent in day: hover gives no feedback']);
+	assert.deepEqual(fixPalette(fixture('salvia')).warnings, []);
 });

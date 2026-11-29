@@ -9,14 +9,13 @@ Give the site a color theme the forker owns: seven colors with a day and a night
 
 **Before anything, read `.claude/skills/_shared/data-map.md`**: "Theme registration" lists every file a theme touches and the default-theme rule, "Verification" is the final gate, and "Rules for every skill" apply here in full. This skill does not repeat them.
 
-Talk to the forker in the language they write in. Ask about colors, names, and which themes they want, never about files, ids, tokens, or selectors. One topic per message.
+**Interview in the forker's language**: the language of their messages, or the one `portfolio-init` has been using. Translate the explanation, the contrast tables, and every question; the theme name stays exactly as they wrote it. Ask about colors, names, and which themes they want, never about files, ids, tokens, or selectors. One topic per message.
 
-All color math goes through the script; never compute a ratio, a conversion, or a lightness by hand:
+## The script and the palette file
 
-```sh
-S=.claude/skills/portfolio-theme/scripts/palette.mjs   # usage: header comment of the file
-P="${TMPDIR:-/tmp}/theme-palette.json"               # the palette being built
-```
+All color math goes through the script; never compute a ratio, a conversion, or a lightness by hand. Below, `palette.mjs` stands for `node .claude/skills/portfolio-theme/scripts/palette.mjs` (usage: the file's header comment) and `<palette>` for this run's palette file. Every command runs in a fresh shell, so write both out in full in each command; shell variables do not carry over.
+
+`<palette>` is `<dir>/theme-<id>.json`, where `<dir>` is your session scratchpad directory if your system prompt lists one, else the path printed by running `mktemp -d` once. Use that literal path for the whole run.
 
 A palette file is JSON, one object per token, each value any of `oklch(L C H)`, `#rgb`, `#rrggbb`, `rgb(r g b)`:
 
@@ -24,6 +23,8 @@ A palette file is JSON, one object per token, each value any of `oklch(L C H)`, 
 { "bg": { "day": "#f4f8f3", "night": "#0f1a0f" }, "surface": {…}, "border": {…},
   "text": {…}, "text-muted": {…}, "accent": {…}, "accent-hover": {…} }
 ```
+
+Edit TypeScript and CSS in place with the Edit tool (not `sed -i`, which differs on macOS), matching the existing formatting (tabs). Never re-serialize a whole file.
 
 ## 1. Explain, then show the current state
 
@@ -42,26 +43,27 @@ Then ask what they want: a new theme, a different default among the existing one
 
 - **New theme**: steps 2 to 7.
 - **Existing theme as default**: step 5's "Make default" row for it, then 6, 7.
-- **Remove an existing theme**: confirm by name, then step 5's remove rows, 6, 7. The last remaining theme cannot be removed; if the default is removed, ask which remaining theme becomes the default.
+- **Remove an existing theme**: confirm by name, then step 5's "Remove" row, 6, 7. The last remaining theme cannot be removed. If the default is removed, the next default follows step 4's rule.
 
-## 2. Input
+## 2. Name and input
 
-Ask which form they prefer.
+**Name first.** Ask for the theme's name: a proper noun, never translated, shown as-is in both languages (like Salvia and Brasa). Derive the id: lowercase, accents stripped, spaces and underscores to hyphens, every other character outside `a-z0-9-` dropped, repeated hyphens collapsed, no leading or trailing hyphen, and `theme-` in front if it starts with a digit (`Océano` → `oceano`). It must match `THEME_ID_PATTERN`. If it equals an existing id, ask for a different name. Tell the forker the id in one line; don't ask for one.
 
-- **Seed, a color**: `node $S palette "<color>" > $P`.
-- **Seed, a description**: pick one color that matches it, show it as hex with a one-line reason, and wait for a yes before running the same command.
-- **Full palette**: collect the 14 values (day and night for each of the 7 colors). A value in another form (a color name, `hsl()`) gets converted to hex, and you show the hex back. Write them in the JSON shape above to `${TMPDIR:-/tmp}/theme-raw.json`, then `node $S normalize "${TMPDIR:-/tmp}/theme-raw.json" > $P`.
+Then ask which form they prefer:
 
-**Name.** Ask for the theme's name: a proper noun, never translated, shown as-is in both languages (like Salvia and Brasa). Derive the id from it (lowercase, accents stripped, spaces to hyphens: `Océano` → `oceano`); it matches `THEME_ID_PATTERN` and no existing id. Tell the forker the id in one line; don't ask for one.
+- **Seed, a color**: a color name or `hsl()` gets converted to hex first, and you show the hex back. Run `palette.mjs palette "<color>" > <palette>`. Its stderr compares the seed with the derived accent (`seed #ffff00 -> accent day #505000, night #d1d141`). Show both accents, day and night. When it adds `(day accent noticeably different from the seed)`, say so plainly ("your bright yellow becomes olive in day mode, so links stay readable") and ask whether to keep it or try another seed.
+- **Seed, a description**: pick one color that matches it, show it as hex with a one-line reason, wait for a yes, then continue as a color seed.
+- **Full palette**: collect the 14 values (day and night for each of the 7 colors). Convert any value in another form (a color name, `hsl()`) to hex and show the hex back. Write them in the JSON shape above to `<dir>/theme-<id>-raw.json`, then run `palette.mjs normalize <dir>/theme-<id>-raw.json > <palette>`.
 
 ## 3. Validate
 
-Run `node $S check $P`. Show the forker the table in their language: each pair, day and night ratio, pass or fail.
+Run `palette.mjs check <palette>`. Show the forker the table: each pair, its day and night ratio, pass or fail.
 
 - **Exit 0**: go on.
-- **Exit 1**: run `node $S fix $P > "$P.fixed"`. Its stderr lists each changed color as `before -> after`. Show those, with the old and new ratio (`node $S check "$P.fixed"`), and ask for approval. On yes, `mv "$P.fixed" $P`. If `fix` itself exits 1, no text or accent value can pass against the current background or surface: ask the forker for a different background or surface and validate again.
+- **Exit 1**: run `palette.mjs fix <palette> > <palette>.fixed`. Its stderr lists each changed color as `before -> after`. Show those, with the new ratios (`palette.mjs check <palette>.fixed`), and ask for approval. On yes, `mv <palette>.fixed <palette>`. If `fix` itself exits 1, no text or accent value can pass against the current background or surface: ask the forker for a different background or surface and validate again.
+- A `warning:` line from `fix` (hover equal to accent) goes to the forker too: suggest a hover a step darker in day and a step lighter in night.
 
-Nothing is written to the repo while `check` exits non-zero on `$P`.
+Nothing is written to the repo while `check` exits non-zero on `<palette>`.
 
 ## 4. Placement
 
@@ -70,17 +72,17 @@ Ask, one at a time:
 1. "Should <Name> be the default, the theme a first-time visitor sees?"
 2. For each existing theme: "Keep <Old> in the theme selector, or remove it?"
 
-At least one theme always remains. If the current default is removed and the new theme was not made default, it becomes the default anyway; tell the forker so.
+At least one theme always remains. If the current default is removed and no theme was chosen as the new default: when only one theme is left, it becomes the default (tell the forker so); otherwise ask which remaining theme becomes the default.
 
 ## 5. Write
 
-Edit TypeScript and CSS in place, matching existing formatting (tabs); never re-serialize a whole file. Follow "Theme registration" in the data map; per change:
+Follow "Theme registration" in the data map. Apply the changes in this order: add the new theme, then make the default, then remove old themes.
 
 | Change | Do |
 |---|---|
-| Add `<id>` | `node $S css $P <id> "<Name>" [--default] > src/styles/themes/<id>.css` (pass `--default` only for the default). Add `{ id: '<id>', name: '<Name>' }` to `THEMES`: first if default, else last. Add the entry printed by `node $S contrast $P "<Name>"` to `contrast` in `src/data/styleguide.ts`, in `THEMES` order. Its `theme` equals the `THEMES` name exactly. |
-| Make `<id>` default | Move its entry first in `THEMES`. In the old default's CSS, delete the `:root,` line and ` (default)` in its header comment; in `<id>.css`, add both (the add row's `--default` already did, for a new theme). Set `themeColor` in `src/data/site.ts` to `node $S hex "<id's day accent>"` (the first value of its `--color-accent`), and update that field's doc comment to name the new theme and its oklch value. |
-| Remove `<old>` | `rm src/styles/themes/<old>.css`; delete its `THEMES` entry and its `contrast` entry. If it was the default, apply "Make default" to the theme that replaces it first. |
+| Add `<id>` | `palette.mjs css <palette> <id> "<Name>" > src/styles/themes/<id>.css`, with `--default` at the end only if it will be the default. Add `{ id: '<id>', name: '<Name>' }` to `THEMES`: first if default, else last. Add the entry printed by `palette.mjs contrast <palette> "<Name>"` to `contrast` in `src/data/styleguide.ts`, in `THEMES` order. Its `theme` equals the `THEMES` name exactly. |
+| Make `<id>` default | Move its entry first in `THEMES`. In the old default's CSS, delete the `:root,` line and ` (default)` in its header comment. In `<id>.css`, add both (for a new theme, `--default` already did). Set `themeColor` in `src/data/site.ts` to the output of `palette.mjs hex "<day accent>"`, where the day accent is the first value of `<id>.css`'s `--color-accent`. Update that field's doc comment to name the new theme and its oklch value. |
+| Remove `<old>` | `rm src/styles/themes/<old>.css`, then delete its `THEMES` entry and its `contrast` entry. |
 
 ## 6. Show it
 
@@ -91,7 +93,7 @@ npm test                    # theme sync guard and palette tests
 npx astro dev --background  # then `npx astro dev status` for the URL
 ```
 
-Send the styleguide address in the forker's language (`<url>/es/styleguide/` or `<url>/en/styleguide/`). Ask them to switch to <Name> in the header's appearance menu and look at it in day and in night, and in the contrast table. Ask for approval. On changes, go back to step 2 or 3 with the same name and id, then rewrite with step 5 (overwrite the CSS file, replace the `contrast` entry).
+Send the styleguide address (`<url>/es/styleguide/` or `<url>/en/styleguide/`, matching their language). Ask them to switch to <Name> in the header's appearance menu, look at it in day and in night, and check the contrast table. Ask for approval. On changes, go back to step 2 (input) or 3 with the same name, id, and `<palette>`. Then rewrite with step 5: overwrite the CSS file and replace the `contrast` entry.
 
 After approval: `npx astro dev stop`.
 
@@ -102,12 +104,12 @@ Run the data map's verification line and the success checks below. Fix what fail
 ## Success checks
 
 ```sh
-node .claude/skills/portfolio-theme/scripts/palette.mjs check "$P"   # new theme only; exit 0: every pair passes AA, day and night
-node --test src/scripts/themeFiles.test.mjs                           # CSS files == THEMES == contrast entries, swatches, :root, only on THEMES[0]
-grep -l '^:root,' src/styles/themes/*.css                             # exactly one line: the default theme's file
+node .claude/skills/portfolio-theme/scripts/palette.mjs check <palette>   # new theme only; exit 0: every pair passes AA, day and night
+node --test src/scripts/themeFiles.test.mjs        # CSS files == THEMES == contrast entries, swatches, :root, only on THEMES[0]
+grep -l '^:root,' src/styles/themes/*.css          # exactly one line: the default theme's file
 npm run check && npm test && npm run build && npm run test:dist
 ```
 
-When the default changed, `node $S hex "<default's day accent>"` prints the `themeColor` now in `src/data/site.ts`.
+For a new theme, the `contrast` entry in `src/data/styleguide.ts` is identical to the output of `palette.mjs contrast <palette> "<Name>"`. When the default changed, `palette.mjs hex "<default's day accent>"` prints the `themeColor` now in `src/data/site.ts`.
 
 After a remove, also: `test ! -e src/styles/themes/<old>.css && ! grep -rn "<old>" src/scripts src/styles src/data dist`.
