@@ -7,8 +7,8 @@
  */
 import { Font } from 'astro:assets';
 import { themeBootstrap } from '../scripts/themeBootstrap';
-import '../styles/themes/salvia.css';
-import '../styles/themes/brasa.css';
+// Every file in styles/themes/ is a theme: adding or removing one is the whole CSS registration.
+import.meta.glob('../styles/themes/*.css', { eager: true });
 import '../styles/modes.css';
 import '../styles/foundations.css';
 import '../styles/base.css';
@@ -19,6 +19,7 @@ import SkipLink from '../components/SkipLink.astro';
 import NotFoundPage from '../components/pages/NotFoundPage.astro';
 import { getDictionary } from '../i18n/dictionaries';
 import { sectionPaths } from '../i18n/routes';
+import { pageTitle } from '../lib/page-meta';
 
 const t = getDictionary('en');
 ---
@@ -38,7 +39,7 @@ const t = getDictionary('en');
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{t.notFound.meta.title}</title>
+		<title>{pageTitle(t.notFound.meta.title)}</title>
 		<meta name="robots" content="noindex" />
 	</head>
 	<body>

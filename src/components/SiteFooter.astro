@@ -2,7 +2,7 @@
 import type { Locale } from '../i18n/locales';
 import { getDictionary } from '../i18n/dictionaries';
 import { localizedPath } from '../i18n/routes';
-import { cvHref, socialProfiles } from '../data/contact';
+import { site } from '../data/site';
 
 interface Props {
 	locale: Locale;
@@ -13,8 +13,8 @@ const t = getDictionary(locale).site.footer;
 
 // External profiles open in a new tab and say so to screen readers. The CV opens in the same tab.
 const external = [
-	...socialProfiles.map((p) => ({ ...p, newTab: true })),
-	{ label: t.cv, href: cvHref, newTab: false },
+	...site.socialProfiles.map((p) => ({ ...p, newTab: true })),
+	...(site.cvHref ? [{ label: t.cv, href: site.cvHref, newTab: false }] : []),
 ];
 
 const secondary = [

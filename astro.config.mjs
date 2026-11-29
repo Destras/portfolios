@@ -4,6 +4,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { createHash } from 'node:crypto';
 import { unindexedPaths } from './src/i18n/routeMap.ts';
+import { site } from './src/data/site.ts';
 import { themeBootstrap } from './src/scripts/themeBootstrap.ts';
 
 // Hash of the is:inline pre-paint script, which Astro's CSP doesn't hash on its own.
@@ -11,7 +12,7 @@ const themeBootstrapHash = /** @type {`sha256-${string}`} */ (`sha256-${createHa
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://juaniw.com',
+  site: site.url,
 
   // Every URL ends in `/` (/es/proyectos/), so links built by the i18n helpers stay consistent.
   trailingSlash: 'always',

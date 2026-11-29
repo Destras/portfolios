@@ -175,6 +175,10 @@ export interface Dictionary {
 			date: string;
 			place: string;
 		};
+		/**
+		 * Block counts are tuples so ES and EN keep the same number of items. Any length works, including `readonly []`:
+		 * NowPage skips a list block with no items and a paragraph block (work, openTo) with an empty body.
+		 */
 		work: { heading: string; body: string };
 		building: { heading: string; items: readonly [NowItem] };
 		learning: { heading: string; items: readonly [NowItem] };

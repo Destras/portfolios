@@ -15,5 +15,6 @@ const u = getDictionary(locale).uses;
 
 <main id="contenido" class="page">
 	<PageTitle title={u.title} lead={u.lead} />
-	<DataTable caption={u.table.caption} headers={[u.table.cat, u.table.item, u.table.note]} rows={u.rows} />
+	{/* No rows (a skipped /uses): the lead alone, no empty table. */}
+	{u.rows.length > 0 && <DataTable caption={u.table.caption} headers={[u.table.cat, u.table.item, u.table.note]} rows={u.rows} />}
 </main>

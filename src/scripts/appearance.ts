@@ -1,21 +1,28 @@
 /**
  * Theme and mode logic for the header's appearance selector (AppearanceMenu.astro).
- * Pure functions only, so it runs under `node --test`.
+ * Pure functions only, so it runs under `node --test`. No Astro imports: astro.config.mjs loads
+ * this file through themeBootstrap.ts under plain Node.
  *
- * The inline <head> script in src/layouts/Layout.astro repeats the theme ids (an `is:inline`
- * script can't import), so a new theme has to be added there too, plus its CSS file in src/styles/themes/.
+ * THEMES is the single list of themes. The pre-paint script (themeBootstrap.ts) is built from it, and the
+ * theme CSS files in src/styles/themes/ are globbed by Layout.astro and 404.astro, so a new theme is one
+ * entry here plus its CSS file.
  */
 
-export type Theme = 'salvia' | 'brasa';
+/** Theme ids are interpolated into a script and a CSS selector: keep them plain. */
+export const THEME_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+
 export type Mode = 'light' | 'dark';
 
 /** Order = order in the selector. Names are proper nouns: not translated. */
-export const THEMES: readonly { id: Theme; name: string }[] = [
+export const THEMES = [
 	{ id: 'salvia', name: 'Salvia' },
 	{ id: 'brasa', name: 'Brasa' },
-];
+] as const;
 
-export const DEFAULT_THEME: Theme = 'salvia';
+export type Theme = (typeof THEMES)[number]['id'];
+
+/** The default theme's CSS must use the `:root` selector, so the page is themed before any attribute is set. */
+export const DEFAULT_THEME: Theme = THEMES[0].id;
 
 /** A stored or attribute value as a theme; anything unknown falls back to the default. */
 export function parseTheme(value: string | null | undefined): Theme {

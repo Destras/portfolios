@@ -1,7 +1,7 @@
 ---
 /** Now (/es/now/, /en/now/): what I'm focused on right now (design/pages/now.md). Copy: copy-mvp §4.7. */
 import type { Locale } from '../../i18n/locales';
-import type { NowItem } from '../../i18n/types';
+import type { ExternalLink, NowItem } from '../../i18n/types';
 import { getDictionary } from '../../i18n/dictionaries';
 import PageTitle from '../PageTitle.astro';
 import SectionTitle from '../SectionTitle.astro';
@@ -19,12 +19,19 @@ const t = getDictionary(locale);
 const n = t.now;
 const newTab = t.site.footer.newTab;
 
+/**
+ * A block with nothing in it is not rendered: a list with no items, or a paragraph with an empty body.
+ * The tuple types in src/i18n/types.ts may be `readonly []` (e.g. no films); widening to arrays here keeps that type-safe.
+ */
+const hasText = (body: string) => body.trim() !== '';
+
 /** The list blocks, in page order. Work and Open to are paragraphs and stay in the markup. */
 const listBlocks: { id: string; heading: string; items: readonly NowItem[] }[] = [
 	{ id: 'now-building', ...n.building },
 	{ id: 'now-learning', ...n.learning },
 	{ id: 'now-offline', ...n.offline },
-];
+].filter((block) => block.items.length > 0);
+const films: readonly ExternalLink[] = n.films.items;
 ---
 
 <main id="contenido" class="page">
@@ -34,10 +41,14 @@ const listBlocks: { id: string; heading: string; items: readonly NowItem[] }[] =
 		</p>
 	</PageTitle>
 
-	<section class="now-block" aria-labelledby="now-work">
-		<SectionTitle id="now-work" text={n.work.heading} />
-		<p class="now-text">{n.work.body}</p>
-	</section>
+	{
+		hasText(n.work.body) && (
+			<section class="now-block" aria-labelledby="now-work">
+				<SectionTitle id="now-work" text={n.work.heading} />
+				<p class="now-text">{n.work.body}</p>
+			</section>
+		)
+	}
 
 	{
 		listBlocks.map((block) => (
@@ -59,26 +70,32 @@ const listBlocks: { id: string; heading: string; items: readonly NowItem[] }[] =
 		))
 	}
 
-	<section class="now-block" aria-labelledby="now-films">
-		<SectionTitle id="now-films" text={n.films.heading} />
-		<ul class="now-items">
-			{
-				n.films.items.map((film) => (
-					<li>
-						<a href={film.href} target="_blank" rel="noopener">
-							{film.label}
-							<span class="visually-hidden">{newTab}</span>
-						</a>
-					</li>
-				))
-			}
-		</ul>
-	</section>
+	{
+		films.length > 0 && (
+			<section class="now-block" aria-labelledby="now-films">
+				<SectionTitle id="now-films" text={n.films.heading} />
+				<ul class="now-items">
+					{films.map((film) => (
+						<li>
+							<a href={film.href} target="_blank" rel="noopener">
+								{film.label}
+								<span class="visually-hidden">{newTab}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 
-	<section class="now-block" aria-labelledby="now-open">
-		<SectionTitle id="now-open" text={n.openTo.heading} />
-		<p class="now-text">{n.openTo.body}</p>
-	</section>
+	{
+		hasText(n.openTo.body) && (
+			<section class="now-block" aria-labelledby="now-open">
+				<SectionTitle id="now-open" text={n.openTo.heading} />
+				<p class="now-text">{n.openTo.body}</p>
+			</section>
+		)
+	}
 
 	<p class="now-updated now-closing">
 		{n.closing.before}<a href={NOWNOWNOW_URL} target="_blank" rel="noopener"

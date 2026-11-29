@@ -12,11 +12,12 @@ export interface ProfileInput {
 	image: string;
 	sameAs: string[];
 	knowsAbout: string[];
+	address: { locality: string; country: string };
 	locale: Locale;
 }
 
 /** Home page: a ProfilePage whose main entity is the site owner. */
-export function profilePageJsonLd({ url, name, jobTitle, image, sameAs, knowsAbout, locale }: ProfileInput): object {
+export function profilePageJsonLd({ url, name, jobTitle, image, sameAs, knowsAbout, address, locale }: ProfileInput): object {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'ProfilePage',
@@ -30,7 +31,7 @@ export function profilePageJsonLd({ url, name, jobTitle, image, sameAs, knowsAbo
 			image,
 			sameAs,
 			knowsAbout,
-			address: { '@type': 'PostalAddress', addressLocality: 'Rosario', addressCountry: 'AR' },
+			address: { '@type': 'PostalAddress', addressLocality: address.locality, addressCountry: address.country },
 		},
 	};
 }

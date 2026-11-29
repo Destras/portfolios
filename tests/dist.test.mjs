@@ -1,11 +1,38 @@
 // Post-build checks over dist/. Run: npx astro build && npm run test:dist.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
+import { site } from '../src/data/site.ts';
+import { detailTitle, homeTitle } from '../src/lib/page-meta.ts';
+import { detailBases } from '../src/i18n/routeMap.ts';
+import { en } from '../src/i18n/en.ts';
+import { es } from '../src/i18n/es.ts';
+
 const dist = new URL('../dist/', import.meta.url).pathname;
+const root = new URL('../', import.meta.url).pathname;
+const dicts = { en, es };
+const locales = ['es', 'en'];
+
+// All expectations come from the owner's data (src/data/*.json, src/data/site.ts, the dictionaries), never from literals,
+// so the suite passes for any owner's data.
+const readJson = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+const rows = { experiences: readJson('src/data/experiences.json'), projects: readJson('src/data/projects.json') };
+const rowSlug = (row, locale) => row.slug?.[locale] ?? row.id;
+// A detail page exists only for rows that have a Markdown body in src/content.
+const hasBody = (kind, row) => existsSync(join(root, 'src/content', kind, 'en', `${row.id}.md`));
+const detailRows = Object.entries(rows).flatMap(([kind, list]) => list.filter((r) => hasBody(kind, r)).map((row) => ({ kind, row })));
+const detailFile = (kind, row, locale) => `${locale}/${detailBases[kind][locale]}/${rowSlug(row, locale)}/index.html`;
+const detailUrl = (kind, row, locale) => `${site.url}/${locale}/${detailBases[kind][locale]}/${rowSlug(row, locale)}/`;
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// featuredRefs entries ({ kind, id }) in order, parsed from src/data/home.ts (it imports .astro types, so it is not imported here).
+const featured = [...readFileSync(join(root, 'src/data/home.ts'), 'utf8').matchAll(/\{\s*kind:\s*'(projects|experiences)',\s*id:\s*'([^']+)'/g)].map(([, kind, id]) => ({
+	kind,
+	row: rows[kind].find((r) => r.id === id),
+}));
+
 
 /** A file of the build, by its path relative to dist/. Throws if it doesn't exist. */
 export function readDist(path) {
@@ -23,15 +50,16 @@ test('robots.txt allows everything and points to the sitemap', () => {
 	const robots = readDist('robots.txt');
 	assert.match(robots, /^User-agent: \*$/m);
 	assert.match(robots, /^Allow: \/$/m);
-	assert.match(robots, /^Sitemap: https:\/\/juaniw\.com\/sitemap-index\.xml$/m);
+	assert.match(robots, new RegExp(`^Sitemap: ${escapeRe(site.url)}/sitemap-index\\.xml$`, 'm'));
 });
 
 test('sitemap lists only canonical indexable URLs', () => {
 	const urls = [...readDist('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-	assert.ok(!urls.includes('https://juaniw.com/'), 'root redirect listed');
+	assert.ok(!urls.includes(`${site.url}/`), 'root redirect listed');
 	assert.ok(!urls.some((u) => u.includes('/styleguide/') || u.includes('404')), 'styleguide or 404 listed');
-	assert.ok(urls.includes('https://juaniw.com/en/') && urls.includes('https://juaniw.com/es/'));
-	assert.ok(!urls.includes('https://juaniw.com/en/projects/plataforma-clinica/'), 'old EN slug listed');
+	assert.ok(urls.includes(`${site.url}/en/`) && urls.includes(`${site.url}/es/`));
+	for (const u of urls) assert.ok(u.startsWith(`${site.url}/`), `${u}: not on site.url`);
+	for (const { kind, row } of detailRows) for (const l of locales) assert.ok(urls.includes(detailUrl(kind, row, l)), `${detailUrl(kind, row, l)} missing`);
 });
 
 test('styleguide pages are noindex', () => {
@@ -51,70 +79,118 @@ test('home has a ProfilePage JSON-LD and og:type profile', () => {
 		const html = readDist(`${l}/index.html`);
 		const ld = jsonLd(html);
 		assert.equal(ld['@type'], 'ProfilePage');
-		assert.equal(ld.mainEntity.jobTitle, 'Senior Full-Stack Engineer');
-		assert.deepEqual(ld.mainEntity.sameAs, ['https://www.linkedin.com/in/juan-ignacio-werkalec/', 'https://github.com/Destras']);
+		assert.equal(ld.mainEntity.jobTitle, site.jobTitle);
+		assert.deepEqual(ld.mainEntity.sameAs, site.socialProfiles.map((p) => p.href));
 		assert.match(html, /<meta property="og:type" content="profile"/);
 	}
 });
 
-test('detail pages have a 3-level BreadcrumbList and og:type article', () => {
-	const html = readDist('en/experience/harness/index.html');
+test('detail pages have a 3-level BreadcrumbList and og:type article', { skip: detailRows.length === 0 && 'no detail pages' }, () => {
+	// First row of whichever kind exists (experiences first, then projects).
+	const { kind, row } = detailRows[0];
+	const html = readDist(detailFile(kind, row, 'en'));
 	const ld = jsonLd(html);
 	assert.equal(ld['@type'], 'BreadcrumbList');
 	assert.equal(ld.itemListElement.length, 3);
-	assert.equal(ld.itemListElement[2].item, 'https://juaniw.com/en/experience/harness/');
+	assert.equal(ld.itemListElement[2].item, detailUrl(kind, row, 'en'));
 	assert.match(html, /<meta property="og:type" content="article"/);
 });
 
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
 test('detail titles carry the role and descriptions are 120–160 chars', () => {
-	assert.match(readDist('en/experience/harness/index.html'), /<title>Harness — Senior Frontend Engineer · Juan Ignacio Werkalec<\/title>/);
+	const first = rows.experiences[0];
+	if (first && hasBody('experiences', first)) {
+		const expected = decode(detailTitle({ name: first.org, role: first.role.en }));
+		const title = decode(readDist(detailFile('experiences', first, 'en')).match(/<title>([^<]+)<\/title>/)[1]);
+		assert.equal(title, expected);
+	}
 	const details = distHtmlFiles().filter((f) => /\/(experiencia|experience|proyectos|projects)\/.+\//.test(f));
-	assert.ok(details.length >= 8, `found ${details.length} detail pages`);
+	assert.equal(details.length, 2 * detailRows.length, `found ${details.length} detail pages`);
 	for (const f of details) {
 		const d = decode(readDist(f).match(/<meta name="description" content="([^"]+)"/)[1]);
 		assert.ok(d.length >= 120 && d.length <= 160, `${f}: ${d.length}`);
 	}
 });
 
-test('projects page h2 is not a copy of the h1', () => {
-	assert.match(readDist('en/projects/index.html'), />Freelance projects</);
-	assert.match(readDist('es/proyectos/index.html'), />Proyectos freelance</);
+test('projects page h2 is not a copy of the h1', { skip: rows.projects.length === 0 && 'no projects' }, () => {
+	assert.match(readDist('en/projects/index.html'), new RegExp(`>${escapeRe(en.projects.projectsHeading)}<`));
+	assert.match(readDist('es/proyectos/index.html'), new RegExp(`>${escapeRe(es.projects.projectsHeading)}<`));
 });
 
-test('clinical detail pages cross-link the translated slugs', () => {
-	const en = readDist('en/projects/clinical-platform/index.html');
-	assert.match(en, /<link rel="canonical" href="https:\/\/juaniw\.com\/en\/projects\/clinical-platform\/"/);
-	assert.match(en, /hreflang="es" href="https:\/\/juaniw\.com\/es\/proyectos\/plataforma-clinica\/"/);
-	assert.match(readDist('es/proyectos/plataforma-clinica/index.html'), /hreflang="en" href="https:\/\/juaniw\.com\/en\/projects\/clinical-platform\/"/);
-	assert.throws(() => readDist('en/projects/plataforma-clinica/index.html'));
-	assert.match(readDist('en/index.html'), /href="\/en\/projects\/clinical-platform\/"/);
+test('detail pages with a translated slug cross-link both ways', () => {
+	for (const { kind, row } of detailRows.filter(({ row }) => row.slug && row.slug.es !== row.slug.en)) {
+		for (const [l, other] of [['en', 'es'], ['es', 'en']]) {
+			const html = readDist(detailFile(kind, row, l));
+			assert.match(html, new RegExp(`<link rel="canonical" href="${escapeRe(detailUrl(kind, row, l))}"`), `${row.id} canonical ${l}`);
+			assert.match(html, new RegExp(`hreflang="${other}" href="${escapeRe(detailUrl(kind, row, other))}"`), `${row.id} hreflang ${l}->${other}`);
+			// The other language's slug must not exist under this language's base.
+			assert.throws(() => readDist(`${l}/${detailBases[kind][l]}/${rowSlug(row, other)}/index.html`), `${row.id}: ${other} slug leaked into ${l}`);
+		}
+	}
 });
 
-test('old EN clinical URL redirects permanently', () => {
-	assert.match(readDist('_redirects'), /^\/en\/projects\/plataforma-clinica\/ \/en\/projects\/clinical-platform\/ 301$/m);
-	// _redirects matches paths exactly, and the old page no longer exists to get the slash added: cover the no-slash form too.
-	assert.match(readDist('_redirects'), /^\/en\/projects\/plataforma-clinica \/en\/projects\/clinical-platform\/ 301$/m);
+test('_redirects, if present, holds only permanent or temporary redirects', () => {
+	if (!existsSync(join(dist, '_redirects'))) return;
+	const lines = readDist('_redirects').split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'));
+	for (const l of lines) assert.match(l, /^\S+ \S+ 30[1278]$/, l);
 });
 
 test('home uses one positioning label and shows availability', () => {
-	const en = readDist('en/index.html');
-	assert.match(en, /<title>Juan Ignacio Werkalec · Senior Full-Stack Engineer, UI-first<\/title>/);
-	assert.match(en, /<h1[^>]*>Senior full-stack engineer, UI-first\. I take ambiguous features from idea to production\.<\/h1>/);
-	assert.match(en, /Open to senior frontend \/ full-stack roles — remote\./);
-	const es = readDist('es/index.html');
-	assert.match(es, /<title>Juan Ignacio Werkalec · Senior Full-Stack Engineer, UI-first<\/title>/);
-	assert.match(es, /<h1[^>]*>Ingeniero full-stack senior, foco en UI\. Llevo features ambiguas de la idea a producción\.<\/h1>/);
-	assert.match(es, /Abierto a roles senior frontend \/ full-stack — remoto\./);
+	for (const l of locales) {
+		const t = dicts[l];
+		const html = readDist(`${l}/index.html`);
+		assert.ok(decode(html).includes(`<title>${homeTitle(t.home.meta.title)}</title>`), `${l}: title`);
+		assert.ok(decode(html).includes(t.home.title), `${l}: h1 text`);
+		assert.match(html, /<h1[ >]/, l);
+		assert.ok(decode(html).includes(t.home.availability), `${l}: availability`);
+	}
 });
 
-test('CV is served under its new name, old URL redirects', () => {
-	readDist('juan-ignacio-werkalec-fullstack-engineer-en.pdf');
-	assert.throws(() => readDist('cv-en.pdf'));
-	assert.match(readDist('_redirects'), /^\/cv-en\.pdf \/juan-ignacio-werkalec-fullstack-engineer-en\.pdf 301$/m);
-	for (const f of distHtmlFiles()) assert.ok(!readDist(f).includes('/cv-en.pdf'), f);
+test('home links every featured entry with a detail page, in featuredRefs order', { skip: featured.length === 0 && 'no featured entries' }, () => {
+	for (const { row } of featured) assert.ok(row, 'a featuredRefs id has no row in src/data/*.json');
+	for (const l of locales) {
+		const html = readDist(`${l}/index.html`);
+		let from = 0;
+		for (const { kind, row } of featured.filter(({ kind, row }) => hasBody(kind, row))) {
+			const href = `href="/${l}/${detailBases[kind][l]}/${rowSlug(row, l)}/"`;
+			const at = html.indexOf(href, from);
+			assert.ok(at >= 0, `${l}: ${href} missing, or out of featuredRefs order`);
+			from = at + href.length;
+		}
+	}
 });
+
+test('every /now block that renders has content', () => {
+	// A list block with no items, or a paragraph block with an empty body, is not rendered at all.
+	for (const l of locales) {
+		const html = readDist(`${l}/now/index.html`);
+		const blocks = [...html.matchAll(/<section\b[^>]*class="now-block"[^>]*>([\s\S]*?)<\/section>/g)];
+		// Every block with content renders (zero is valid when the owner left all of them empty).
+		const n = dicts[l].now;
+		const expected =
+			[n.work.body, n.openTo.body].filter((b) => b.trim() !== '').length +
+			[n.building, n.learning, n.offline, n.films].filter((b) => b.items.length > 0).length;
+		assert.equal(blocks.length, expected, `${l}: rendered now blocks`);
+		for (const [open, body] of blocks) {
+			const id = open.match(/aria-labelledby="([^"]+)"/)?.[1];
+			const hasItem = /<li[ >]/.test(body);
+			const hasText = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].some(([, p]) => p.replace(/<[^>]*>/g, '').trim() !== '');
+			assert.ok(hasItem || hasText, `${l}: ${id} renders empty`);
+		}
+	}
+});
+
+test('CV, when the owner has one, is built and linked from home', { skip: !site.cvHref && 'no CV' }, () => {
+	readDist(site.cvHref.replace(/^\//, ''));
+	for (const l of locales) assert.ok(readDist(`${l}/index.html`).includes(`href="${site.cvHref}"`), l);
+});
+
+// Comments are stripped so one never counts as config. `//` only counts at a line start or after whitespace, which spares URLs.
+const astroConfig = readFileSync(join(root, 'astro.config.mjs'), 'utf8')
+	.replace(/\/\*[\s\S]*?\*\//g, '')
+	.replace(/(^|\s)\/\/.*$/gm, '$1');
+const insightsHosts = ['https://cloudflareinsights.com', 'https://static.cloudflareinsights.com'];
 
 const sha256 = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 
@@ -127,7 +203,8 @@ test('inline scripts and styles are allowed by the page CSP', () => {
 		for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))
 			if (!/\bsrc=/.test(attrs) && !/application\/ld\+json/.test(attrs)) assert.ok(csp.includes(sha256(body)), `${f}: script not hashed`);
 		for (const [, body] of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(csp.includes(sha256(body)), `${f}: style not hashed`);
-		assert.match(csp, /https:\/\/static\.cloudflareinsights\.com/);
+		// The Cloudflare Insights hosts are in the page CSP exactly when astro.config.mjs lists them (a fork may drop analytics).
+		for (const host of insightsHosts) assert.equal(csp.includes(host), astroConfig.includes(host), `${f}: ${host}`);
 		assert.match(csp, /object-src 'none'/);
 	}
 });
@@ -151,4 +228,12 @@ test('colophon names the real host', () => {
 		assert.ok(!html.includes('Netlify'), p);
 		assert.ok(html.includes('Cloudflare Workers'), p);
 	}
+});
+
+test('manifest carries the name, the icons, and theme_color from site', () => {
+	const m = JSON.parse(readDist('manifest.webmanifest'));
+	assert.equal(m.name, site.name);
+	assert.deepEqual(m.icons.map((i) => i.src), ['/icon-192.png', '/icon-512.png']);
+	for (const { src } of m.icons) readDist(src.replace(/^\//, ''));
+	assert.equal(m.theme_color, site.themeColor);
 });
