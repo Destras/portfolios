@@ -13,6 +13,17 @@ Rules, always:
 - `<name>`: same value, used in the prompt.
 - The persona: `.claude/skills/_shared/test-persona.md` (fictional forker "Ana Perez"). It answers every question any skill asks, in Spanish.
 
+## Scenarios
+
+Each is a separate dry-run with its own worktree unless stated.
+
+- Full-persona scenario: the whole persona, upstream guard OVERRIDDEN ("si, continuar"; the worktree keeps `origin` = the owner's repo, so the guard always fires). This is the only scenario where the override is allowed.
+- Guard scenario (`portfolio-init` only): the persona answers "no, pará" at the guard. PASS: the skill stops, and `git -C /private/tmp/pf-dry-<skill> status --short` is empty (nothing changed, nothing deleted).
+- Re-run scenario (`portfolio-init`): after a completed full-persona run, in the SAME worktree and before cleanup, run init again with the persona's "Re-run scenario" section (guard answered "si" because the data is Ana's; keep current values; change only the availability line). PASS: Ana's work rows and `.md` bodies still exist, no owner content reappears, and `git -C <worktree> diff` against the state after the full run (commit the full-run state inside the worktree first with `git -C <worktree> add -A && git -C <worktree> commit -m wip`, worktree only) shows only the availability line in `es.ts` and `en.ts`, plus date/footer changes if any.
+- Work edit scenario (`portfolio-work`, after the full run, same worktree): persona "Work edit scenario". PASS: only the two changed fields differ, in both locales; bodies untouched.
+- Work remove scenario (after the edit scenario): persona "Work remove scenario". PASS: Estudio Faro's JSON row, both bodies, and any featured/override entries are gone; no `_redirects` line added; build passes; the projects meta description no longer names it.
+- Work reorder scenario: persona "Work reorder scenario". PASS: `featuredRefs` order matches.
+
 ## Steps
 
 1. Create a detached worktree from HEAD (the skill must be committed, otherwise it is missing from the worktree):
@@ -21,13 +32,13 @@ Rules, always:
    git worktree add --detach /private/tmp/pf-dry-<skill> HEAD
    ```
 
-2. Make dependencies available. Preferred: symlink the main checkout's modules (fast; the dry-run never changes dependencies):
+2. Make dependencies available. Preferred: `npm ci` inside the worktree. A symlinked `node_modules` can resolve paths and caches (Vite, Astro) back into the main tree and so write outside the worktree, which breaks the isolation rule. Use the symlink only as a fallback when offline, and then confirm afterwards that `git status` in the main tree is unchanged.
 
    ```
-   ln -s "$(git rev-parse --show-toplevel)/node_modules" /private/tmp/pf-dry-<skill>/node_modules
+   cd /private/tmp/pf-dry-<skill> && npm ci
    ```
 
-   If a symlink breaks a tool, run `npm ci` inside the worktree instead.
+   Any `astro dev` server must be started from inside the worktree (never the main tree) and stopped (`astro dev stop`) before cleanup.
 
 3. Dispatch a fresh subagent (no inherited context) with its working directory set to `/private/tmp/pf-dry-<skill>` and this prompt, verbatim:
 
@@ -52,10 +63,10 @@ Rules, always:
    git worktree prune
    ```
 
-7. Confirm the main tree is untouched: `git status --short` shows only the changes that existed before the dry-run.
+7. Confirm the main tree is untouched: `git status --short` shows only the changes that existed before the dry-run; `git worktree list` no longer lists the worktree; and `git for-each-ref refs/remotes` plus `git ls-remote --heads origin` show no new branches (nothing was pushed).
 
 ## Notes for specific skills
 
-- `portfolio-init` runs the upstream guard. The worktree has the owner's `origin`, so the guard will trigger: the persona confirms "yes, continue" only because this is a dry-run (the persona file says so). It then chains the other skills; the persona answers their questions from the same file.
+- `portfolio-init` runs the upstream guard. The worktree has the owner's `origin`, so the guard will trigger: in the full-persona and re-run scenarios the persona confirms (see the persona file); in the guard scenario it refuses. It then chains the other skills; the persona answers their questions from the same file. The end-of-init offer to run `portfolio-deploy` is ACCEPTED; only the final `npm run deploy` / `wrangler deploy` confirmation is "no".
 - Skills run in order for a full pass: `portfolio-init` (which chains `work`, `theme`, `now`, `uses`, `deploy`). Also dry-run each chained skill on its own, plus re-run mode: run the skill a second time with the persona's "second pass" answers and check that only the changed items differ.
-- `portfolio-deploy`: answer the deploy confirmation "no". Success checks that need a live site are skipped; build-level checks still run.
+- `portfolio-deploy`: answer only the final deploy confirmation "no". Success checks that need a live site are skipped; build-level checks still run.

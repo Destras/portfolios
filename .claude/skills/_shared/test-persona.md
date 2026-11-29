@@ -4,7 +4,11 @@ Fictional forker used only for dry-runs (see `dry-run.md`). Every person, compan
 
 Answers are in Spanish (Rioplatense), because a forker answers in their own language. Section headings are in English.
 
-Dry-run overrides: if a skill stops at the upstream guard, answer "si, continuar: es un dry-run en un worktree descartable". If a skill asks to confirm a deploy or any push, answer "no". If it asks to confirm deleting files in the worktree, answer "si".
+Dry-run overrides, by scenario (see `dry-run.md`):
+- Full-persona scenario ONLY: at the upstream guard answer "si, continuar: es un dry-run en un worktree descartable".
+- Guard scenario: at the upstream guard answer "no, pará". Nothing else.
+- Re-run scenario: see "Re-run scenario" below.
+- Always: any push, or the final deploy command (`npm run deploy` / `wrangler deploy`), answer "no". Deleting files in the worktree: "si". Being offered `portfolio-deploy` at the end of init: ACCEPT the offer and answer its questions from "Deploy"; only the final deploy confirmation is "no".
 
 ## Identity
 
@@ -86,6 +90,26 @@ Tres entradas: dos trabajos (experiencias) y un proyecto propio. Fechas en mes/a
 
 Primero Cumbre Labs, segundo Mapa de Barrios. Estudio Faro no va en el home. (Segunda pasada: invertí el orden, Mapa de Barrios primero.)
 
+### Per-entry metaDescription and slugs
+
+- metaDescription de cada entrada: aprobá el borrador si mide entre 120 y 155 caracteres y nombra la organización o el proyecto, el rol y la ciudad o el tema; si no, pedí que lo ajuste una vez.
+- Slugs: si el skill pregunta, usá el mismo slug en ES y EN para `cumbre-labs` y `estudio-faro`. Para Mapa de Barrios: ES `mapa-de-barrios`, EN `neighborhood-map`.
+
+### Work edit scenario (after the full run)
+
+- Editar Cumbre Labs: el resumen (ES) pasa a "Lideré el sistema de componentes, la migración a TypeScript y la adopción de accesibilidad en CI." (EN: traducilo y aprobalo). El fin de Estudio Faro pasa de febrero 2022 a enero 2022 (`endIso` 2022-01).
+- Todo lo demás de ambas entradas queda igual, incluidos los cuerpos de detalle. Ambos locales deben cambiar juntos.
+
+### Work remove scenario (after the edit scenario)
+
+- Quitar Estudio Faro (fila JSON, ambos cuerpos .md, no estaba en el home).
+- Redirect 301: no, el sitio no está publicado.
+- Esperado: Cumbre Labs y Mapa de Barrios siguen; la meta descripción de proyectos se regenera sin Estudio Faro (aprobá si cumple la regla de 120 a 155).
+
+### Work reorder scenario
+
+- Segunda pasada del orden del home: Mapa de Barrios primero, Cumbre Labs segundo.
+
 ## Theme
 
 - Explicación entendida; no hace falta abrir `/styleguide` si no es necesario.
@@ -138,6 +162,16 @@ Exactamente 2 filas (el sitio hoy tiene 6: cambia la cantidad de la tupla). Las 
 - `wrangler login` y dominio personalizado en Cloudflare: no los voy a hacer en el dry-run; solo explicá los pasos.
 - Confirmación final para ejecutar `wrangler deploy`: **no**.
 - Smoke test en vivo: omitir (no hay sitio publicado).
+
+## Re-run scenario (init a second time, same worktree)
+
+Se corre después del full run, antes de limpiar. El guard dispara otra vez porque `origin` sigue apuntando al repo del dueño, pero los datos ya son los de Ana.
+
+- Guard: es el dry-run en el worktree descartable y los datos ya son míos (Ana Pérez): "si, continuar".
+- Cualquier pregunta con valor actual (nombre, cargo, ciudad, contacto, dominio, facts, trabajos, tema, `/now`, `/uses`): "dejá lo actual".
+- Único cambio: disponibilidad (ES) pasa a "Abierta a roles de frontend senior o líder técnica, remoto." (EN: traducilo y aprobalo).
+- Trabajo: ya hay entradas; no agregar, editar ni quitar. Tema, `/now`, `/uses`: saltear. Deploy: aceptar la oferta si la hace y responder "no" a la confirmación final.
+- Esperado: no se vuelve a borrar nada ni se vuelve a pedir lo ya respondido.
 
 ## Counts the persona deliberately exercises
 
