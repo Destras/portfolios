@@ -1,7 +1,7 @@
 // Run: node --test src/lib/analytics/rules.test.mjs. Plain JS so astro check needs no @types/node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prodHosts, readFlag, shouldTrack, propsFromDataset, fallbackClickEvent, socialClickEvent, scrollPercent, newThresholds } from './rules.ts';
+import { prodHosts, readFlag, shouldTrack, propsFromDataset, fallbackClickEvent, socialClickEvent, scrollPercent, newThresholds, pendingEvents } from './rules.ts';
 
 test('prodHosts: apex and www, whichever form site.url has', () => {
 	assert.deepEqual(prodHosts('https://example.com'), ['example.com', 'www.example.com']);
@@ -67,4 +67,23 @@ test('newThresholds: 1% tolerance, each threshold once, ascending', () => {
 
 test("propsFromDataset: Astro's scoped-style attributes are not event properties", () => {
 	assert.deepEqual(propsFromDataset({ track: 'cv_click', location: 'hero', astroCid5qqjv3h6: 'true', astroCidXil7xq2g: '' }), { location: 'hero' });
+});
+
+const queued = (id, name = 'cv_click') => ({ id, name, props: { location: 'hero' }, beacon: true, ts: 1700000000000, url: 'https://example.com/en/' });
+
+test('pendingEvents: events stored by the previous page come first, then this page\'s queue', () => {
+	const stored = JSON.stringify([queued('a', '$pageview'), queued('b')]);
+	assert.deepEqual(pendingEvents(stored, [queued('c', '$pageview')]).map((e) => e.id), ['a', 'b', 'c']);
+});
+
+test('pendingEvents: an event both stored and still queued (page restored from the back/forward cache) is sent once', () => {
+	const stored = JSON.stringify([queued('a'), queued('b')]);
+	assert.deepEqual(pendingEvents(stored, [queued('a'), queued('b'), queued('c')]).map((e) => e.id), ['a', 'b', 'c']);
+});
+
+test('pendingEvents: nothing stored, or a corrupt or foreign value, leaves just the queue', () => {
+	const queue = [queued('c')];
+	for (const stored of [null, '', 'not json', '{"a":1}', '[1, null, {"name":"x"}, {"id":"z","name":5}]']) {
+		assert.deepEqual(pendingEvents(stored, queue), queue, String(stored));
+	}
 });

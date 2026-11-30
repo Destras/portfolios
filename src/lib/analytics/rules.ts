@@ -6,6 +6,16 @@ import { SCROLL_THRESHOLDS } from './config.ts';
 
 export type EventProps = Record<string, string | number | boolean | null | undefined>;
 
+/** An event waiting for posthog-js to load. `ts` and `url` are from the moment it happened: it may be sent from a later page. */
+export interface QueuedEvent {
+	id: string;
+	name: string;
+	props: EventProps;
+	beacon: boolean;
+	ts: number;
+	url: string;
+}
+
 /** The hosts that count as production: the site's host with and without `www.`, whichever form `site.url` has. */
 export function prodHosts(siteUrl: string): string[] {
 	const apex = new URL(siteUrl).hostname.replace(/^www\./, '');
@@ -63,4 +73,23 @@ export function scrollPercent(scrollY: number, innerHeight: number, scrollHeight
 /** Thresholds reached for the first time, ascending. 1% of tolerance: sub-pixel layouts stop just short of 100. */
 export function newThresholds(percent: number, sent: ReadonlySet<number>): number[] {
 	return SCROLL_THRESHOLDS.filter((t) => percent >= t - 1 && !sent.has(t));
+}
+
+/**
+ * The events to send once posthog-js is ready: the ones a previous page stored because it unloaded before the SDK
+ * arrived (a fast click on a link), then this page's own queue. An event in both is sent once: a page restored from
+ * the back/forward cache still holds the queue it stored. A missing, corrupt or foreign stored value counts as empty.
+ */
+export function pendingEvents(stored: string | null, queue: readonly QueuedEvent[]): QueuedEvent[] {
+	let parsed: unknown = null;
+	try {
+		parsed = stored ? JSON.parse(stored) : null;
+	} catch {
+		// Not ours, or truncated: ignore it.
+	}
+	const isEvent = (e: unknown): e is QueuedEvent =>
+		typeof e === 'object' && e !== null && typeof (e as QueuedEvent).id === 'string' && typeof (e as QueuedEvent).name === 'string';
+	const carried = Array.isArray(parsed) ? parsed.filter(isEvent) : [];
+	const seen = new Set(carried.map((e) => e.id));
+	return [...carried, ...queue.filter((e) => !seen.has(e.id))];
 }
