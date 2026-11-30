@@ -61,6 +61,7 @@ export default defineConfig({
   // Content Security Policy as a <meta> per page, with hashes of the scripts and styles Astro emits
   // (https://docs.astro.build/en/reference/configuration-reference/#securitycsp). frame-ancestors can't go in a
   // <meta>; X-Frame-Options in public/_headers covers framing. The Cloudflare Web Analytics beacon is allowed.
+  // PostHog goes through the first-party /ingest proxy (src/worker.ts), so only session replay's blob worker needs an entry.
   security: {
       csp: {
           directives: [
@@ -68,6 +69,7 @@ export default defineConfig({
               "img-src 'self' data:",
               "font-src 'self'",
               "connect-src 'self' https://cloudflareinsights.com",
+              "worker-src 'self' blob:",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",

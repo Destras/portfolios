@@ -1,0 +1,19 @@
+---
+/**
+ * Starts the tracking (src/lib/analytics). Rendered once by each page shell: Layout.astro and 404.astro.
+ * A processed script: bundled, and its hash goes into the page CSP.
+ */
+---
+
+<script>
+	import { initAnalytics, isTrackingEnabled } from '../lib/analytics';
+	import { setupGlobalListeners, setupPage } from '../lib/analytics/autotrack';
+
+	// In dev nothing is sent: track() logs to the console instead.
+	if (isTrackingEnabled() || import.meta.env.DEV) {
+		setupGlobalListeners();
+		setupPage();
+		// Events from the calls above wait in a queue until posthog-js loads.
+		initAnalytics();
+	}
+</script>

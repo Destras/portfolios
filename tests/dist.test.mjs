@@ -237,3 +237,11 @@ test('manifest carries the name, the icons, and theme_color from site', () => {
 	for (const { src } of m.icons) readDist(src.replace(/^\//, ''));
 	assert.equal(m.theme_color, site.themeColor);
 });
+
+test('CSP allows the replay worker and no PostHog host', () => {
+	for (const f of distHtmlFiles().filter((f) => f !== 'index.html')) {
+		const csp = readDist(f).match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)?.[1] ?? '';
+		assert.match(csp, /worker-src 'self' blob:/, f);
+		assert.ok(!csp.includes('posthog.com'), `${f}: events must go through the first-party proxy`);
+	}
+});
