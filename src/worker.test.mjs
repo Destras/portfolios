@@ -80,3 +80,23 @@ test('the router still redirects / and hands unknown paths to the assets binding
 	assert.equal((await worker.fetch(request('https://example.com/'), env)).status, 307);
 	assert.equal(await (await worker.fetch(request('https://example.com/en/'), env)).text(), 'asset');
 });
+
+test('the router sends /ingest paths to PostHog, not to the assets binding', async (t) => {
+	const calls = [];
+	t.mock.method(globalThis, 'fetch', async (url) => {
+		calls.push(url);
+		return new Response('upstream');
+	});
+	const env = { ASSETS: { fetch: async () => new Response('asset') } };
+	const res = await worker.fetch(request('https://example.com/ingest/e/?v=1', { method: 'POST', body: '{}' }), env);
+	assert.equal(await res.text(), 'upstream');
+	assert.deepEqual(calls, ['https://us.i.posthog.com/e/?v=1']);
+});
+
+test('wrangler.jsonc sends the ingest path to the Worker', async () => {
+	const { readFileSync } = await import('node:fs');
+	const { INGEST_PATH } = await import('./lib/analytics/config.ts');
+	const config = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+	const runWorkerFirst = config.match(/"run_worker_first":\s*(\[[^\]]*\])/)?.[1] ?? '[]';
+	assert.ok(JSON.parse(runWorkerFirst).includes(`${INGEST_PATH}/*`), runWorkerFirst);
+});

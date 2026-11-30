@@ -287,3 +287,23 @@ test('/notrack/ is noindex and out of the sitemap', () => {
 	assert.match(html, /data-notrack-toggle/);
 	assert.ok(!readDist('sitemap-0.xml').includes('/notrack/'));
 });
+
+test('the analytics script is on every page but /notrack/, and posthog-js stays behind a dynamic import', () => {
+	const entry = /<script type="module" src="(\/_astro\/Analytics\.[^"]+\.js)">/;
+	let entryPath;
+	for (const f of distHtmlFiles().filter((f) => f !== 'index.html')) {
+		const html = readDist(f);
+		const src = html.match(entry)?.[1];
+		if (f === 'notrack/index.html') assert.equal(src, undefined, 'the opt-out page must not track');
+		else assert.ok(src, `${f}: no analytics script`);
+		entryPath ??= src;
+	}
+	// The SDK is the only big chunk: the entry may reach it with import(), never with a static import.
+	const code = readDist(entryPath.slice(1));
+	const staticImports = [...code.matchAll(/(?:^|[;\n])\s*import\s*(?:[\w${},*\s]+from\s*)?["']([^"']+)["']/g)].map((m) => m[1]);
+	for (const spec of staticImports) {
+		const size = readDist(join('_astro', spec.replace(/^\.\//, ''))).length;
+		assert.ok(size < 50_000, `${spec} (${size} bytes) is statically imported by the analytics entry`);
+	}
+	assert.match(code, /import\(/, 'no dynamic import in the analytics entry');
+});
