@@ -202,7 +202,7 @@ export interface Dictionary {
 			why: string;
 		};
 		/** Same order in both locales. The tuple length keeps ES and EN in step. */
-		rows: readonly [ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow];
+		rows: readonly [ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow, ColophonRow];
 		/** Closing line: link to the styleguide. */
 		styleguide: InlineLink;
 		/** Closing line: link to the source on GitHub (external, new tab). */

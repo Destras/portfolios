@@ -109,6 +109,9 @@ All in `es.ts`, `en.ts` under `uses.*`: `meta.title`, `meta.description`, `title
 | Worker name | `wrangler.jsonc` | `name`. |
 | Domain | `src/data/site.ts` | `url`. Worker `src/worker.ts` is domain-agnostic. |
 | CSP analytics hosts | `astro.config.mjs` | Cloudflare Insights hosts in `connect-src` and `resources`. Edit only if the forker uses other analytics. |
+| PostHog key | `.env` and the Worker's build variables | `PUBLIC_POSTHOG_KEY`. Unset = no tracking. |
+| PostHog region | `src/lib/analytics/config.ts` | `POSTHOG_REGION` (`us` or `eu`). |
+| PostHog colophon row | `src/i18n/en.ts`, `src/i18n/es.ts` | "Analytics" row of `colophon.rows`; the tuple length is in `src/i18n/types.ts`. Remove it when PostHog is off. |
 
 ## Verification (run before saying done)
 

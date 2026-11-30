@@ -14,6 +14,18 @@ You need [Claude Code](https://claude.com/claude-code), Node >= 22.23.4, and a C
 
 A fork is a one-time copy: init rewrites content in place, so don't merge upstream changes after running it.
 
+## Analytics (optional)
+
+The site can send visits, conversion clicks, scroll depth, engaged time, Web Vitals and session replays to [PostHog](https://posthog.com). It is off until you turn it on:
+
+- **Key.** Tracking runs only when `PUBLIC_POSTHOG_KEY` (your project API key, `phc_…`, which is public) is set at build time: in `.env` locally, and in Workers Builds → Build variables for production. Without it, `posthog-js` is never downloaded.
+- **Region.** `POSTHOG_REGION` in `src/lib/analytics/config.ts` (`us` or `eu`) must match your PostHog project.
+- **Production only.** Events leave only from the host in `site.url` (`src/data/site.ts`), through the Worker's `/ingest` proxy. In `astro dev` each event is logged to the console instead.
+- **Your own visits.** Open `/notrack/` on the live site in each of your browsers to keep them out of the data.
+- **Events.** The event list is in `docs/superpowers/plans/2026-11-30-posthog-tracking.md` ("Event contract"); the PostHog setup and dashboards are in `docs/guides/tracking.md` (Spanish).
+
+Not using PostHog? Leave the key unset and delete the "Analytics" row of `colophon.rows` in `src/i18n/en.ts` and `src/i18n/es.ts` (and one `ColophonRow` from the tuple in `src/i18n/types.ts`).
+
 ## 🧞 Commands
 
 All commands are run from the root of the project, from a terminal:

@@ -22,6 +22,9 @@
 - [x] 404 page (EN only, design/pages/404.md).
 - [x] Sitemap and robots (2026-11-27: `src/pages/robots.txt.ts`, sitemap `filter` from `src/i18n/routeMap.ts`).
 - [x] OG image (`og:image`, the link-preview card on LinkedIn/Slack/WhatsApp). Decided 2026-11-25: one language-neutral `public/og.png` (1200×630, JW mark + name, no role or tagline) for every page, instead of `og-es.png`/`og-en.png` per copy-mvp §4.9. `Layout.astro` emits the `og:*` and `twitter:card` tags.
+- [ ] Tracking (2026-11-30, docs/superpowers/plans/2026-11-30-posthog-tracking.md): owner review of the colophon "Analytics" / "Analítica" row (draft copy). The "Deploy" row still says the Worker "only picks the language on /"; it now also proxies `/ingest`.
+- [ ] Tracking, owner steps (plan Task 7): create the PostHog project, set `PUBLIC_POSTHOG_KEY` (`.env` + Workers Builds), deploy, opt out on `/notrack/`, verify in incognito, build the insights and dashboard.
+- [ ] Tracking follow-up plan: `/cv` Worker with Analytics Engine, bot rules (Bot Fight Mode, WAF), short links (`/li`, `/gh`).
 - [ ] Custom domain: add the `juaniw.com` zone to Cloudflare, then add `"routes": [{ "pattern": "juaniw.com", "custom_domain": true }]` to `wrangler.jsonc`, and redirect `www.juaniw.com` → `juaniw.com` with a Redirect Rule.
 
 
