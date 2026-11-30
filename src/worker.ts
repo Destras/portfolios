@@ -1,12 +1,12 @@
 /**
- * Cloudflare Worker that answers `/` and `/ingest/*` (wrangler.jsonc: `assets.run_worker_first`). Every other URL is
+ * Cloudflare Worker that answers `/` and `/relay/*` (wrangler.jsonc: `assets.run_worker_first`). Every other URL is
  * served straight from the static assets in dist/ and never reaches this code.
  *
  * `/` redirects to /es/ or /en/ by Accept-Language (design/diseno-juaniw.md:66). It's a 307 with
  * `Cache-Control: no-store` and `Vary: Accept-Language`, so no browser or cache keeps one visitor's language for
  * another. The query string is kept, so campaign params on shared links survive the redirect.
  *
- * `/ingest/*` is a reverse proxy to PostHog, so analytics requests stay on this domain (ad blockers block posthog.com).
+ * `/relay/*` is a reverse proxy to PostHog, so analytics requests stay on this domain (ad blockers block posthog.com).
  */
 import { preferredLocale } from './i18n/acceptLanguage.ts';
 import { INGEST_PATH, POSTHOG_API_HOST, POSTHOG_ASSET_HOST } from './lib/analytics/config.ts';
@@ -32,7 +32,7 @@ export function redirectToPreferredLocale(request: Request): Response {
 	});
 }
 
-/** `/ingest` and anything under `/ingest/`, but not lookalikes such as `/ingestion`. */
+/** `/relay` and anything under `/relay/`, but not lookalikes such as `/relayed`. */
 export function isIngestPath(pathname: string): boolean {
 	return pathname === INGEST_PATH || pathname.startsWith(`${INGEST_PATH}/`);
 }

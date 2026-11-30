@@ -52,6 +52,7 @@ Decided with the owner on 2026-11-30.
 | `/cv` Worker + Analytics Engine, Bot Fight Mode, WAF, short links | Out of scope (later plan) | Depends on a Cloudflare guide that is not in the repo. |
 | `/notrack` copied from the Cloudflare guide | Designed here (Task 5) | That guide is not in the repo. |
 | Tracking silent outside production | In `astro dev`, `track()` logs `[analytics] name props` to the console and sends nothing | Lets `data-track` markup be checked before deploying. |
+| Proxy prefix `/ingest` | `/relay` (changed after implementation, 2026-11-30; the tasks below still say `/ingest`) | EasyPrivacy, uBlock and AdGuard carry rules for `/ingest/*`. |
 | `<Analytics />` in one layout | In both shells: `Layout.astro` and `src/pages/404.astro` | The 404 has its own shell. |
 
 ## Event contract

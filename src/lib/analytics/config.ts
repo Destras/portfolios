@@ -3,8 +3,11 @@
  * No `astro:*` imports and no `import.meta.env`, so src/worker.ts and Node tests can import it.
  */
 
-/** First-party path the browser sends events to; the Worker forwards it to PostHog (src/worker.ts, wrangler.jsonc). */
-export const INGEST_PATH = '/ingest';
+/**
+ * First-party path the browser sends events to; the Worker forwards it to PostHog (src/worker.ts, wrangler.jsonc).
+ * Not `/ingest`: EasyPrivacy, uBlock and AdGuard block that prefix (checked 2026-11-30). `/relay` is on none of them.
+ */
+export const INGEST_PATH = '/relay';
 
 /** Region of the PostHog project. The three hosts below follow it. */
 export const POSTHOG_REGION: 'us' | 'eu' = 'us';

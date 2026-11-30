@@ -47,7 +47,7 @@ Only `astro.config.mjs` changes: the verification line follows the config.
 
 Then ask yes or no: "Do you want PostHog (visits, clicks on your CV and contact links, session replays)?" It is independent of the question above.
 
-- **Yes**: ask which region their PostHog project is in (US or EU) and set `POSTHOG_REGION` in `src/lib/analytics/config.ts`. The project API key (`phc_…`, public) goes in `PUBLIC_POSTHOG_KEY`: in `.env` for local builds, and in the Cloudflare dashboard's build variables for the Worker (the forker's step, step 4). The CSP needs no change: events go through the Worker's `/ingest` proxy.
+- **Yes**: ask which region their PostHog project is in (US or EU) and set `POSTHOG_REGION` in `src/lib/analytics/config.ts`. The project API key (`phc_…`, public) goes in `PUBLIC_POSTHOG_KEY`: in `.env` for local builds, and in the Cloudflare dashboard's build variables for the Worker (the forker's step, step 4). The CSP needs no change: events go through the Worker's `/relay` proxy.
 - **No**: leave `PUBLIC_POSTHOG_KEY` unset (nothing is sent and `posthog-js` is never downloaded). Delete the "Analytics" row of `colophon.rows` in both dictionaries and one `ColophonRow` from the tuple in `src/i18n/types.ts`.
 
 ## 4. What only the forker can do
