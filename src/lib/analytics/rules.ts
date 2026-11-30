@@ -26,11 +26,14 @@ export function shouldTrack(ctx: { hostname: string; siteUrl: string; key: strin
 	return prodHosts(ctx.siteUrl).includes(ctx.hostname) && Boolean(ctx.key) && !ctx.webdriver && !ctx.notrack;
 }
 
-/** Event properties of a `[data-track]` element: every other `data-*`, in snake_case (data-project-slug → project_slug). */
+/**
+ * Event properties of a `[data-track]` element: every other `data-*`, in snake_case (data-project-slug → project_slug).
+ * Astro's own `data-astro-cid-*` (scoped styles) are skipped.
+ */
 export function propsFromDataset(dataset: Record<string, string | undefined>): Record<string, string> {
 	const props: Record<string, string> = {};
 	for (const [key, value] of Object.entries(dataset)) {
-		if (key !== 'track' && value) props[key.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)] = value;
+		if (key !== 'track' && !key.startsWith('astroCid') && value) props[key.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)] = value;
 	}
 	return props;
 }

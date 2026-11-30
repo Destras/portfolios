@@ -64,3 +64,7 @@ test('newThresholds: 1% tolerance, each threshold once, ascending', () => {
 	assert.deepEqual(newThresholds(100, new Set([25])), [50, 75, 100]);
 	assert.deepEqual(newThresholds(100, new Set([25, 50, 75, 100])), []);
 });
+
+test("propsFromDataset: Astro's scoped-style attributes are not event properties", () => {
+	assert.deepEqual(propsFromDataset({ track: 'cv_click', location: 'hero', astroCid5qqjv3h6: 'true', astroCidXil7xq2g: '' }), { location: 'hero' });
+});
