@@ -1,0 +1,63 @@
+/**
+ * The decisions of the tracking code as pure functions: no DOM globals, no `import.meta.env`, so Node can test them.
+ * The browser glue that calls them lives in index.ts and autotrack.ts.
+ */
+import { SCROLL_THRESHOLDS } from './config.ts';
+
+export type EventProps = Record<string, string | number | boolean | null | undefined>;
+
+/** The hosts that count as production: the site's host with and without `www.`, whichever form `site.url` has. */
+export function prodHosts(siteUrl: string): string[] {
+	const apex = new URL(siteUrl).hostname.replace(/^www\./, '');
+	return [apex, `www.${apex}`];
+}
+
+/** Reads an on/off flag from storage. A storage that throws (private mode, blocked cookies) reads as off. */
+export function readFlag(read: () => string | null): boolean {
+	try {
+		return read() === '1';
+	} catch {
+		return false;
+	}
+}
+
+/** Track only real visits to the production site: not dev, previews, forks without a key, automated browsers or the owner. */
+export function shouldTrack(ctx: { hostname: string; siteUrl: string; key: string | undefined; webdriver: boolean; notrack: boolean }): boolean {
+	return prodHosts(ctx.siteUrl).includes(ctx.hostname) && Boolean(ctx.key) && !ctx.webdriver && !ctx.notrack;
+}
+
+/** Event properties of a `[data-track]` element: every other `data-*`, in snake_case (data-project-slug → project_slug). */
+export function propsFromDataset(dataset: Record<string, string | undefined>): Record<string, string> {
+	const props: Record<string, string> = {};
+	for (const [key, value] of Object.entries(dataset)) {
+		if (key !== 'track' && value) props[key.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)] = value;
+	}
+	return props;
+}
+
+/** The event of a click on a link that has no `data-track`: a mail link or a link to another site. */
+export function fallbackClickEvent(link: { protocol: string; host: string; hostname: string }, pageHost: string): { name: string; props: EventProps } | null {
+	if (link.protocol === 'mailto:') return { name: 'email_click', props: { location: 'untagged' } };
+	if (link.host && link.host !== pageHost) return { name: 'outbound_click', props: { domain: link.hostname } };
+	return null;
+}
+
+/** The conversion event of a social profile link, by its host. Other profiles fall back to `outbound_click`. */
+export function socialClickEvent(href: string): 'linkedin_click' | 'github_click' | null {
+	if (!URL.canParse(href)) return null;
+	const host = new URL(href).hostname.replace(/^www\./, '');
+	if (host === 'linkedin.com') return 'linkedin_click';
+	if (host === 'github.com') return 'github_click';
+	return null;
+}
+
+/** How far down the page the bottom of the viewport is, 0–100. A page that fits in the viewport is fully seen. */
+export function scrollPercent(scrollY: number, innerHeight: number, scrollHeight: number): number {
+	if (scrollHeight <= innerHeight) return 100;
+	return Math.min(100, ((scrollY + innerHeight) / scrollHeight) * 100);
+}
+
+/** Thresholds reached for the first time, ascending. 1% of tolerance: sub-pixel layouts stop just short of 100. */
+export function newThresholds(percent: number, sent: ReadonlySet<number>): number[] {
+	return SCROLL_THRESHOLDS.filter((t) => percent >= t - 1 && !sent.has(t));
+}
