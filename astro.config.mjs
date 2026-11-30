@@ -93,10 +93,11 @@ export default defineConfig({
 
   integrations: [
       sitemap({
-          // Only canonical 200 pages: `/` is a 307 to /es/ or /en/ (src/worker.ts), and unindexed sections are noindex.
+          // Only canonical 200 pages: `/` is a 307 to /es/ or /en/ (src/worker.ts), unindexed sections are noindex,
+          // and /notrack/ is the owner's opt-out switch (src/pages/notrack.astro).
           filter: (page) => {
               const path = new URL(page).pathname;
-              return path !== '/' && !unindexedPaths().includes(path);
+              return path !== '/' && path !== '/notrack/' && !unindexedPaths().includes(path);
           },
       }),
   ],

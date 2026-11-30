@@ -280,3 +280,10 @@ test('featured rows with a detail page are tagged project_click', { skip: featur
 		);
 	}
 });
+
+test('/notrack/ is noindex and out of the sitemap', () => {
+	const html = readDist('notrack/index.html');
+	assert.match(html, /<meta name="robots" content="noindex"/);
+	assert.match(html, /data-notrack-toggle/);
+	assert.ok(!readDist('sitemap-0.xml').includes('/notrack/'));
+});

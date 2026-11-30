@@ -4,6 +4,7 @@
  */
 import type { PostHog } from 'posthog-js';
 import { site } from '../../data/site';
+import { NOTRACK_KEY } from '../../scripts/notrack';
 import { INGEST_PATH, POSTHOG_UI_HOST } from './config';
 import { readFlag, shouldTrack, type EventProps } from './rules';
 
@@ -21,7 +22,7 @@ export function isTrackingEnabled(): boolean {
 		siteUrl: site.url,
 		key: import.meta.env.PUBLIC_POSTHOG_KEY,
 		webdriver: navigator.webdriver,
-		notrack: readFlag(() => localStorage.getItem('notrack')),
+		notrack: readFlag(() => localStorage.getItem(NOTRACK_KEY)),
 	});
 }
 
