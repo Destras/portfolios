@@ -35,8 +35,14 @@ const jsonLd = profilePageJsonLd({
 		<p class="about-lead">{t.home.lead}</p>
 		<p class="about-availability">{t.home.availability}</p>
 		<div class="about-actions">
-			<ButtonLink href={`mailto:${site.email}`} variant="primary">{t.home.actions.email}</ButtonLink>
-			{site.cvHref && <ButtonLink href={site.cvHref} variant="secondary" arrow>{t.home.actions.cv}</ButtonLink>}
+			<ButtonLink href={`mailto:${site.email}`} variant="primary" data-track="email_click" data-location="hero">{t.home.actions.email}</ButtonLink>
+			{
+				site.cvHref && (
+					<ButtonLink href={site.cvHref} variant="secondary" arrow data-track="cv_click" data-location="hero" data-format="pdf">
+						{t.home.actions.cv}
+					</ButtonLink>
+				)
+			}
 		</div>
 		<dl class="fact-list">
 			{

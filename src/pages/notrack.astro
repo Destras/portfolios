@@ -1,0 +1,134 @@
+---
+/**
+ * The owner's tracking opt-out (/notrack/): a switch that keeps this browser's visits out of the analytics.
+ * English only, not linked from anywhere, noindex, not in the sitemap, and it doesn't render <Analytics />.
+ * Own shell, like 404.astro: Layout needs a route key and a locale, and this page has neither.
+ * Keep the <head> in sync with Layout.astro, minus canonical and hreflang.
+ */
+import { Font } from 'astro:assets';
+import { themeBootstrap } from '../scripts/themeBootstrap';
+// Every file in styles/themes/ is a theme: adding or removing one is the whole CSS registration.
+import.meta.glob('../styles/themes/*.css', { eager: true });
+import '../styles/modes.css';
+import '../styles/foundations.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import PageTitle from '../components/PageTitle.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SkipLink from '../components/SkipLink.astro';
+import { sectionPaths } from '../i18n/routes';
+import { pageTitle } from '../lib/page-meta';
+
+// Hardcoded, not in the dictionaries: only the owner reads this page.
+const title = 'Tracking opt-out';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<Font cssVariable="--font-sans" preload />
+		<Font cssVariable="--font-mono" preload />
+		<!-- Applies the stored theme and mode before first paint (src/scripts/themeBootstrap.ts). -->
+		<script is:inline set:html={themeBootstrap} />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{pageTitle(title)}</title>
+		<meta name="robots" content="noindex" />
+	</head>
+	<body>
+		<SkipLink locale="en" />
+		<!-- routeKey "home" marks no nav item; the language switch's ES link goes to /es/. -->
+		<SiteHeader locale="en" routeKey="home" paths={sectionPaths('home')} navCurrent="page" />
+		<main id="contenido" class="page">
+			<PageTitle title={title} lead="This switch is stored in this browser only. With tracking off, this site sends nothing to PostHog from here." />
+			<!-- The script below fills both with the stored state. -->
+			<p class="notrack__status" data-notrack-status aria-live="polite">Tracking is on in this browser.</p>
+			<button class="notrack__toggle" type="button" data-notrack-toggle>Turn tracking off</button>
+		</main>
+		<div class="site-footer-wrap">
+			<SiteFooter locale="en" />
+		</div>
+	</body>
+</html>
+
+<script>
+	import { NOTRACK_KEY, notrackCookie } from '../scripts/notrack';
+
+	const status = document.querySelector<HTMLElement>('[data-notrack-status]');
+	const toggle = document.querySelector<HTMLButtonElement>('[data-notrack-toggle]');
+
+	/** null = this browser blocks storage. */
+	function isOff(): boolean | null {
+		try {
+			return localStorage.getItem(NOTRACK_KEY) === '1';
+		} catch {
+			return null;
+		}
+	}
+
+	function render(): void {
+		if (!status || !toggle) return;
+		const off = isOff();
+		if (off === null) {
+			status.textContent = "This browser blocks storage, so the switch can't be saved.";
+			toggle.disabled = true;
+			return;
+		}
+		status.textContent = off ? 'Tracking is off in this browser.' : 'Tracking is on in this browser.';
+		toggle.textContent = off ? 'Turn tracking on' : 'Turn tracking off';
+	}
+
+	toggle?.addEventListener('click', () => {
+		const off = isOff();
+		if (off === null) return;
+		try {
+			if (off) localStorage.removeItem(NOTRACK_KEY);
+			else localStorage.setItem(NOTRACK_KEY, '1');
+			document.cookie = notrackCookie(!off);
+		} catch {
+			// Storage went away between the read and the write: render() reports it.
+		}
+		render();
+	});
+
+	render();
+</script>
+
+<style>
+	.notrack__status {
+		margin-bottom: var(--space-5);
+	}
+
+	/* Same shape as the secondary ButtonLink. Focus comes from the global :focus-visible in base.css. */
+	.notrack__toggle {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		padding-inline: var(--space-5);
+		border: 0;
+		border-radius: var(--radius-full);
+		background: var(--color-surface);
+		color: var(--color-text);
+		box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+		font-family: var(--font-accent);
+		font-size: var(--text-sm);
+		line-height: var(--leading-tight);
+		cursor: pointer;
+	}
+
+	.notrack__toggle:hover {
+		color: var(--color-accent);
+	}
+
+	.notrack__toggle:disabled {
+		color: var(--color-text-muted);
+		cursor: not-allowed;
+	}
+</style>

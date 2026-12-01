@@ -13,6 +13,7 @@ import '../styles/modes.css';
 import '../styles/foundations.css';
 import '../styles/base.css';
 import '../styles/layout.css';
+import Analytics from '../components/Analytics.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SkipLink from '../components/SkipLink.astro';
@@ -50,5 +51,6 @@ const t = getDictionary('en');
 		<div class="site-footer-wrap">
 			<SiteFooter locale="en" />
 		</div>
+		<Analytics />
 	</body>
 </html>

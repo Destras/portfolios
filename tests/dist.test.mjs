@@ -237,3 +237,73 @@ test('manifest carries the name, the icons, and theme_color from site', () => {
 	for (const { src } of m.icons) readDist(src.replace(/^\//, ''));
 	assert.equal(m.theme_color, site.themeColor);
 });
+
+test('CSP allows the replay worker and no PostHog host', () => {
+	for (const f of distHtmlFiles().filter((f) => f !== 'index.html')) {
+		const csp = readDist(f).match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)?.[1] ?? '';
+		assert.match(csp, /worker-src 'self' blob:/, f);
+		assert.ok(!csp.includes('posthog.com'), `${f}: events must go through the first-party proxy`);
+	}
+});
+
+const anchors = (html) => [...html.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
+const tagged = (html, event) => anchors(html).filter((a) => a.includes(`data-track="${event}"`));
+
+test('home hero tags the email and CV buttons', () => {
+	for (const locale of locales) {
+		const html = readDist(`${locale}/index.html`);
+		const email = tagged(html, 'email_click');
+		assert.equal(email.length, 1, locale);
+		assert.ok(email[0].includes(`href="mailto:${site.email}"`) && email[0].includes('data-location="hero"'));
+		if (site.cvHref) assert.ok(tagged(html, 'cv_click').some((a) => a.includes('data-location="hero"') && a.includes('data-format="pdf"')), `${locale}: hero CV`);
+	}
+});
+
+test('every page tags the footer links', () => {
+	for (const f of distHtmlFiles().filter((f) => f !== 'index.html')) {
+		const html = readDist(f);
+		if (site.cvHref) assert.ok(tagged(html, 'cv_click').some((a) => a.includes('data-location="footer"') && a.includes('data-format="pdf"')), `${f}: footer CV`);
+		for (const p of site.socialProfiles) {
+			const host = new URL(p.href).hostname.replace(/^www\./, '');
+			const event = host === 'linkedin.com' ? 'linkedin_click' : host === 'github.com' ? 'github_click' : null;
+			if (event) assert.ok(tagged(html, event).some((a) => a.includes(`href="${p.href}"`) && a.includes('data-location="footer"')), `${f}: ${event}`);
+		}
+	}
+});
+
+test('featured rows with a detail page are tagged project_click', { skip: featured.length === 0 && 'no featured entries' }, () => {
+	const html = readDist('en/index.html');
+	for (const { kind, row } of featured.filter(({ kind, row }) => hasBody(kind, row))) {
+		assert.ok(
+			tagged(html, 'project_click').some((a) => a.includes(`data-project="${row.id}"`) && a.includes(`data-kind="${kind}"`) && a.includes('data-target="detail"')),
+			`${kind}/${row.id}`,
+		);
+	}
+});
+
+test('/notrack/ is noindex and out of the sitemap', () => {
+	const html = readDist('notrack/index.html');
+	assert.match(html, /<meta name="robots" content="noindex"/);
+	assert.match(html, /data-notrack-toggle/);
+	assert.ok(!readDist('sitemap-0.xml').includes('/notrack/'));
+});
+
+test('the analytics script is on every page but /notrack/, and posthog-js stays behind a dynamic import', () => {
+	const entry = /<script type="module" src="(\/_astro\/Analytics\.[^"]+\.js)">/;
+	let entryPath;
+	for (const f of distHtmlFiles().filter((f) => f !== 'index.html')) {
+		const html = readDist(f);
+		const src = html.match(entry)?.[1];
+		if (f === 'notrack/index.html') assert.equal(src, undefined, 'the opt-out page must not track');
+		else assert.ok(src, `${f}: no analytics script`);
+		entryPath ??= src;
+	}
+	// The SDK is the only big chunk: the entry may reach it with import(), never with a static import.
+	const code = readDist(entryPath.slice(1));
+	const staticImports = [...code.matchAll(/(?:^|[;\n])\s*import\s*(?:[\w${},*\s]+from\s*)?["']([^"']+)["']/g)].map((m) => m[1]);
+	for (const spec of staticImports) {
+		const size = readDist(join('_astro', spec.replace(/^\.\//, ''))).length;
+		assert.ok(size < 50_000, `${spec} (${size} bytes) is statically imported by the analytics entry`);
+	}
+	assert.match(code, /import\(/, 'no dynamic import in the analytics entry');
+});

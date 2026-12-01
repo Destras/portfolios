@@ -17,6 +17,8 @@ export interface ExperienceItem {
 	summary: string;
 	/** Detail page URL. Without it the row stays static (no link, no arrow). */
 	href?: string;
+	/** Analytics properties of a click on the linked row (`project_click`, src/lib/analytics). */
+	track?: { project: string; kind: string };
 }
 
 interface Props {
@@ -45,7 +47,11 @@ const { items } = Astro.props;
 			);
 			return item.href ? (
 				<li class="exp-row exp-row--linked">
-					<a class="exp-row__link" href={item.href}>
+					<a
+						class="exp-row__link"
+						href={item.href}
+						{...(item.track ? { 'data-track': 'project_click', 'data-project': item.track.project, 'data-kind': item.track.kind, 'data-target': 'detail' } : {})}
+					>
 						{date}
 						{content}
 						<span class="exp-row__arrow" aria-hidden="true">
