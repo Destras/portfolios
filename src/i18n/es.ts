@@ -168,6 +168,11 @@ export const es: Dictionary = {
 			{ layer: 'Diseño', tech: 'Claude Design', why: 'Los wireframes y la primera versión visual. Las decisiones finales las tomé yo.' },
 			{ layer: 'Implementación', tech: 'Claude Code', why: 'Escribe el código desde specs y planes; yo decido y reviso cada sección.' },
 			{ layer: 'Deploy', tech: 'Cloudflare Workers', why: 'Archivos estáticos servidos desde el edge; un Worker mínimo solo elige el idioma en /.' },
+			{
+				layer: 'Analítica',
+				tech: 'PostHog',
+				why: 'Cuenta visitas y graba sesiones para ver qué funciona. Sin cookies ni perfiles; carga después de la página y pasa por este dominio.',
+			},
 		],
 		styleguide: { before: '¿Cómo se ve cada pieza? Está en la ', link: 'guía de estilos', after: '.' },
 		source: { before: 'El código está en ', link: 'GitHub', after: '.' },

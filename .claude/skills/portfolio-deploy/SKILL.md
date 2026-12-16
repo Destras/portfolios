@@ -45,6 +45,11 @@ Ask yes or no: "Do you want Cloudflare Web Analytics (privacy-friendly visit cou
 
 Only `astro.config.mjs` changes: the verification line follows the config.
 
+Then ask yes or no: "Do you want PostHog (visits, clicks on your CV and contact links, session replays)?" It is independent of the question above.
+
+- **Yes**: ask which region their PostHog project is in (US or EU) and set `POSTHOG_REGION` in `src/lib/analytics/config.ts`. The project API key (`phc_…`, public) goes in `PUBLIC_POSTHOG_KEY`: in `.env` for local builds, and in the Cloudflare dashboard's build variables for the Worker (the forker's step, step 4). The CSP needs no change: events go through the Worker's `/relay` proxy.
+- **No**: leave `PUBLIC_POSTHOG_KEY` unset (nothing is sent and `posthog-js` is never downloaded). Delete the "Analytics" row of `colophon.rows` in both dictionaries and one `ColophonRow` from the tuple in `src/i18n/types.ts`.
+
 ## 4. What only the forker can do
 
 Give the forker these as a short checklist, in their language, and wait for them to report back. None of them can be run for them.
@@ -52,6 +57,7 @@ Give the forker these as a short checklist, in their language, and wait for them
 1. **Log in to Cloudflare.** Suggest typing `! npx wrangler login` so it runs in their own session (it opens a browser). A Cloudflare account is required; the free plan is enough.
 2. **Attach the custom domain**, after the first deploy, in the Cloudflare dashboard: open the Worker, then its settings for domains or routes, and add the domain. The domain's DNS must be on Cloudflare. Wording in the dashboard changes over time: if they cannot find it, point them to Cloudflare's "Workers custom domains" documentation.
 3. **Optional, only if they said yes in step 3**: turn on Web Analytics for the site in the Cloudflare dashboard.
+4. **Optional, only if they said yes to PostHog in step 3**: create the PostHog project, add `PUBLIC_POSTHOG_KEY` to the Worker's build variables, and after the deploy open `/notrack/` on the live site in each of their browsers to keep their own visits out.
 
 Without a custom domain the site is still reachable at the `*.workers.dev` address that the deploy prints. That is enough to publish and smoke-test.
 

@@ -50,6 +50,7 @@ const rows: ExperienceItem[] = refs.map(({ kind, id, org, summary }) => {
 		endIso: entry.endIso,
 		summary: summary ?? entry.summary[locale],
 		href: withDetail[kind].has(id) ? detailPaths(kind, detailSlugs(id, entry.slug))[locale] : undefined,
+		track: { project: id, kind },
 	};
 });
 ---

@@ -8,6 +8,7 @@ import '../styles/modes.css';
 import '../styles/foundations.css';
 import '../styles/base.css';
 import '../styles/layout.css';
+import Analytics from '../components/Analytics.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SkipLink from '../components/SkipLink.astro';
@@ -87,5 +88,6 @@ const ogLocales: Record<Locale, string> = { es: 'es_AR', en: 'en_US' };
 		<div class="site-footer-wrap">
 			<SiteFooter locale={lang} />
 		</div>
+		<Analytics />
 	</body>
 </html>

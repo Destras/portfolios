@@ -3,6 +3,7 @@ import type { Locale } from '../i18n/locales';
 import { getDictionary } from '../i18n/dictionaries';
 import { localizedPath } from '../i18n/routes';
 import { site } from '../data/site';
+import { socialClickEvent } from '../lib/analytics/rules';
 
 interface Props {
 	locale: Locale;
@@ -12,10 +13,11 @@ const { locale } = Astro.props;
 const t = getDictionary(locale).site.footer;
 
 // External profiles open in a new tab and say so to screen readers. The CV opens in the same tab.
+// `track` is the click's analytics event; a profile without one is still counted as an outbound click.
 const external = [
-	...site.socialProfiles.map((p) => ({ ...p, newTab: true })),
-	...(site.cvHref ? [{ label: t.cv, href: site.cvHref, newTab: false }] : []),
-];
+	...site.socialProfiles.map((p) => ({ ...p, newTab: true, track: socialClickEvent(p.href), format: undefined })),
+	...(site.cvHref ? [{ label: t.cv, href: site.cvHref, newTab: false, track: 'cv_click', format: 'pdf' }] : []),
+].map((link) => ({ ...link, data: link.track ? { 'data-track': link.track, 'data-location': 'footer', 'data-format': link.format } : {} }));
 
 const secondary = [
 	{ label: t.now, href: localizedPath('now', locale) },
@@ -36,12 +38,14 @@ const secondary = [
 						</span>
 					)}
 					{link.newTab ? (
-						<a href={link.href} target="_blank" rel="noopener">
+						<a href={link.href} target="_blank" rel="noopener" {...link.data}>
 							{link.label}
 							<span class="visually-hidden">{t.newTab}</span>
 						</a>
 					) : (
-						<a href={link.href}>{link.label}</a>
+						<a href={link.href} {...link.data}>
+							{link.label}
+						</a>
 					)}
 				</>
 			))

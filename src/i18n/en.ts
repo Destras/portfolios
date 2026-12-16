@@ -165,6 +165,11 @@ export const en: Dictionary = {
 			{ layer: 'Design', tech: 'Claude Design', why: 'The wireframes and the first visual pass. The final calls were mine.' },
 			{ layer: 'Build', tech: 'Claude Code', why: 'It writes the code from specs and plans; I decide and review every section.' },
 			{ layer: 'Deploy', tech: 'Cloudflare Workers', why: 'Static files served from the edge; a tiny Worker only picks the language on /.' },
+			{
+				layer: 'Analytics',
+				tech: 'PostHog',
+				why: 'Counts visits and replays sessions so I can see what works. No cookies and no profiles; it loads after the page and goes through this domain.',
+			},
 		],
 		styleguide: { before: "Want to see each piece? It's in the ", link: 'styleguide', after: '.' },
 		source: { before: 'The code is on ', link: 'GitHub', after: '.' },
