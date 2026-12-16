@@ -694,7 +694,7 @@ if (res.ok) track('contact_form_submit', { location: 'contact_section' });
 | `section_view` | IntersectionObserver | `section` |
 | `scroll_depth` | scroll | `percent` |
 | `engaged_time` | visibilitychange | `seconds` (se suman por sesión) |
-| `outbound_click` | fallback de links externos | `domain` |
+| `outbound_click` | fallback de links externos | `domain`, `label` |
 | `cv_download` | **Worker `/cv`** (no PostHog) | ver guía de Cloudflare |
 
 ---
@@ -759,7 +759,7 @@ PostHog → **Product analytics** → **New insight**. Rango: **últimos 30 día
 | 7 | **CTA ganador** | Trends | Action `Conversión de contacto`, breakdown `location` | ¿Qué botón funciona: hero, navbar, footer? |
 | 8 | **Secciones vistas** | Trends | `section_view`, *Unique sessions*, breakdown `section` | ¿Llegan a proyectos? ¿A contacto? |
 | 9 | **Profundidad de scroll** | Trends | `scroll_depth`, *Unique sessions*, breakdown `percent` | ¿Hasta dónde bajan? |
-| 10 | **Clicks externos inesperados** | Trends | `outbound_click`, breakdown `domain` | ¿Hacen click en algo que no esperaba? |
+| 10 | **Clicks externos inesperados** | Trends | `outbound_click`, breakdown `domain` (o `label` para ver qué link) | ¿Hacen click en algo que no esperaba? |
 
 > Si en tu versión de PostHog el breakdown por "Entry UTM source" no aparece en Trends con fórmula, usá la consulta SQL de 6.3, que resuelve lo mismo.
 

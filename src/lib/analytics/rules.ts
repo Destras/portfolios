@@ -48,10 +48,29 @@ export function propsFromDataset(dataset: Record<string, string | undefined>): R
 	return props;
 }
 
+/** Longest `label` sent with an event: enough to tell links apart, short enough to read in a breakdown. */
+const MAX_LABEL_LENGTH = 100;
+
+/**
+ * What a link says, for analytics: its `aria-label`, else its text, else its `title`. Whitespace is collapsed and
+ * long text is cut. Undefined when the link says nothing (an image with no alt, say).
+ */
+export function linkLabel(link: { ariaLabel: string | null; text: string; title: string }): string | undefined {
+	for (const candidate of [link.ariaLabel, link.text, link.title]) {
+		const label = candidate?.replace(/\s+/g, ' ').trim();
+		if (label) return label.length > MAX_LABEL_LENGTH ? `${label.slice(0, MAX_LABEL_LENGTH - 1)}…` : label;
+	}
+	return undefined;
+}
+
 /** The event of a click on a link that has no `data-track`: a mail link or a link to another site. */
-export function fallbackClickEvent(link: { protocol: string; host: string; hostname: string }, pageHost: string): { name: string; props: EventProps } | null {
+export function fallbackClickEvent(
+	link: { protocol: string; host: string; hostname: string },
+	pageHost: string,
+	label?: string,
+): { name: string; props: EventProps } | null {
 	if (link.protocol === 'mailto:') return { name: 'email_click', props: { location: 'untagged' } };
-	if (link.host && link.host !== pageHost) return { name: 'outbound_click', props: { domain: link.hostname } };
+	if (link.host && link.host !== pageHost) return { name: 'outbound_click', props: { domain: link.hostname, label } };
 	return null;
 }
 

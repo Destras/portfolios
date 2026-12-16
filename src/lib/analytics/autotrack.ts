@@ -1,6 +1,6 @@
 /** DOM listeners that turn clicks, scroll and visible time into `track()` calls. The decisions are in rules.ts. */
 import { track } from './index';
-import { fallbackClickEvent, newThresholds, propsFromDataset, scrollPercent } from './rules';
+import { fallbackClickEvent, linkLabel, newThresholds, propsFromDataset, scrollPercent } from './rules';
 
 // Engagement events wait for a real interaction: it filters bots that run JS but never use the page.
 let interacted = false;
@@ -24,8 +24,15 @@ function onClick(event: MouseEvent): void {
 
 	// Safety net for untagged mail and external links.
 	const link = target?.closest<HTMLAnchorElement>('a[href]');
-	const fallback = link && fallbackClickEvent(link, location.host);
+	const fallback = link && fallbackClickEvent(link, location.host, linkLabel({ ariaLabel: link.getAttribute('aria-label'), text: visibleText(link), title: link.title }));
 	if (fallback) track(fallback.name, fallback.props, { beacon: true });
+}
+
+/** The text a sighted visitor reads: without the `.visually-hidden` hints for screen readers ("opens in a new tab"). */
+function visibleText(element: Element): string {
+	const copy = element.cloneNode(true) as Element;
+	copy.querySelectorAll('.visually-hidden').forEach((hidden) => hidden.remove());
+	return copy.textContent ?? '';
 }
 
 let listenersReady = false;

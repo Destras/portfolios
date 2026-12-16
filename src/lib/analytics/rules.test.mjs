@@ -1,7 +1,7 @@
 // Run: node --test src/lib/analytics/rules.test.mjs. Plain JS so astro check needs no @types/node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prodHosts, readFlag, shouldTrack, propsFromDataset, fallbackClickEvent, socialClickEvent, scrollPercent, newThresholds, pendingEvents } from './rules.ts';
+import { prodHosts, readFlag, shouldTrack, propsFromDataset, fallbackClickEvent, linkLabel, socialClickEvent, scrollPercent, newThresholds, pendingEvents } from './rules.ts';
 
 test('prodHosts: apex and www, whichever form site.url has', () => {
 	assert.deepEqual(prodHosts('https://example.com'), ['example.com', 'www.example.com']);
@@ -37,9 +37,19 @@ test('propsFromDataset: drops track and empties, snake_cases keys', () => {
 
 test('fallbackClickEvent: mailto, outbound, and nothing for same-host links', () => {
 	assert.deepEqual(fallbackClickEvent({ protocol: 'mailto:', host: '', hostname: '' }, 'example.com'), { name: 'email_click', props: { location: 'untagged' } });
-	assert.deepEqual(fallbackClickEvent({ protocol: 'https:', host: 'github.com', hostname: 'github.com' }, 'example.com'), { name: 'outbound_click', props: { domain: 'github.com' } });
+	assert.deepEqual(fallbackClickEvent({ protocol: 'https:', host: 'github.com', hostname: 'github.com' }, 'example.com', 'My repo'), { name: 'outbound_click', props: { domain: 'github.com', label: 'My repo' } });
 	assert.equal(fallbackClickEvent({ protocol: 'https:', host: 'example.com', hostname: 'example.com' }, 'example.com'), null);
 	assert.equal(fallbackClickEvent({ protocol: 'tel:', host: '', hostname: '' }, 'example.com'), null);
+});
+
+test('linkLabel: aria-label, then text, then title; collapsed and cut', () => {
+	assert.equal(linkLabel({ ariaLabel: 'GitHub profile', text: 'icon', title: '' }), 'GitHub profile');
+	assert.equal(linkLabel({ ariaLabel: null, text: '\n  Read the\n  post  ', title: 'x' }), 'Read the post');
+	assert.equal(linkLabel({ ariaLabel: '  ', text: '', title: 'Demo' }), 'Demo');
+	assert.equal(linkLabel({ ariaLabel: null, text: '', title: '' }), undefined);
+	const long = linkLabel({ ariaLabel: null, text: 'a'.repeat(150), title: '' });
+	assert.equal(long.length, 100);
+	assert.ok(long.endsWith('…'));
 });
 
 test('socialClickEvent: by hostname', () => {
