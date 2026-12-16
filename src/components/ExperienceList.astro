@@ -45,12 +45,15 @@ const { items } = Astro.props;
 					<p class="exp-row__summary">{item.summary}</p>
 				</div>
 			);
+			const trackInfo = item.track
+				? { 'data-track': 'project_click', 'data-project': item.track.project, 'data-kind': item.track.kind, 'data-target': 'detail' }
+				: {};
 			return item.href ? (
 				<li class="exp-row exp-row--linked">
 					<a
 						class="exp-row__link"
 						href={item.href}
-						{...(item.track ? { 'data-track': 'project_click', 'data-project': item.track.project, 'data-kind': item.track.kind, 'data-target': 'detail' } : {})}
+						{...trackInfo}
 					>
 						{date}
 						{content}
