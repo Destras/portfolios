@@ -29,6 +29,7 @@ export const getStaticPaths = (async () => {
 const { locale, detail } = Astro.props;
 const { data } = detail.row;
 const title = 'name' in data ? data.name[locale] : data.org;
+const pageTitle = detailTitle({ name: title, role: 'org' in data ? data.role[locale] : undefined });
 const paths = detailPaths(detail.kind, detailSlugs(detail.slug, data.slug));
 const t = getDictionary(locale);
 const abs = (path: string) => new URL(path, Astro.site).href;
@@ -40,7 +41,7 @@ const jsonLd = breadcrumbJsonLd([
 ---
 
 <Layout
-	title={detailTitle({ name: title, role: 'org' in data ? data.role[locale] : undefined })}
+	title={pageTitle}
 	description={data.metaDescription?.[locale] ?? data.summary[locale]}
 	routeKey="projects"
 	paths={paths}

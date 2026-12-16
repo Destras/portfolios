@@ -16,6 +16,7 @@ export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props;
 const t = getDictionary(locale);
+const allWorkLink = { href: localizedPath('projects', locale), label: t.home.work.allLink };
 const jsonLd = profilePageJsonLd({
 	url: new URL(localizedPath('home', locale), Astro.site).href,
 	name: site.name,
@@ -58,7 +59,7 @@ const jsonLd = profilePageJsonLd({
 			<SectionTitle
 				id="work-title"
 				text={t.home.work.heading}
-				link={{ href: localizedPath('projects', locale), label: t.home.work.allLink }}
+				link={allWorkLink}
 			/>
 			<WorkList refs={featuredRefs(t)} locale={locale} />
 		</section>
