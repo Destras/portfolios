@@ -58,14 +58,14 @@ Juan confirmó las 6 recomendaciones. El documento las tiene aplicadas.
 | CV | `/cv-en.pdf` | `/cv-en.pdf` | — | — | **Sí** (por ahora solo en inglés) |
 | Proyectos | `/es/proyectos` | `/en/projects` | Proyectos / Projects | `src/data/*.json` + diccionario (ver §9.5) | **Sí** (desde el 2026-11-24) |
 | Detalle de proyecto | `/es/proyectos/{slug}` | `/en/projects/{slug}` | Nombre del proyecto | Falta | No (fase 2) |
-| Casos de estudio | `/es/casos` | `/en/case-studies` | Casos de estudio / Case studies | Falta | No (fase 2) |
-| Caso | `/es/casos/{slug}` | `/en/case-studies/{slug}` | Nombre del caso | Falta | No (fase 2) |
+| Escritos (casos de estudio; notas más adelante) | `/es/escritos` | `/en/writing` | Escritos / Writing | Diccionario | Construida el 2026-12-22; se publica con el primer caso (ADR 0003) |
+| Escrito | `/es/escritos/{slug}` | `/en/writing/{slug}` | Título del escrito | `src/content/case-studies/` (falta el caso real) | Ídem |
 | ~~Proceso~~ | — | — | — | Eliminada el 2026-11-25: su contenido (Sobre mí) es ahora el Inicio (`design/pages/home.md`) | — |
 | Colofón | `/es/colofon` | `/en/colophon` | Colofón / Colophon | Falta | No (fase 2) |
 
 - **Redirección de `/`:** a `/es` o `/en` según `Accept-Language`. Si el primer idioma es español (`es`, `es-AR`, etc.), va a `/es`; en cualquier otro caso, a `/en`. Es una redirección 307, para que no quede cacheada. Ver Anexo A.3.
 - **Selector de idioma:** en el MVP las rutas son iguales en los dos idiomas (`now`, `uses`), así que el selector solo cambia el prefijo. En la fase 2 usa el mapa `routes` del Anexo A.3.
-- **Navegación principal (MVP):** Ahora · Uses · CV (copy-mvp §4.1). En la fase 2 se suman Proyectos y Casos.
+- **Navegación principal (MVP):** Ahora · Uses · CV (copy-mvp §4.1). **Actual (2026-12-22):** Proyectos · Escritos; Now queda solo en el footer.
 - **Footer:** LinkedIn · GitHub · CV, y debajo "Actualizado en {mes} {año} · Desde Rosario con amor." (copy-mvp §4.6).
 
 > **Regla:** ninguna página de la fase 2 se publica sin su copy. Ni con "próximamente" ni a medias.

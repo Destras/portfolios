@@ -11,8 +11,8 @@
 | `projects` | `proyectos` | `/es/proyectos/` | `/en/projects/` | §2 only (§9.5 proposed) | §4.4; rows in `src/data/*.json` (see Shared decisions) | Yes (2026-11-24) |
 | `project-detail` | none | `/es/proyectos/{slug}/` (`plataforma-clinica`) | `/en/projects/{slug}/` | §8.11, §8.14 (spec `design/pages/work-detail.md`) | §4.10; body in `src/content/projects/` (draft) | Yes (2026-11-25) |
 | `experience-detail` | none | `/es/experiencia/{slug}/` (`harness`, `split-io`, `mangoodev`) | `/en/experience/{slug}/` | same as `project-detail` | body in `src/content/experiences/` (draft) | Yes (2026-11-25) |
-| `case-studies` | `casos` | `/es/casos/` | `/en/case-studies/` | §2 only | §4.10: no copy | Phase 2 |
-| `case` | `configs-ai-configs` | `/es/casos/{slug}/` | `/en/case-studies/{slug}/` | §2 only | §4.10: no copy | Phase 2 |
+| `case-studies` | `casos` | `/es/escritos/` | `/en/writing/` | §2 only | dictionary `writing.*` | Yes (2026-12-22, ADR 0003); in production once a piece is published |
+| `case` | `configs-ai-configs` | `/es/escritos/{slug}/` | `/en/writing/{slug}/` | §2 only | `src/content/case-studies/` (sample draft) | Yes (2026-12-22, ADR 0003) |
 | `colophon` | `colofon` | `/es/colofon/` | `/en/colophon/` | §2 only | §4.10: no copy | Phase 2 |
 
 Suggested order: **now** (the simplest; it tests the layout), then **uses**, **home** and **404**.
