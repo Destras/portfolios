@@ -366,3 +366,11 @@ test('published case studies are listed, cross-linked and described', { skip: pu
 		}
 	}
 });
+
+test('code blocks in Markdown bodies scroll inside the column instead of widening the page', { skip: detailRows.length === 0 && 'no detail pages' }, () => {
+	const css = [
+		...readdirSync(join(dist, '_astro')).filter((f) => f.endsWith('.css')).map((f) => readDist(join('_astro', f))),
+		...[...readDist(detailFile(detailRows[0].kind, detailRows[0].row, 'en')).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
+	].join('\n');
+	assert.match(css, /\.prose[^{},]* pre\{[^}]*overflow-x:auto/);
+});

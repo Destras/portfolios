@@ -88,7 +88,7 @@ export default defineConfig({
       },
   },
 
-  // No code blocks in the content; Shiki's inline styles would also clash with the CSP.
+  // Shiki's inline styles would clash with the CSP. Code blocks are plain, styled by src/components/Prose.astro.
   markdown: { syntaxHighlight: false },
 
   integrations: [

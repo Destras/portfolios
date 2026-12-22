@@ -3,12 +3,20 @@ import { pairWriting, type WritingPiece } from './writing';
 
 export type CaseStudy = WritingPiece<CollectionEntry<'caseStudies'>> & { kind: 'case-studies' };
 
+/** Every page header reads the collection, so each warning is printed once per process. */
+const warned = new Set<string>();
+function warnOnce(message: string) {
+	if (warned.has(message)) return;
+	warned.add(message);
+	console.warn(message);
+}
+
 /**
  * Visible case studies, newest first: drafts included in `astro dev`, left out of a build. The only way to read
  * the collection: going through it is what makes a broken locale pair fail the build (ADR 0003).
  */
 export async function getCaseStudies(): Promise<CaseStudy[]> {
-	const pieces = pairWriting(await getCollection('caseStudies'), { includeDrafts: !import.meta.env.PROD });
+	const pieces = pairWriting(await getCollection('caseStudies'), { includeDrafts: !import.meta.env.PROD, warn: warnOnce });
 	return pieces.map((piece) => ({ ...piece, kind: 'case-studies' }));
 }
 

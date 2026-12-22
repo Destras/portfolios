@@ -69,7 +69,7 @@ Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` entr
 | Frontmatter | schema in `src/content.config.ts` | `title`, `summary` (list row), `publishedAt` (unquoted `YYYY-MM-DD`, equal in both locales), `metaDescription?`, `urlSlug?` (that locale's URL; default: the file name), `draft?` (equal in both locales). `metaDescription`, or `summary` without it, must be 120-160 chars (`tests/dist.test.mjs`). |
 | Body | same file | Convention: ES `## Contexto`, `## Problema`, `## Proceso y decisiones`, `## Solución`, `## Resultados`, `## Aprendizajes`; EN `## Context`, `## Problem`, `## Process and decisions`, `## Solution`, `## Results`, `## Learnings`. |
 
-`draft: true` shows a piece in `astro dev` only. Publish: remove `draft` in both files. With nothing published, a build has no Writing page, nav link or 404 row.
+`draft: true` shows a piece in `astro dev` only. A draft written in one locale only is skipped with a warning. Publish: remove `draft` in both files. With nothing published, a build has no Writing page, nav link or 404 row.
 
 ## Theme registration
 

@@ -53,6 +53,21 @@
 		list-style: decimal;
 	}
 
+	.prose :global(code) {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+	}
+
+	/* Long lines scroll inside the block, so they never widen the page. */
+	.prose :global(pre) {
+		margin-block: var(--space-4);
+		padding: var(--space-4);
+		overflow-x: auto;
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		line-height: var(--leading-normal);
+	}
+
 	/* D-W15: whatever follows a heading uses only the heading's margin-bottom (no collapse-dependent gaps). Keep last: it must beat the list rule. */
 	.prose :global(:is(h2, h3) + *) {
 		margin-top: 0;

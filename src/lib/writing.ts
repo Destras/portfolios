@@ -27,11 +27,12 @@ export interface WritingPiece<E> {
 /**
  * Joins the entries of a collection ("es/{name}", "en/{name}") into bilingual pieces, newest first.
  * Throws one error listing every problem, so the build fails instead of shipping half a piece.
- * Drafts are validated too, then left out unless `includeDrafts`.
+ * A draft that exists in one locale only is still being written: it is skipped and reported through `warn`.
+ * Complete drafts are validated too, then left out unless `includeDrafts`.
  */
 export function pairWriting<E extends { id: string; data: WritingData }>(
 	entries: readonly E[],
-	{ includeDrafts }: { includeDrafts: boolean },
+	{ includeDrafts, warn = () => {} }: { includeDrafts: boolean; warn?: (message: string) => void },
 ): WritingPiece<E>[] {
 	const problems: string[] = [];
 	const byName = new Map<string, Partial<Record<Locale, E>>>();
@@ -49,7 +50,9 @@ export function pairWriting<E extends { id: string; data: WritingData }>(
 	for (const [name, found] of byName) {
 		const missing = locales.filter((l) => !found[l]);
 		if (missing.length > 0) {
-			problems.push(`"${name}" is missing ${missing.join(', ')}`);
+			const message = `"${name}" is missing ${missing.join(', ')}`;
+			if (Object.values(found).every((e) => e.data.draft)) warn(`Writing: draft ${message}, so it is not shown yet`);
+			else problems.push(message);
 			continue;
 		}
 		const full = found as Record<Locale, E>;

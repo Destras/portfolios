@@ -56,3 +56,12 @@ test('dates are formatted in UTC', () => {
 	assert.equal(formatMonth(first, 'en'), 'Dec 2026');
 	assert.equal(isoDate(first), '2026-12-01');
 });
+
+test('a draft written in one locale only is skipped with a warning, not an error', () => {
+	const warnings = [];
+	const entries = [...pair('ok'), entry('es/half', { draft: true })];
+	const pieces = pairWriting(entries, { ...all, warn: (m) => warnings.push(m) });
+	assert.deepEqual(pieces.map((p) => p.name), ['ok']);
+	assert.equal(warnings.length, 1);
+	assert.match(warnings[0], /"half".*missing en/);
+});

@@ -28,7 +28,7 @@ Astro's `glob()` loader uses a frontmatter `slug` as the entry id. That would re
 
 ## Consequences
 
-- Metadata shared by both locales (`publishedAt`, `draft`) is written twice. `pairWriting()` in `src/lib/writing.ts` fails the build when the two disagree, when a locale is missing, or when two pieces share a URL.
+- Metadata shared by both locales (`publishedAt`, `draft`) is written twice. `pairWriting()` in `src/lib/writing.ts` fails the build when the two disagree, when a locale is missing, or when two pieces share a URL. The exception is a draft that exists in one locale only: it is skipped with a warning, so a piece being written never breaks the site.
 - That guarantee lives in code, not in the schema. Read pieces only through `src/lib/writing-entries.ts`.
 - `src/pages/[locale]/[section]/[slug].astro` serves both work details and case studies, because two route files can't share the pattern.
 
