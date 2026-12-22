@@ -64,4 +64,31 @@ const experienceDetails = defineCollection({
 	schema: detailBody,
 });
 
-export const collections = { projects, experiences, projectDetails, experienceDetails };
+/**
+ * Case studies of the Writing section (ADR 0003): one Markdown file per locale at
+ * src/content/case-studies/{es,en}/{name}.md, with all the metadata in its frontmatter.
+ * Read them through getCaseStudies() in src/lib/writing-entries.ts, which pairs the locales and drops drafts.
+ */
+const caseStudies = defineCollection({
+	loader: glob({ base: './src/content/case-studies', pattern: '**/*.md' }),
+	schema: z
+		.object({
+			title: z.string().min(1),
+			/** List row text, and the meta description when `metaDescription` is absent. */
+			summary: z.string().min(1),
+			/** ~120–160 chars. */
+			metaDescription: z.string().min(1).optional(),
+			/** Unquoted YYYY-MM-DD. Not z.coerce: it would turn an empty value into 1970. */
+			publishedAt: z.date(),
+			/** URL slug in this locale; the file name when absent. Not `slug`: Astro uses that one to replace the entry id. */
+			urlSlug: z
+				.string()
+				.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+				.optional(),
+			/** Visible in `astro dev` only. Must match in both locales. */
+			draft: z.boolean().default(false),
+		})
+		.strict(),
+});
+
+export const collections = { projects, experiences, projectDetails, experienceDetails, caseStudies };
