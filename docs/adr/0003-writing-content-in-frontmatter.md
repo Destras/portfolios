@@ -28,13 +28,13 @@ Astro's `glob()` loader uses a frontmatter `slug` as the entry id. That would re
 
 ## Consequences
 
-- Metadata shared by both locales (`publishedAt`, `draft`) is written twice. `pairWriting()` in `src/lib/writing.ts` fails the build when the two disagree, when a locale is missing, or when two pieces share a URL. The exception is a draft that exists in one locale only: it is skipped with a warning, so a piece being written never breaks the site.
+- Metadata shared by both locales (`publishedAt`, `draft`) is written twice. `buildVisiblePieces()` in `src/lib/writing.ts` fails the build when the two disagree, when a locale is missing, or when two pieces share a URL. The exception is a draft that exists in one locale only: it is skipped with a warning, so a piece being written never breaks the site.
 - That guarantee lives in code, not in the schema. Read pieces only through `src/lib/writing-entries.ts`.
 - `src/pages/[locale]/[section]/[slug].astro` serves both work details and case studies, because two route files can't share the pattern.
 
 ### Adding notes
 
-Notes get their own collection at `src/content/notes/{es,en}/`, read through `pairWriting()`, counted in `hasWriting()`, and listed in their own section of `WritingPage.astro`. Because URLs are flat, also check that no note shares a slug with a case study: today the check covers one collection at a time.
+Notes get their own collection at `src/content/notes/{es,en}/`, read through `buildVisiblePieces()`, counted in `hasWriting()`, and listed in their own section of `WritingPage.astro`. Because URLs are flat, also check that no note shares a slug with a case study: today the check covers one collection at a time.
 
 ## Astro docs consulted
 

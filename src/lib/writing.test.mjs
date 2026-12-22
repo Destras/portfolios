@@ -1,67 +1,130 @@
 // Run: npm test. Plain JS so astro check needs no @types/node; Node strips the imported module's TS types.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatMonth, isoDate, pairWriting } from './writing.ts';
+import {
+	buildVisiblePieces,
+	filterVisible,
+	findDraftsInProgress,
+	findProblems,
+	formatMonth,
+	isoDate,
+	pairByLocale,
+	sortNewestFirst,
+} from './writing.ts';
+
+/** Frozen all the way down: a function that mutates its input throws (test files are strict-mode modules). */
+function deepFreeze(value) {
+	if (value && typeof value === 'object' && !(value instanceof Date)) Object.values(value).forEach(deepFreeze);
+	return Object.freeze(value);
+}
 
 const entry = (id, data = {}) => ({
 	id,
 	data: { title: id, summary: 's', publishedAt: new Date('2026-12-22'), draft: false, ...data },
 });
 const pair = (name, data = {}) => [entry(`es/${name}`, data), entry(`en/${name}`, data)];
-const all = { includeDrafts: true };
-const published = { includeDrafts: false };
+const names = (pieces) => pieces.map((p) => p.name);
+const pairing = (...entries) => pairByLocale(deepFreeze(entries));
 
-test('pairs both locales; slugs default to the file name', () => {
-	const [piece] = pairWriting([entry('es/caso'), entry('en/caso', { urlSlug: 'case' })], published);
-	assert.equal(piece.name, 'caso');
-	assert.deepEqual(piece.slugs, { es: 'caso', en: 'case' });
-	assert.equal(piece.entries.en.id, 'en/caso');
+// pairByLocale
+
+test('pairByLocale joins both locales; slugs default to the file name', () => {
+	const { pieces, incomplete, misplaced } = pairing(entry('es/caso'), entry('en/caso', { urlSlug: 'case' }));
+	assert.deepEqual(names(pieces), ['caso']);
+	assert.deepEqual(pieces[0].slugs, { es: 'caso', en: 'case' });
+	assert.equal(pieces[0].entries.en.id, 'en/caso');
+	assert.deepEqual([incomplete, misplaced], [[], []]);
 });
 
-test('sorts newest first', () => {
-	const pieces = pairWriting(
-		[...pair('old', { publishedAt: new Date('2025-01-01') }), ...pair('new', { publishedAt: new Date('2026-01-01') })],
-		published,
+test('pairByLocale sets apart one-locale pieces and files outside a locale folder', () => {
+	const { pieces, incomplete, misplaced } = pairing(entry('es/half'), entry('fr/other'), entry('es/deep/name'));
+	assert.deepEqual(pieces, []);
+	assert.deepEqual(incomplete.map(({ name, missing }) => ({ name, missing })), [{ name: 'half', missing: ['en'] }]);
+	assert.deepEqual(misplaced.map((e) => e.id), ['fr/other', 'es/deep/name']);
+});
+
+// findProblems
+
+test('findProblems is empty for valid pieces', () => {
+	assert.deepEqual(findProblems(deepFreeze(pairing(...pair('a'), ...pair('b')))), []);
+});
+
+test('findProblems reports a published piece without a locale, and misplaced files', () => {
+	const problems = findProblems(pairing(entry('es/only-es'), entry('fr/other')));
+	assert.equal(problems.length, 2);
+	assert.ok(problems.some((p) => /"only-es".*missing en/.test(p)));
+	assert.ok(problems.some((p) => /"fr\/other"/.test(p)));
+});
+
+test('findProblems reports locales that disagree on draft or publishedAt', () => {
+	assert.match(findProblems(pairing(entry('es/a', { draft: true }), entry('en/a')))[0], /"a".*draft/);
+	assert.match(findProblems(pairing(entry('es/a'), entry('en/a', { publishedAt: new Date('2026-01-01') })))[0], /"a".*publishedAt/);
+});
+
+test('findProblems reports two pieces with the same URL in one locale', () => {
+	const problems = findProblems(pairing(entry('es/a'), entry('en/a', { urlSlug: 'x' }), entry('es/b'), entry('en/b', { urlSlug: 'x' })));
+	assert.equal(problems.length, 1);
+	assert.match(problems[0], /"a".*"b".*en.*"x"/);
+});
+
+// findDraftsInProgress
+
+test('a draft in one locale only is in progress, not a problem', () => {
+	const halfDraft = pairing(entry('es/half', { draft: true }), entry('es/published'));
+	assert.equal(findDraftsInProgress(halfDraft).length, 1);
+	assert.match(findDraftsInProgress(halfDraft)[0], /"half".*missing en/);
+	assert.ok(!findProblems(halfDraft).some((p) => p.includes('half')));
+});
+
+// filterVisible
+
+test('filterVisible leaves drafts out unless includeDrafts', () => {
+	const pieces = deepFreeze(pairing(...pair('a'), ...pair('b', { draft: true })).pieces);
+	assert.deepEqual(names(filterVisible(pieces, { includeDrafts: false })), ['a']);
+	assert.deepEqual(names(filterVisible(pieces, { includeDrafts: true })), ['a', 'b']);
+});
+
+// sortNewestFirst
+
+test('sortNewestFirst returns a new list and keeps the original order untouched', () => {
+	const pieces = deepFreeze(
+		pairing(...pair('old', { publishedAt: new Date('2025-01-01') }), ...pair('new', { publishedAt: new Date('2026-01-01') })).pieces,
 	);
-	assert.deepEqual(pieces.map((p) => p.name), ['new', 'old']);
+	assert.deepEqual(names(sortNewestFirst(pieces)), ['new', 'old']);
+	assert.deepEqual(names(pieces), ['old', 'new']);
 });
 
-test('drafts are left out unless includeDrafts', () => {
-	const entries = [...pair('a'), ...pair('b', { draft: true })];
-	assert.deepEqual(pairWriting(entries, published).map((p) => p.name), ['a']);
-	assert.equal(pairWriting(entries, all).length, 2);
+// buildVisiblePieces
+
+test('buildVisiblePieces pairs, filters and sorts', () => {
+	const entries = deepFreeze([
+		...pair('old', { publishedAt: new Date('2025-01-01') }),
+		...pair('draft', { draft: true }),
+		...pair('new', { publishedAt: new Date('2026-01-01') }),
+		entry('es/half', { draft: true }),
+	]);
+	const { pieces, warnings } = buildVisiblePieces(entries, { includeDrafts: false });
+	assert.deepEqual(names(pieces), ['new', 'old']);
+	assert.equal(warnings.length, 1);
 });
 
-test('no entries is valid', () => {
-	assert.deepEqual(pairWriting([], published), []);
+test('buildVisiblePieces accepts no entries', () => {
+	assert.deepEqual(buildVisiblePieces([], { includeDrafts: false }), { pieces: [], warnings: [] });
 });
 
-test('reports every problem in one error', () => {
-	const entries = [entry('es/only-es'), entry('fr/other'), entry('es/deep/name')];
-	assert.throws(() => pairWriting(entries, all), (e) => /only-es.*missing en/.test(e.message) && /fr\/other/.test(e.message) && /es\/deep\/name/.test(e.message));
+test('buildVisiblePieces throws one error with every problem, drafts included', () => {
+	const entries = [entry('es/only-es'), entry('fr/other'), entry('es/bad', { draft: true }), entry('en/bad')];
+	assert.throws(
+		() => buildVisiblePieces(entries, { includeDrafts: false }),
+		(e) => /^Writing check failed:/.test(e.message) && /only-es/.test(e.message) && /fr\/other/.test(e.message) && /"bad".*draft/.test(e.message),
+	);
 });
 
-test('locales must agree on draft and publishedAt', () => {
-	assert.throws(() => pairWriting([entry('es/a', { draft: true }), entry('en/a')], published), /"a".*draft/);
-	assert.throws(() => pairWriting([entry('es/a'), entry('en/a', { publishedAt: new Date('2026-01-01') })], published), /"a".*publishedAt/);
-});
-
-test('two pieces cannot share a URL in one locale', () => {
-	assert.throws(() => pairWriting([...pair('a', { urlSlug: 'x' }), ...pair('b', { urlSlug: 'x' })], all), /"x"/);
-});
+// Dates
 
 test('dates are formatted in UTC', () => {
 	const first = new Date('2026-12-01T00:00:00Z');
 	assert.equal(formatMonth(first, 'es'), 'dic 2026');
 	assert.equal(formatMonth(first, 'en'), 'Dec 2026');
 	assert.equal(isoDate(first), '2026-12-01');
-});
-
-test('a draft written in one locale only is skipped with a warning, not an error', () => {
-	const warnings = [];
-	const entries = [...pair('ok'), entry('es/half', { draft: true })];
-	const pieces = pairWriting(entries, { ...all, warn: (m) => warnings.push(m) });
-	assert.deepEqual(pieces.map((p) => p.name), ['ok']);
-	assert.equal(warnings.length, 1);
-	assert.match(warnings[0], /"half".*missing en/);
 });

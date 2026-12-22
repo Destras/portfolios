@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { pairWriting, type WritingPiece } from './writing';
+import { buildVisiblePieces, type WritingPiece } from './writing';
 
 export type CaseStudy = WritingPiece<CollectionEntry<'caseStudies'>> & { kind: 'case-studies' };
 
@@ -16,7 +16,8 @@ function warnOnce(message: string) {
  * the collection: going through it is what makes a broken locale pair fail the build (ADR 0003).
  */
 export async function getCaseStudies(): Promise<CaseStudy[]> {
-	const pieces = pairWriting(await getCollection('caseStudies'), { includeDrafts: !import.meta.env.PROD, warn: warnOnce });
+	const { pieces, warnings } = buildVisiblePieces(await getCollection('caseStudies'), { includeDrafts: !import.meta.env.PROD });
+	warnings.forEach(warnOnce);
 	return pieces.map((piece) => ({ ...piece, kind: 'case-studies' }));
 }
 
