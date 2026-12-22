@@ -46,10 +46,10 @@ They win over diseno and copy-mvp until those docs are updated (step 9).
 - SkipLink
 - header (SiteHeader) · nav "Principal"/"Main" (`aria-current="true"` on Proyectos/Projects)
 - main#contenido.page
-  - p.work-detail__back > a "← Proyectos" / "← Projects"
+  - BackLink: "← Proyectos" / "← Projects"
   - header.page-title > h1 (PageTitle, no lead)
   - dl.fact-sheet (FactSheet, 3 columns on desktop)
-  - div.work-detail__body (`<Content />`: `h2`, `p`, `ul`)
+  - Prose (`<Content />`: `h2`, `p`, `ul`)
 - footer (SiteFooter)
 
 ## Wireframe audit

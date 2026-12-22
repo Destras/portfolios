@@ -1,0 +1,60 @@
+---
+/** Styles for a rendered Markdown body (work details and case studies). Usage: <Prose><Content /></Prose>. */
+---
+
+<div class="prose">
+	<slot />
+</div>
+
+<style>
+	.prose {
+		margin-top: var(--space-10);
+		line-height: var(--leading-relaxed);
+	}
+
+	/* Markdown headings use the SectionTitle tokens (src/components/SectionTitle.astro). */
+	.prose :global(h2) {
+		margin-top: var(--space-10);
+		margin-bottom: var(--space-2);
+		font-size: var(--text-base);
+		font-weight: var(--weight-regular);
+		color: var(--color-text-muted);
+	}
+
+	.prose :global(h2:first-child) {
+		margin-top: 0;
+	}
+
+	/* D-W15: a ### is a project subtitle inside a section; less space above than h2, same below. */
+	.prose :global(h3) {
+		margin-top: var(--space-8);
+		margin-bottom: var(--space-2);
+	}
+
+	.prose :global(p) {
+		text-wrap: pretty;
+	}
+
+	.prose :global(p + p),
+	.prose :global(:is(ul, ol) + p),
+	.prose :global(:is(ul, ol)) {
+		margin-top: var(--space-4);
+	}
+
+	.prose :global(:is(ul, ol)) {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding-inline-start: var(--space-5);
+		list-style: disc;
+	}
+
+	.prose :global(ol) {
+		list-style: decimal;
+	}
+
+	/* D-W15: whatever follows a heading uses only the heading's margin-bottom (no collapse-dependent gaps). Keep last: it must beat the list rule. */
+	.prose :global(:is(h2, h3) + *) {
+		margin-top: 0;
+	}
+</style>

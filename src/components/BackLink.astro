@@ -1,0 +1,20 @@
+---
+/** Link above the h1 of a detail page, back to its section (design/pages/work-detail.md, D-W14). */
+interface Props {
+	href: string;
+	label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<a class="back-link" href={href}>{label}</a>
+
+<style>
+	.back-link {
+		display: inline-block;
+		margin-bottom: var(--space-4);
+		font-family: var(--font-accent);
+		font-size: var(--text-sm);
+	}
+</style>
