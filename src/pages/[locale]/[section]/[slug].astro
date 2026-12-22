@@ -1,20 +1,29 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../../layouts/Layout.astro';
+import CaseStudyPage from '../../../components/pages/CaseStudyPage.astro';
 import WorkDetailPage from '../../../components/pages/WorkDetailPage.astro';
-import { locales } from '../../../i18n/locales';
+import { locales, type Locale } from '../../../i18n/locales';
 import { getDictionary } from '../../../i18n/dictionaries';
-import { detailBases, detailPaths, detailSlugs, localizedPath, type WorkKind } from '../../../i18n/routes';
+import { detailBases, detailPaths, detailSlugs, localizedPath, routes, writingPaths, type WorkKind } from '../../../i18n/routes';
 import { breadcrumbJsonLd } from '../../../lib/structured-data';
 import { detailTitle } from '../../../lib/page-meta';
-import { getWorkDetails } from '../../../lib/work-details';
+import { getWorkDetails, type WorkDetail } from '../../../lib/work-details';
+import { getCaseStudies, type CaseStudy } from '../../../lib/writing-entries';
 
-// One route per (kind × detail × locale): /es/proyectos/{slug}/, /en/experience/{slug}/, …
-// Only rows with a Markdown body get a page; getWorkDetails fails the build on a broken locale pair.
+interface Props {
+	locale: Locale;
+	detail: WorkDetail<WorkKind> | CaseStudy;
+}
+
+// Every detail page of the site, since two route files can't share this pattern.
+// Work: one route per (kind × detail × locale), /es/proyectos/{slug}/, /en/experience/{slug}/, … Only rows with a
+// Markdown body get a page. Writing: /es/escritos/{slug}/, /en/writing/{slug}/.
+// getWorkDetails and getCaseStudies fail the build on a broken locale pair.
 export const getStaticPaths = (async () => {
 	const kinds = Object.keys(detailBases) as WorkKind[];
 	const details = (await Promise.all(kinds.map((kind) => getWorkDetails(kind)))).flat();
-	return details.flatMap((detail) =>
+	const work = details.flatMap((detail) =>
 		locales.map((locale) => ({
 			params: {
 				locale,
@@ -24,29 +33,44 @@ export const getStaticPaths = (async () => {
 			props: { locale, detail },
 		})),
 	);
+	const writing = (await getCaseStudies()).flatMap((detail) =>
+		locales.map((locale) => ({
+			params: { locale, section: routes.writing[locale], slug: detail.slugs[locale] },
+			props: { locale, detail },
+		})),
+	);
+	return [...work, ...writing];
 }) satisfies GetStaticPaths;
 
 const { locale, detail } = Astro.props;
-const { data } = detail.row;
-const title = 'name' in data ? data.name[locale] : data.org;
-const pageTitle = detailTitle({ name: title, role: 'org' in data ? data.role[locale] : undefined });
-const paths = detailPaths(detail.kind, detailSlugs(detail.slug, data.slug));
 const t = getDictionary(locale);
+
+/** What the head needs from each kind of detail. */
+function caseStudyHead({ entries, slugs }: CaseStudy) {
+	const { title, summary, metaDescription } = entries[locale].data;
+	return { title, role: undefined, description: metaDescription ?? summary, paths: writingPaths(slugs), section: 'writing' as const };
+}
+
+function workHead({ kind, slug, row: { data } }: WorkDetail<WorkKind>) {
+	return {
+		title: 'name' in data ? data.name[locale] : data.org,
+		role: 'org' in data ? data.role[locale] : undefined,
+		description: data.metaDescription?.[locale] ?? data.summary[locale],
+		paths: detailPaths(kind, detailSlugs(slug, data.slug)),
+		section: 'projects' as const,
+	};
+}
+
+const { title, role, description, paths, section } = detail.kind === 'case-studies' ? caseStudyHead(detail) : workHead(detail);
+const pageTitle = detailTitle({ name: title, role });
 const abs = (path: string) => new URL(path, Astro.site).href;
 const jsonLd = breadcrumbJsonLd([
 	{ name: t.notFound.home, url: abs(localizedPath('home', locale)) },
-	{ name: t.projects.title, url: abs(localizedPath('projects', locale)) },
+	{ name: t[section].title, url: abs(localizedPath(section, locale)) },
 	{ name: title, url: abs(paths[locale]) },
 ]);
 ---
 
-<Layout
-	title={pageTitle}
-	description={data.metaDescription?.[locale] ?? data.summary[locale]}
-	routeKey="projects"
-	paths={paths}
-	ogType="article"
-	jsonLd={jsonLd}
->
-	<WorkDetailPage locale={locale} detail={detail} />
+<Layout title={pageTitle} description={description} routeKey={section} paths={paths} ogType="article" jsonLd={jsonLd}>
+	{detail.kind === 'case-studies' ? <CaseStudyPage locale={locale} piece={detail} /> : <WorkDetailPage locale={locale} detail={detail} />}
 </Layout>

@@ -7,8 +7,8 @@ export const en: Dictionary = {
 		langLabel: 'Language',
 		appearance: { label: 'Appearance', theme: 'Theme', mode: 'Mode', day: 'Day', night: 'Night' },
 		nav: {
-			now: 'Now',
 			projects: 'Projects',
+			writing: 'Writing',
 		},
 		footer: {
 			cv: 'Résumé',
@@ -30,6 +30,15 @@ export const en: Dictionary = {
 		title: 'Projects',
 		projectsHeading: 'Freelance projects',
 		experienceHeading: 'Experience',
+	},
+	writing: {
+		meta: {
+			title: 'Writing',
+			description: 'Case studies and notes by Juan Ignacio Werkalec on technical decisions, trade-offs and what I learned along the way.',
+		},
+		title: 'Writing',
+		caseStudiesHeading: 'Case studies',
+		back: '← Writing',
 	},
 	notFound: {
 		meta: { title: '404' },

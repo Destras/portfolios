@@ -1,7 +1,9 @@
 ---
 import { render } from 'astro:content';
+import BackLink from '../BackLink.astro';
 import FactSheet, { type FactItem } from '../FactSheet.astro';
 import PageTitle from '../PageTitle.astro';
+import Prose from '../Prose.astro';
 import { getDictionary } from '../../i18n/dictionaries';
 import type { Locale } from '../../i18n/locales';
 import { localizedPath, type WorkKind } from '../../i18n/routes';
@@ -34,65 +36,10 @@ const { Content } = await render(detail.entries[locale]);
 ---
 
 <main id="contenido" class="page">
-	<a class="work-detail__back" href={backHref}>{t.workDetail.back}</a>
+	<BackLink href={backHref} label={t.workDetail.back} />
 	<PageTitle title={isProject ? data.name[locale] : data.org} />
 	<FactSheet items={facts.filter((f): f is FactItem => f !== null)} />
-	<div class="work-detail__body">
+	<Prose>
 		<Content />
-	</div>
+	</Prose>
 </main>
-
-<style>
-	.work-detail__back {
-		display: inline-block;
-		margin-bottom: var(--space-4);
-		font-family: var(--font-accent);
-		font-size: var(--text-sm);
-	}
-
-	.work-detail__body {
-		margin-top: var(--space-10);
-		line-height: var(--leading-relaxed);
-	}
-
-	/* Markdown headings use the SectionTitle tokens (src/components/SectionTitle.astro). */
-	.work-detail__body :global(h2) {
-		margin-top: var(--space-10);
-		margin-bottom: var(--space-2);
-		font-size: var(--text-base);
-		font-weight: var(--weight-regular);
-		color: var(--color-text-muted);
-	}
-
-	.work-detail__body :global(h2:first-child) {
-		margin-top: 0;
-	}
-
-	/* D-W15: a ### is a project subtitle inside a section; less space above than h2, same below. */
-	.work-detail__body :global(h3) {
-		margin-top: var(--space-8);
-		margin-bottom: var(--space-2);
-	}
-
-	.work-detail__body :global(p) {
-		text-wrap: pretty;
-	}
-
-	.work-detail__body :global(p + p),
-	.work-detail__body :global(ul) {
-		margin-top: var(--space-4);
-	}
-
-	.work-detail__body :global(ul) {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		padding-inline-start: var(--space-5);
-		list-style: disc;
-	}
-
-	/* D-W15: whatever follows a heading uses only the heading's margin-bottom (no collapse-dependent gaps). Keep last: it must beat the ul rule. */
-	.work-detail__body :global(:is(h2, h3) + *) {
-		margin-top: 0;
-	}
-</style>

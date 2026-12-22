@@ -1,0 +1,116 @@
+---
+/**
+ * Writing rows: month, title and summary; the whole row links to the piece.
+ * Same look as the linked ExperienceList row (design doc §8.8), with one date instead of a range.
+ */
+import ArrowIcon from './ArrowIcon.astro';
+import type { Locale } from '../i18n/locales';
+import { formatMonth, isoDate } from '../lib/writing';
+
+export interface WritingItem {
+	title: string;
+	summary: string;
+	publishedAt: Date;
+	href: string;
+}
+
+interface Props {
+	items: readonly WritingItem[];
+	locale: Locale;
+}
+
+const { items, locale } = Astro.props;
+---
+
+<ul class="writing-list">
+	{
+		items.map((item) => (
+			<li class="writing-row">
+				<a class="writing-row__link" href={item.href}>
+					<time class="writing-row__date" datetime={isoDate(item.publishedAt)}>
+						{formatMonth(item.publishedAt, locale)}
+					</time>
+					<div>
+						<p class="writing-row__title">{item.title}</p>
+						<p class="writing-row__summary">{item.summary}</p>
+					</div>
+					<span class="writing-row__arrow" aria-hidden="true">
+						<ArrowIcon direction="right" />
+					</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.writing-list {
+		border-top: var(--border-width) solid var(--color-border);
+	}
+
+	.writing-row {
+		border-bottom: var(--border-width) solid var(--color-border);
+		font-size: var(--text-base);
+		line-height: var(--leading-normal);
+	}
+
+	.writing-row__link {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--space-1) var(--space-3);
+		margin-inline: calc(-1 * var(--space-3));
+		padding: var(--space-3);
+		border-radius: var(--radius-md);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.writing-row__date {
+		font-family: var(--font-accent);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.writing-row__title {
+		font-weight: var(--weight-semibold);
+	}
+
+	.writing-row__summary {
+		text-wrap: pretty;
+	}
+
+	.writing-row__arrow {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		align-self: start;
+		font-family: var(--font-accent);
+		color: var(--color-text-muted);
+	}
+
+	.writing-row__link:hover {
+		background: var(--color-surface);
+	}
+
+	.writing-row__link:hover .writing-row__title {
+		color: var(--color-accent-hover);
+		text-decoration: underline;
+	}
+
+	.writing-row__link:hover .writing-row__arrow {
+		color: var(--color-accent-hover);
+	}
+
+	@media (width >= 48rem) /* --bp-md */ {
+		.writing-row__link {
+			grid-template-columns: var(--row-date-col) minmax(0, 1fr) auto;
+			column-gap: var(--space-4);
+			align-items: baseline;
+		}
+
+		.writing-row__arrow {
+			grid-column: 3;
+			grid-row: 1;
+		}
+	}
+</style>

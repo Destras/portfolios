@@ -7,6 +7,8 @@ import { locales, type Locale } from './locales.ts';
  */
 export const routes = {
 	projects: { es: 'proyectos', en: 'projects' },
+	/** Built and linked only when it has something to show: hasWriting() in src/lib/writing-entries.ts. */
+	writing: { es: 'escritos', en: 'writing' },
 	now: { es: 'now', en: 'now' },
 	uses: { es: 'uses', en: 'uses' },
 	colophon: { es: 'colofon', en: 'colophon' },

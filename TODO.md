@@ -17,7 +17,8 @@
 - [x] Replace the placeholder page (now) with a real one and drop its noindex (2026-11-25, design/pages/now.md).
 - [ ] Now: owner review of the EN draft copy (copy-mvp §4.7). When updating the page, change `now.updated.date` in both dictionaries and `NOW_UPDATED_ISO` in `NowPage.astro`.
 - [ ] Home: write the "De dónde vengo" / "Where I come from" section (heading + 3 paragraphs) and add it back below Featured work (removed 2026-11-25 until its copy exists; SectionTitle `strong` variant is kept for it). Review the EN translation (design/pages/home.md).
-- [ ] Add "Casos de estudio" / "Case studies" to the header nav and the route map once its pages exist.
+- [x] Add "Casos de estudio" / "Case studies" to the header nav and the route map once its pages exist. Done 2026-12-22 as the Writing section (docs/superpowers/plans/2026-12-22-writing-section.md).
+- [ ] Writing: replace the sample case study with the real one (title, file name, `urlSlug`, body) and remove `draft` in both locales. Until then a build has no Writing section.
 - [ ] Sync home "Trabajo destacado" with the `experiences`/`projects` content collections (`src/content.config.ts`). Home still reads `home.work.items` + `src/data/home.ts`, so the Harness and Split.io text is duplicated until then.
 - [x] 404 page (EN only, design/pages/404.md).
 - [x] Sitemap and robots (2026-11-27: `src/pages/robots.txt.ts`, sitemap `filter` from `src/i18n/routeMap.ts`).
@@ -37,7 +38,7 @@ The owner answers these in `docs/handoffs/2026-11-27-owner-input-and-ops.md` §A
 - [ ] src/data/projects.json: `plataforma-clinica` → `stakeholders` (es, en)
 - [ ] src/data/experiences.json: `mangoodev` → `stack`
 - [ ] src/content/experiences/{es,en}/split-io.md: "Segmentación avanzada para enterprise" / "Advanced segmentation for enterprise" line
-- [ ] Detail pages: closing links to case studies once `/casos` exists (copy-mvp §4.10).
+- [ ] Detail pages: closing links to case studies once a case study is published in `/escritos` (copy-mvp §4.10).
 - [ ] Detail pages: owner review of the draft body copy and fact values (copy-mvp §4.10 marks them as draft).
 
 ## MVP pages (see .claude/skills/implement-page)

@@ -43,6 +43,13 @@ export function detailPaths(kind: WorkKind, slugs: Record<Locale, string>): Loca
 	) as LocalePaths;
 }
 
+/** writingPaths({ es: 'caso', en: 'case' }) → { es: '/es/escritos/caso/', en: '/en/writing/case/' }. Flat: the kind of piece is not in the URL. */
+export function writingPaths(slugs: Record<Locale, string>): LocalePaths {
+	return Object.fromEntries(
+		locales.map((locale) => [locale, getRelativeLocaleUrl(locale, `${routes.writing[locale]}/${slugs[locale]}`)]),
+	) as LocalePaths;
+}
+
 /** hreflang alternates of a page. x-default points to `/`, which picks the language (design doc §2). */
 export function alternates(paths: LocalePaths, site: URL): { hreflang: Locale | 'x-default'; href: string }[] {
 	return [

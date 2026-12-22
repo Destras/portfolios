@@ -74,8 +74,8 @@ export interface Dictionary {
 			night: string;
 		};
 		nav: {
-			now: string;
 			projects: string;
+			writing: string;
 		};
 		footer: {
 			cv: string;
@@ -99,6 +99,15 @@ export interface Dictionary {
 		title: string;
 		projectsHeading: string;
 		experienceHeading: string;
+	};
+	/** Writing section (ADR 0003). The pieces live in src/content/case-studies. */
+	writing: {
+		meta: PageMeta;
+		/** The page's h1. */
+		title: string;
+		caseStudiesHeading: string;
+		/** Back link above the h1 of a piece. */
+		back: string;
 	};
 	/** 404 page (design/pages/404.md). Only EN renders (D-404-7); ES keeps the type symmetric. */
 	notFound: {
