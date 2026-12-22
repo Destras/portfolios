@@ -2,13 +2,14 @@
 /** 404 body (design/pages/404.md). English only (D-404-2), so it reads the EN dictionary directly. */
 import { getDictionary } from '../../i18n/dictionaries';
 import { localizedPath } from '../../i18n/routes';
+import { getNavItems } from '../../lib/nav-items';
 import LinkRows from '../LinkRows.astro';
 
 const t = getDictionary('en');
+// Home plus the header nav.
 const rows = [
 	{ label: t.notFound.home, href: localizedPath('home', 'en') },
-	{ label: t.site.nav.now, href: localizedPath('now', 'en') },
-	{ label: t.site.nav.projects, href: localizedPath('projects', 'en') },
+	...(await getNavItems('en')),
 ];
 ---
 

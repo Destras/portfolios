@@ -307,3 +307,62 @@ test('the analytics script is on every page but /notrack/, and posthog-js stays 
 	}
 	assert.match(code, /import\(/, 'no dynamic import in the analytics entry');
 });
+
+// Case studies: frontmatter is the source, so these tests hold with drafts only and with published pieces.
+const writingDir = (l) => join(root, 'src/content/case-studies', l);
+const field = (src, key) => src.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1].trim();
+const caseStudies = (existsSync(writingDir('es')) ? readdirSync(writingDir('es')) : [])
+	.filter((f) => f.endsWith('.md'))
+	.map((f) => {
+		const src = Object.fromEntries(locales.map((l) => [l, readFileSync(join(writingDir(l), f), 'utf8').split(/^---$/m)[1]]));
+		return {
+			draft: field(src.es, 'draft') === 'true',
+			slugs: Object.fromEntries(locales.map((l) => [l, field(src[l], 'urlSlug') ?? f.replace(/\.md$/, '')])),
+		};
+	});
+const publishedStudies = caseStudies.filter((c) => !c.draft);
+const writingBase = { es: '/es/escritos/', en: '/en/writing/' };
+const navOf = (html) => html.match(/<nav class="site-nav[\s\S]*?<\/nav>/)[0];
+
+test('drafts are never built', () => {
+	for (const { slugs } of caseStudies.filter((c) => c.draft))
+		for (const l of locales) assert.ok(!existsSync(join(dist, writingBase[l], slugs[l], 'index.html')), slugs[l]);
+});
+
+test('Writing exists and is linked only when something is published', () => {
+	const live = publishedStudies.length > 0;
+	const sitemap = readDist('sitemap-0.xml');
+	for (const l of locales) {
+		assert.equal(existsSync(join(dist, writingBase[l], 'index.html')), live, l);
+		assert.equal(navOf(readDist(`${l}/index.html`)).includes(`href="${writingBase[l]}"`), live, `${l} nav`);
+		assert.equal(sitemap.includes(`${site.url}${writingBase[l]}<`), live, `${l} sitemap`);
+	}
+	assert.equal(readDist('404.html').includes('href="/en/writing/"'), live, '404');
+});
+
+test('Now is in the footer, not in the header nav or the 404 rows', () => {
+	for (const l of locales) {
+		const html = readDist(`${l}/index.html`);
+		assert.ok(!navOf(html).includes(`href="/${l}/now/"`), `${l} nav`);
+		assert.ok(html.match(/<footer[\s\S]*<\/footer>/)[0].includes(`href="/${l}/now/"`), `${l} footer`);
+	}
+	assert.ok(!readDist('404.html').match(/<main[\s\S]*<\/main>/)[0].includes('href="/en/now/"'));
+});
+
+test('published case studies are listed, cross-linked and described', { skip: publishedStudies.length === 0 && 'nothing published' }, () => {
+	for (const { slugs } of publishedStudies) {
+		for (const [l, other] of [['es', 'en'], ['en', 'es']]) {
+			const path = `${writingBase[l]}${slugs[l]}/`;
+			const html = readDist(`${path.slice(1)}index.html`);
+			assert.ok(readDist(`${writingBase[l].slice(1)}index.html`).includes(`href="${path}"`), `${path} not listed`);
+			assert.match(html, new RegExp(`<link rel="canonical" href="${escapeRe(site.url + path)}"`));
+			assert.ok(html.includes(`hreflang="${other}" href="${site.url}${writingBase[other]}${slugs[other]}/"`), `${path} hreflang`);
+			assert.match(html, /<meta property="og:type" content="article"/);
+			const crumbs = jsonLd(html).itemListElement;
+			assert.equal(crumbs[1].item, `${site.url}${writingBase[l]}`);
+			assert.equal(crumbs[2].item, `${site.url}${path}`);
+			const d = decode(html.match(/<meta name="description" content="([^"]+)"/)[1]);
+			assert.ok(d.length >= 120 && d.length <= 160, `${path}: description is ${d.length} chars; set metaDescription`);
+		}
+	}
+});

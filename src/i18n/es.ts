@@ -7,8 +7,8 @@ export const es: Dictionary = {
 		langLabel: 'Idioma',
 		appearance: { label: 'Apariencia', theme: 'Tema', mode: 'Modo', day: 'Día', night: 'Noche' },
 		nav: {
-			now: 'Now',
 			projects: 'Proyectos',
+			writing: 'Escritos',
 		},
 		footer: {
 			cv: 'CV',
@@ -30,6 +30,15 @@ export const es: Dictionary = {
 		title: 'Proyectos',
 		projectsHeading: 'Proyectos freelance',
 		experienceHeading: 'Experiencia',
+	},
+	writing: {
+		meta: {
+			title: 'Escritos',
+			description: 'Casos de estudio y notas de Juan Ignacio Werkalec sobre decisiones técnicas, trade-offs y lo que aprendí en el camino.',
+		},
+		title: 'Escritos',
+		caseStudiesHeading: 'Casos de estudio',
+		back: '← Escritos',
 	},
 	notFound: {
 		meta: { title: '404' },
