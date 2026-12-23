@@ -88,14 +88,14 @@ export const es: Dictionary = {
 			description: 'Quién soy y en qué trabajo: Juan Ignacio Werkalec, ingeniero full-stack senior con foco en UI, en Rosario y remoto. Experiencia, herramientas y contacto.',
 		},
 		eyebrow: 'Rosario, y remoto',
-		title: 'Ingeniero full-stack senior, foco en UI. Llevo features ambiguas de la idea a producción.',
-		lead: [
-			'Ayudo a equipos a transformar ideas ambiguas y complejas en experiencias de usuario limpias, rápidas y confiables.',
-			'Mi foco está en la arquitectura del frontend, la performance y en cerrar esos huecos de producto que separan una UI más de una memorable.',
+		title: 'Me gusta el tramo entre "tenemos una idea" y "está funcionando": ordenar lo que está desparramado hasta que haya un plan en el que se pueda confiar.',
+		lead: ["Hace seis años que desarrollo software, donde la mayoría de mi carrera fue puliendo experiencias de usuario como UI engineer en sistemas donde la fiabilidad, mantenibilidad y confianza del cliente importaban. Me importa crear interfaces que parecen sencillas por fuera, incluso cuando los sistemas detrás de ellas no lo son.",
+			"Recientemente me he encontrado trabajando en la intersección entre producto y desarrollo. Cerrando huecos de producto, asegurándome que la experiencia del usuario esté a la altura del producto."
 		],
-		actions: {
-			email: 'Escribime',
-			cv: 'Ver CV',
+		// TODO: placeholder copy, replace before publishing.
+		howIWork: {
+			heading: 'Cómo trabajo',
+			body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
 		},
 		facts: [
 			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
@@ -104,6 +104,10 @@ export const es: Dictionary = {
 			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP y más' },
 			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
 		],
+		actions: {
+			email: 'Escribime',
+			cv: 'Ver CV',
+		},
 	},
 	uses: {
 		meta: {

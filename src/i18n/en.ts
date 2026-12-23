@@ -88,14 +88,15 @@ export const en: Dictionary = {
 			description: 'Who I am and what I do: Juan Ignacio Werkalec, senior full-stack engineer, UI-first, in Rosario and remote. Experience, tools and how to reach me.',
 		},
 		eyebrow: 'Rosario, and remote',
-		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',
+		title: 'I like the stretch between "we have an idea" and "it\'s working": sorting out what\'s scattered until there\'s a plan people can trust.',
 		lead: [
-			'I help teams turn ambiguous, complex ideas into clean, fast and reliable user experiences.',
-			'I focus on frontend architecture, performance and closing the product gaps that separate just another UI from a memorable one.',
+			'I\'ve been building software for six years, most of them polishing user experiences as a UI engineer on systems where reliability, maintainability and customer trust mattered. I care about creating interfaces that look simple on the outside, even when the systems behind them aren\'t.',
+			'Lately I\'ve found myself working at the intersection of product and engineering: closing product gaps and making sure the user experience lives up to the product.',
 		],
-		actions: {
-			email: 'Email me',
-			cv: 'View CV',
+		// TODO: placeholder copy, replace before publishing.
+		howIWork: {
+			heading: 'How I work',
+			body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
 		},
 		facts: [
 			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
@@ -104,6 +105,10 @@ export const en: Dictionary = {
 			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP and more' },
 			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
 		],
+		actions: {
+			email: 'Email me',
+			cv: 'View CV',
+		},
 	},
 	uses: {
 		meta: {

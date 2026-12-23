@@ -169,12 +169,16 @@ export interface Dictionary {
 		title: string;
 		/** One string per paragraph. The tuple length keeps ES and EN in step. */
 		lead: readonly [string, string];
+		howIWork: {
+			heading: string;
+			body: string;
+		};
+		/** Same order in both locales. The tuple length keeps ES and EN in step. */
+		facts: readonly [Fact, Fact, Fact, Fact, Fact];
 		actions: {
 			email: string;
 			cv: string;
 		};
-		/** Same order in both locales. The tuple length keeps ES and EN in step. */
-		facts: readonly [Fact, Fact, Fact, Fact, Fact];
 	};
 	uses: {
 		/** The description is the lead (design doc §9.3). */

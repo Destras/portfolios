@@ -14,10 +14,11 @@ Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`.
 | D-A6 | Same day, later: featured work (freelance row included) and the availability line leave About. Work is on the home and Projects; availability is on the home. Two facts are added: Testing and AI workflow. Overrides D-A3 |
 | D-A4 | `ProfilePage` JSON-LD and `og:type` `profile`, moved from the home |
 | D-A5 | The buttons keep `data-location="hero"`, so analytics breakdowns by location still work |
+| D-A7 | Own h1 and lead, no longer the home's text. New "How I work" section right below the lead. The buttons move to the end of the page |
 
 ## Structure (top to bottom)
 
-`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs) → buttons (Escribime primary, Ver CV ↗ secondary) → `dl` fact list.
+`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs) → "How I work" section (`SectionTitle` + paragraph) → `dl` fact list → buttons (Escribime primary, Ver CV ↗ secondary).
 
 ## Files
 
@@ -27,4 +28,4 @@ Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`.
 
 ## Open items
 
-- The h1 and lead repeat the home's text until the owner rewrites them.
+- `about.howIWork.body` is lorem ipsum in both languages. Replace it before publishing.

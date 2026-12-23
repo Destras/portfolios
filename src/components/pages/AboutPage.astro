@@ -2,6 +2,7 @@
 /** About (/es/about/, /en/about/): who the owner is, contact and facts (design/pages/about.md). */
 import ButtonLink from '../ButtonLink.astro';
 import ProfileIntro from '../ProfileIntro.astro';
+import SectionTitle from '../SectionTitle.astro';
 import { site } from '../../data/site';
 import { getDictionary } from '../../i18n/dictionaries';
 import type { Locale } from '../../i18n/locales';
@@ -17,16 +18,10 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 
 <main id="contenido" class="page">
 	<ProfileIntro eyebrow={eyebrow} title={t.title} lead={t.lead} />
-	<div class="about-actions">
-		<ButtonLink href={`mailto:${site.email}`} variant="primary" data-track="email_click" data-location="hero">{t.actions.email}</ButtonLink>
-		{
-			site.cvHref && (
-				<ButtonLink href={site.cvHref} variant="secondary" arrow data-track="cv_click" data-location="hero" data-format="pdf">
-					{t.actions.cv}
-				</ButtonLink>
-			)
-		}
-	</div>
+	<section class="about-how" aria-labelledby="about-how">
+		<SectionTitle id="about-how" text={t.howIWork.heading} />
+		<p class="about-how__text">{t.howIWork.body}</p>
+	</section>
 	<dl class="fact-list">
 		{
 			t.facts.map((fact) => (
@@ -37,9 +32,28 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 			))
 		}
 	</dl>
+	<div class="about-actions">
+		<ButtonLink href={`mailto:${site.email}`} variant="primary" data-track="email_click" data-location="hero">{t.actions.email}</ButtonLink>
+		{
+			site.cvHref && (
+				<ButtonLink href={site.cvHref} variant="secondary" arrow data-track="cv_click" data-location="hero" data-format="pdf">
+					{t.actions.cv}
+				</ButtonLink>
+			)
+		}
+	</div>
 </main>
 
 <style>
+	.about-how {
+		margin-top: var(--space-section);
+	}
+
+	.about-how__text {
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
+	}
+
 	/* Wraps on narrow screens instead of overflowing. */
 	.about-actions {
 		display: flex;
