@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BackLink from '../BackLink.astro';
+import Notice from '../Notice.astro';
 import PageTitle from '../PageTitle.astro';
 import Prose from '../Prose.astro';
 import { getDictionary } from '../../i18n/dictionaries';
@@ -9,7 +10,7 @@ import { localizedPath } from '../../i18n/routes';
 import { formatMonth, isoDate } from '../../lib/writing';
 import type { CaseStudy } from '../../lib/writing-entries';
 
-/** Case study body: back link, h1, publication date, TL;DR (`summary`), Markdown. Role and stack are told in its Context section, not in a fact sheet. */
+/** Case study body: back link, h1, publication date, AI translation notice (`aiTranslated`), TL;DR (`summary`), Markdown. Role and stack are told in its Context section, not in a fact sheet. */
 interface Props {
 	locale: Locale;
 	piece: CaseStudy;
@@ -28,6 +29,7 @@ const { Content } = await render(entry);
 			<time datetime={isoDate(piece.publishedAt)}>{formatMonth(piece.publishedAt, locale)}</time>
 		</p>
 	</PageTitle>
+	{entry.data.aiTranslated && <Notice text={t.aiTranslatedNotice} />}
 	<Prose>
 		<h2>{t.tldrHeading}</h2>
 		<p>{entry.data.summary}</p>

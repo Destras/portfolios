@@ -1,0 +1,23 @@
+---
+/** Short static message about the page itself (e.g. an unreviewed translation). Not interactive, and not a live region. */
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<p class="notice" role="note">{text}</p>
+
+<style>
+	.notice {
+		padding: var(--space-3) var(--space-4);
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+		color: var(--color-text);
+		text-wrap: pretty;
+	}
+</style>

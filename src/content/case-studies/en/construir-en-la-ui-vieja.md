@@ -5,6 +5,7 @@ summary: We needed to ship an entire feature as soon as possible, but our UI was
 metaDescription: How I decided to build a feature in a UI that was about to disappear, the options I compared, how it turned out and what I would do differently today.
 publishedAt: 2026-12-22
 urlSlug: building-in-the-old-ui
+aiTranslated: true
 ---
 
 ## Context

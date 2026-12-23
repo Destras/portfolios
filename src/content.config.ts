@@ -87,6 +87,8 @@ const caseStudies = defineCollection({
 				.string()
 				.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 				.optional(),
+			/** Shows the "translated by AI, not reviewed yet" notice in this locale. Remove it once the owner has reviewed the text. */
+			aiTranslated: z.boolean().default(false),
 			/** Visible in `astro dev` only. Must match in both locales. */
 			draft: z.boolean().default(false),
 		})
