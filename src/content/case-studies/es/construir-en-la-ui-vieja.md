@@ -1,28 +1,28 @@
 ---
 title: Por qué construí una feature en una UI que iba a desaparecer
 listSummary: Cómo elegí dónde construir una feature en plena migración de UI.
-summary: Necesitabamos implementar una feature entera cuanto antes, pero neustra UI estaba por desaparecer. Producto creaia que en un mes, el equipo de migracion por lo menos en cuatro. Decidi construir en la UI vieja , aunque despues hubiera que migrar todo. La beta salio al mes y medio y la UI nueva abrio sus puertas recien a los 6 meses. El costo fue un mes de migraciones sin features.
+summary: Necesitábamos implementar una feature entera cuanto antes, pero nuestra UI estaba por desaparecer. Producto creía que en un mes, el equipo de migración por lo menos en cuatro. Decidí construir en la UI vieja, aunque después hubiera que migrar todo. La beta salió al mes y medio y la UI nueva abrió sus puertas recién a los 6 meses. El costo fue un mes de migraciones sin features.
 metaDescription: Cómo decidí construir una feature en una UI que iba a desaparecer, qué opciones comparé, qué resultado tuvo y qué haría distinto hoy.
 publishedAt: 2026-12-22
 ---
 
 ## Contexto
 
-La empresa estaba migrando todos los modulos a un nuevo monolito, con codigo re escrito, arquitectura propia otra forma de trabajar. Durante un tiempo convivieron dos interfaces: La "UI Vieja" donde aun vivian los clientes y la "UI Nueva" que aun estaba en cosntruccion. 
+La empresa estaba migrando todos los módulos a un nuevo monolito, con código reescrito, arquitectura propia y otra forma de trabajar. Durante un tiempo convivieron dos interfaces: la "UI Vieja", donde aún vivían los clientes, y la "UI Nueva", que aún estaba en construcción.
 
-En medio de esa migracion nos toco desarrollar Configs, una funcionalidad para manejar configuraciones de LLMs
+En medio de esa migración nos tocó desarrollar Configs, una funcionalidad para manejar configuraciones de LLMs.
 
 ## Problema
 
-Necesitabamos Configs para cerrar una brecha competitiva con la competencia, pero no sabiamos en que UI construirla. 
+Necesitábamos Configs para cerrar una brecha con la competencia, pero no sabíamos en qué UI construirla.
 
-Si elegiamos la vieja y los usuarios se mudaban antes de que terminaramos, nadie iba a poder utilizar la feature hasta que migremos. Si elegiamos la nueva y se atrazaba ibamos a tener una feature sin usuarios. Y la fecha de release de la nueva UI no dependia de nosotros
+Si elegíamos la vieja y los usuarios se mudaban antes de que termináramos, nadie iba a poder utilizar la feature hasta que migráramos. Si elegíamos la nueva y se atrasaba, íbamos a tener una feature sin usuarios. Y la fecha de release de la nueva UI no dependía de nosotros.
 
-## El diagnostico
+## El diagnóstico
 
-La pregunta era quien iba a estar primero, si configs o la nueva UI con los clientes migrados. Al reunir contexto descubri que no habia una respesuta compartida. Producto creia que iba a estar en un mes y el equipo de la migracion por lo menos en cuatro.
+La pregunta era quién iba a estar primero, si Configs o la nueva UI con los clientes migrados. Al reunir contexto descubrí que no había una respuesta compartida. Producto creía que iba a estar en un mes y el equipo de la migración por lo menos en cuatro.
 
-Arme las opciones, con sus pros y sus contras y lo publique en un thread esperando mas opiniones. Al no tener una repesuta clara escale con mi manager, que tambien era el director, y confio en ni opinion tecnica. Entre el primer analisis y ese momento pasaron 3 dias.
+Armé las opciones, con sus pros y sus contras, y lo publiqué en un thread esperando más opiniones. Al no tener una respuesta clara escalé con mi manager, que también era el director, y confió en mi opinión técnica. Entre el primer análisis y ese momento pasaron 3 días.
 
 ## Las opciones
 
@@ -33,14 +33,14 @@ Arme las opciones, con sus pros y sus contras y lo publique en un thread esperan
 | **Riesgo técnico** | Bajo: repo y herramientas conocidos | Alto: plataforma incompleta |
 | **Qué podía salir mal** | Que los clientes se mudaran antes de que termináramos | Que la UI se atrasara y la feature quedara sin usuarios |
 
-## La solucion
+## La solución
 
-La primera version de Configs incluyo:
-- Una entidad neuva para definir configuraciones de LLMs, que los clientes reciben a travez de un SDK
+La primera versión de Configs incluyó:
+- Una entidad nueva para definir configuraciones de LLMs, que los clientes reciben a través de un SDK
 - Pavimentamos una arquitectura nueva para aplicar cambios a entidades desde la UI
 - La posibilidad de aplicar cambios entre environments con un solo click, en vez de hacerlos a mano
 
-Despues llego una migracion: 5 pantallas y 8 modales, con su logica de negocio y sus requerimientos en menos de un mes
+Después llegó una migración: 5 pantallas y 8 modales, con su lógica de negocio y sus requerimientos en menos de un mes.
 
 ## El resultado
 
