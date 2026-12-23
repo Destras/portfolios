@@ -7,6 +7,7 @@ export const en: Dictionary = {
 		langLabel: 'Language',
 		appearance: { label: 'Appearance', theme: 'Theme', mode: 'Mode', day: 'Day', night: 'Night' },
 		nav: {
+			about: 'About',
 			projects: 'Projects',
 			writing: 'Writing',
 		},
@@ -65,6 +66,36 @@ export const en: Dictionary = {
 		meta: {
 			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Senior full-stack engineer, UI-first, in Rosario and remote. I take ambiguous features from idea to production with TypeScript, React and Next.js.',
+		},
+		eyebrow: 'Rosario, and remote',
+		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',
+		lead: [
+			'I help teams turn ambiguous, complex ideas into clean, fast and reliable user experiences.',
+			'I focus on frontend architecture, performance and closing the product gaps that separate just another UI from a memorable one.',
+		],
+		actions: {
+			email: 'Email me',
+			cv: 'View CV',
+		},
+		availability: 'Open to senior frontend / full-stack roles — remote.',
+		facts: [
+			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
+			{ label: 'Tools', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
+			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
+		],
+		work: {
+			heading: 'Featured work',
+			allLink: 'All projects',
+			clinical: {
+				org: 'Freelance',
+				summary: 'From first meeting to production in ~6 months: a clinical web platform + mobile app that replaces the spreadsheets of a 150-patient center.',
+			},
+		},
+	},
+	about: {
+		meta: {
+			title: 'About',
+			description: 'Who I am and what I do: Juan Ignacio Werkalec, senior full-stack engineer, UI-first, in Rosario and remote. Experience, tools and how to reach me.',
 		},
 		eyebrow: 'Rosario, and remote',
 		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',

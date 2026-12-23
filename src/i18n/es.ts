@@ -7,6 +7,7 @@ export const es: Dictionary = {
 		langLabel: 'Idioma',
 		appearance: { label: 'Apariencia', theme: 'Tema', mode: 'Modo', day: 'Día', night: 'Noche' },
 		nav: {
+			about: 'About',
 			projects: 'Proyectos',
 			writing: 'Escritos',
 		},
@@ -65,6 +66,36 @@ export const es: Dictionary = {
 		meta: {
 			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Ingeniero full-stack senior, foco en UI, en Rosario y remoto. Llevo features ambiguas de la idea a producción con TypeScript, React y Next.js.',
+		},
+		eyebrow: 'Rosario, y remoto',
+		title: 'Ingeniero full-stack senior, foco en UI. Llevo features ambiguas de la idea a producción.',
+		lead: [
+			'Ayudo a equipos a transformar ideas ambiguas y complejas en experiencias de usuario limpias, rápidas y confiables.',
+			'Mi foco está en la arquitectura del frontend, la performance y en cerrar esos huecos de producto que separan una UI más de una memorable.',
+		],
+		actions: {
+			email: 'Escribime',
+			cv: 'Ver CV',
+		},
+		availability: 'Abierto a roles senior frontend / full-stack — remoto.',
+		facts: [
+			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
+			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
+			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
+		],
+		work: {
+			heading: 'Trabajo destacado',
+			allLink: 'Todos los proyectos',
+			clinical: {
+				org: 'Freelance',
+				summary: 'Del primer meeting a producción en ~6 meses: plataforma clínica web + app mobile que reemplaza las planillas de un centro de 150 pacientes.',
+			},
+		},
+	},
+	about: {
+		meta: {
+			title: 'About',
+			description: 'Quién soy y en qué trabajo: Juan Ignacio Werkalec, ingeniero full-stack senior con foco en UI, en Rosario y remoto. Experiencia, herramientas y contacto.',
 		},
 		eyebrow: 'Rosario, y remoto',
 		title: 'Ingeniero full-stack senior, foco en UI. Llevo features ambiguas de la idea a producción.',

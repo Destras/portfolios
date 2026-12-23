@@ -28,12 +28,18 @@ const detailRows = Object.entries(rows).flatMap(([kind, list]) => list.filter((r
 const detailFile = (kind, row, locale) => `${locale}/${detailBases[kind][locale]}/${rowSlug(row, locale)}/index.html`;
 const detailUrl = (kind, row, locale) => `${site.url}/${locale}/${detailBases[kind][locale]}/${rowSlug(row, locale)}/`;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// featuredRefs entries ({ kind, id }) in order, parsed from src/data/home.ts (it imports .astro types, so it is not imported here).
-const featured = [...readFileSync(join(root, 'src/data/home.ts'), 'utf8').matchAll(/\{\s*kind:\s*'(projects|experiences)',\s*id:\s*'([^']+)'/g)].map(([, kind, id]) => ({
-	kind,
-	row: rows[kind].find((r) => r.id === id),
-}));
-
+// Work refs ({ kind, id }) of a data file, in order, parsed from its source (it imports .astro types, so it is not imported here).
+const workRefs = (path) =>
+	[...readFileSync(join(root, path), 'utf8').matchAll(/\{\s*kind:\s*'(projects|experiences)',\s*id:\s*'([^']+)'/g)].map(([, kind, id]) => ({
+		kind,
+		row: rows[kind].find((r) => r.id === id),
+	}));
+const featured = workRefs('src/data/home.ts');
+const aboutWork = workRefs('src/data/about.ts');
+const navOf = (html) => html.match(/<nav class="site-nav[\s\S]*?<\/nav>/)[0];
+const anchors = (html) => [...html.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
+const tagged = (html, event) => anchors(html).filter((a) => a.includes(`data-track="${event}"`));
+const aboutFile = (locale) => `${locale}/${routes.about[locale]}/index.html`;
 
 /** A file of the build, by its path relative to dist/. Throws if it doesn't exist. */
 export function readDist(path) {
@@ -75,11 +81,12 @@ test('every page links the sitemap', () => {
 
 const jsonLd = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s)[1]);
 
-test('home has a ProfilePage JSON-LD and og:type profile', () => {
+test('About has a ProfilePage JSON-LD and og:type profile', () => {
 	for (const l of ['es', 'en']) {
-		const html = readDist(`${l}/index.html`);
+		const html = readDist(aboutFile(l));
 		const ld = jsonLd(html);
 		assert.equal(ld['@type'], 'ProfilePage');
+		assert.equal(ld.url, `${site.url}/${l}/${routes.about[l]}/`);
 		assert.equal(ld.mainEntity.jobTitle, site.jobTitle);
 		assert.deepEqual(ld.mainEntity.sameAs, site.socialProfiles.map((p) => p.href));
 		assert.match(html, /<meta property="og:type" content="profile"/);
@@ -161,6 +168,26 @@ test('home links every featured entry with a detail page, in featuredRefs order'
 			assert.ok(at >= 0, `${l}: ${href} missing, or out of featuredRefs order`);
 			from = at + href.length;
 		}
+	}
+});
+
+test('About is the first nav item on every page, and both locales point to each other', () => {
+	for (const f of distHtmlFiles().filter((f) => /^(es|en)\//.test(f))) {
+		const l = f.slice(0, 2);
+		assert.equal(navOf(readDist(f)).match(/href="([^"]+)"/)[1], `/${l}/${routes.about[l]}/`, f);
+	}
+	for (const [l, other] of [['es', 'en'], ['en', 'es']]) {
+		assert.ok(readDist(aboutFile(l)).includes(`hreflang="${other}" href="${site.url}/${other}/${routes.about[other]}/"`), l);
+		assert.ok(readDist('sitemap-0.xml').includes(`${site.url}/${l}/${routes.about[l]}/<`), `${l} sitemap`);
+	}
+});
+
+test('About shows the intro, the facts and its work rows', () => {
+	for (const l of locales) {
+		const t = dicts[l].about;
+		const main = decode(readDist(aboutFile(l)).match(/<main[\s\S]*<\/main>/)[0]);
+		for (const text of [site.name, t.eyebrow, t.title, ...t.lead, t.availability, ...t.facts.flatMap((x) => [x.label, x.value])]) assert.ok(main.includes(text), `${l}: ${text}`);
+		assert.equal(tagged(main, 'project_click').length, aboutWork.filter(({ kind, row }) => hasBody(kind, row)).length, l);
 	}
 });
 
@@ -249,16 +276,14 @@ test('CSP allows the replay worker and no PostHog host', () => {
 	}
 });
 
-const anchors = (html) => [...html.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
-const tagged = (html, event) => anchors(html).filter((a) => a.includes(`data-track="${event}"`));
 
-test('home hero tags the email and CV buttons', () => {
+test('About tags the email and CV buttons', () => {
 	for (const locale of locales) {
-		const html = readDist(`${locale}/index.html`);
+		const html = readDist(aboutFile(locale));
 		const email = tagged(html, 'email_click');
 		assert.equal(email.length, 1, locale);
 		assert.ok(email[0].includes(`href="mailto:${site.email}"`) && email[0].includes('data-location="hero"'));
-		if (site.cvHref) assert.ok(tagged(html, 'cv_click').some((a) => a.includes('data-location="hero"') && a.includes('data-format="pdf"')), `${locale}: hero CV`);
+		if (site.cvHref) assert.ok(tagged(html, 'cv_click').some((a) => a.includes('data-location="hero"') && a.includes('data-format="pdf"')), `${locale}: CV`);
 	}
 });
 
@@ -335,7 +360,6 @@ const caseStudies = (existsSync(writingDir('es')) ? readdirSync(writingDir('es')
 	});
 const publishedStudies = caseStudies.filter((c) => !c.draft);
 const writingBase = { es: '/es/escritos/', en: '/en/writing/' };
-const navOf = (html) => html.match(/<nav class="site-nav[\s\S]*?<\/nav>/)[0];
 
 test('drafts are never built', () => {
 	for (const { slugs } of caseStudies.filter((c) => c.draft))

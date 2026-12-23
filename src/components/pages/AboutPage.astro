@@ -1,0 +1,102 @@
+---
+/** About (/es/about/, /en/about/): who the owner is, contact, facts and featured work (design/pages/about.md). */
+import ButtonLink from '../ButtonLink.astro';
+import ProfileIntro from '../ProfileIntro.astro';
+import SectionTitle from '../SectionTitle.astro';
+import WorkList from '../WorkList.astro';
+import { aboutWorkRefs } from '../../data/about';
+import { site } from '../../data/site';
+import { getDictionary } from '../../i18n/dictionaries';
+import type { Locale } from '../../i18n/locales';
+import { localizedPath } from '../../i18n/routes';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dictionary = getDictionary(locale);
+const t = dictionary.about;
+const eyebrow = `${site.name} — ${t.eyebrow}`;
+const allWorkLink = { href: localizedPath('projects', locale), label: t.work.allLink };
+const workRefs = aboutWorkRefs(dictionary);
+---
+
+<main id="contenido" class="page">
+	<ProfileIntro eyebrow={eyebrow} title={t.title} lead={t.lead} availability={t.availability} />
+	<div class="about-actions">
+		<ButtonLink href={`mailto:${site.email}`} variant="primary" data-track="email_click" data-location="hero">{t.actions.email}</ButtonLink>
+		{
+			site.cvHref && (
+				<ButtonLink href={site.cvHref} variant="secondary" arrow data-track="cv_click" data-location="hero" data-format="pdf">
+					{t.actions.cv}
+				</ButtonLink>
+			)
+		}
+	</div>
+	<dl class="fact-list">
+		{
+			t.facts.map((fact) => (
+				<div class="fact-list__row">
+					<dt>{fact.label}</dt>
+					<dd>{fact.value}</dd>
+				</div>
+			))
+		}
+	</dl>
+	<section class="work" aria-labelledby="work-title">
+		<SectionTitle
+			id="work-title"
+			text={t.work.heading}
+			link={allWorkLink}
+		/>
+		<WorkList refs={workRefs} locale={locale} />
+	</section>
+</main>
+
+<style>
+	/* Wraps on narrow screens instead of overflowing. */
+	.about-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-8);
+	}
+
+	.fact-list {
+		margin-top: var(--space-section);
+		border-top: var(--border-width) solid var(--color-border);
+		font-family: var(--font-accent);
+		font-size: var(--text-xs);
+		line-height: var(--leading-normal);
+	}
+
+	.fact-list__row {
+		display: flex;
+		gap: var(--space-4);
+		padding-block: var(--space-4);
+		border-bottom: var(--border-width) solid var(--color-border);
+	}
+
+	.fact-list dt {
+		flex: none;
+		width: var(--fact-label-col);
+		color: var(--color-text-muted);
+	}
+
+	.fact-list dd {
+		flex: 1;
+		min-width: 0;
+		color: var(--color-text);
+	}
+
+	@media (width >= 48rem) /* --bp-md */ {
+		.fact-list dt {
+			width: var(--row-date-col);
+		}
+	}
+
+	.work {
+		margin-top: var(--space-section);
+	}
+</style>

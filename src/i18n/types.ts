@@ -74,6 +74,7 @@ export interface Dictionary {
 			night: string;
 		};
 		nav: {
+			about: string;
 			projects: string;
 			writing: string;
 		};
@@ -142,6 +143,29 @@ export interface Dictionary {
 	};
 	/** Home, the "Sobre mí" design (design/pages/home.md). */
 	home: {
+		meta: PageMeta;
+		eyebrow: string;
+		/** The page's h1. */
+		title: string;
+		/** One string per paragraph. The tuple length keeps ES and EN in step. */
+		lead: readonly [string, string];
+		actions: {
+			email: string;
+			cv: string;
+		};
+		/** Availability line under the actions (audit 2026-11-27, item 4). */
+		availability: string;
+		/** Same order in both locales. The tuple length keeps ES and EN in step. */
+		facts: readonly [Fact, Fact, Fact];
+		work: {
+			heading: string;
+			/** Link next to the heading, to the projects page. */
+			allLink: string;
+			/** The clinical platform row: "Freelance" and a longer summary than src/data/projects.json. */
+			clinical: WorkOverride;
+		};
+	};
+	about: {
 		meta: PageMeta;
 		eyebrow: string;
 		/** The page's h1. */

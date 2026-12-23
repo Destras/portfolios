@@ -7,6 +7,7 @@ import UsesPage from './UsesPage.astro';
 import NowPage from './NowPage.astro';
 import WritingPage from './WritingPage.astro';
 import ChangelogPage from './ChangelogPage.astro';
+import AboutPage from './AboutPage.astro';
 
 /**
  * Section key → page component, rendered by src/pages/[locale]/[section].astro.
@@ -15,6 +16,7 @@ import ChangelogPage from './ChangelogPage.astro';
  * Sections not listed here render the noindex placeholder (`PlaceholderKey` in src/i18n/types.ts).
  */
 export const sectionPages = {
+	about: AboutPage,
 	styleguide: StyleguidePage,
 	projects: ProjectsPage,
 	uses: UsesPage,
