@@ -35,6 +35,14 @@ I laid out the options with their pros and cons and posted them in a thread, hop
 | **Technical risk** | Low: familiar repo and tools | High: incomplete platform |
 | **What could go wrong** | Customers moving before we finished | The UI being delayed and the feature left without users |
 
+## The decision
+
+I chose the old UI.
+
+I had two incompatible estimates and went with the one from the migration team, who worked on it every day and knew the technical details. The feature we had to build was going to take at least a month and a half. If they were right, it could be available about two and a half months before the new UI.
+
+In exchange, I accepted writing code that would be thrown away and later migrating the entire feature, with its own testing and gradual rollout.
+
 ## The solution
 
 The first version included a new entity, integration with our SDK and a simpler way to apply changes.

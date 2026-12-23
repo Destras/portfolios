@@ -33,6 +33,14 @@ Armé las opciones, con sus pros y sus contras, y lo publiqué en un thread espe
 | **Riesgo técnico** | Bajo: repo y herramientas conocidos | Alto: plataforma incompleta |
 | **Qué podía salir mal** | Que los clientes se mudaran antes de que termináramos | Que la UI se atrasara y la feature quedara sin usuarios |
 
+## La decisión
+
+Elegí la UI vieja.
+
+Tenía dos estimaciones incompatibles y tomé la del equipo de migración, que trabajaba en ella todos los días y conocía los detalles técnicos. La feature que teníamos que implementar iba a llevar por lo menos un mes y medio. Si ellos tenían razón, podía estar disponible unos dos meses y medio antes que la UI nueva.
+
+A cambio, aceptaba escribir código que se iba a tirar y migrar después la funcionalidad entera, con sus propias pruebas y su release gradual.
+
 ## La solución
 
 La primera versión incluía una entidad nueva, integración con nuestro SDK y una forma más simple de aplicar cambios.
