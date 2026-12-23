@@ -146,7 +146,8 @@ export interface Dictionary {
 		eyebrow: string;
 		/** The page's h1. */
 		title: string;
-		lead: string;
+		/** One string per paragraph. The tuple length keeps ES and EN in step. */
+		lead: readonly [string, string];
 		actions: {
 			email: string;
 			cv: string;

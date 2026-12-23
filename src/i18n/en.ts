@@ -68,7 +68,10 @@ export const en: Dictionary = {
 		},
 		eyebrow: 'Rosario, and remote',
 		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',
-		lead: 'I enjoy taking ambiguous features and shipping them to production, sweating the details that separate good from great.',
+		lead: [
+			'I help teams turn ambiguous, complex ideas into clean, fast and reliable user experiences.',
+			'I focus on frontend architecture, performance and closing the product gaps that separate just another UI from a memorable one.',
+		],
 		actions: {
 			email: 'Email me',
 			cv: 'View CV',

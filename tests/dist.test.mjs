@@ -145,6 +145,8 @@ test('home uses one positioning label and shows availability', () => {
 		assert.ok(decode(html).includes(t.home.title), `${l}: h1 text`);
 		assert.match(html, /<h1[ >]/, l);
 		assert.ok(decode(html).includes(t.home.availability), `${l}: availability`);
+		const leads = [...html.matchAll(/<p class="profile-intro__lead"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1]).trim());
+		assert.deepEqual(leads, [...t.home.lead], `${l}: lead paragraphs`);
 	}
 });
 

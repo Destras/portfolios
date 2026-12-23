@@ -68,7 +68,10 @@ export const es: Dictionary = {
 		},
 		eyebrow: 'Rosario, y remoto',
 		title: 'Ingeniero full-stack senior, foco en UI. Llevo features ambiguas de la idea a producción.',
-		lead: 'Disfruto tomar features ambiguas y llevarlas a producción cuidando los detalles que separan lo bueno de lo excelente.',
+		lead: [
+			'Ayudo a equipos a transformar ideas ambiguas y complejas en experiencias de usuario limpias, rápidas y confiables.',
+			'Mi foco está en la arquitectura del frontend, la performance y en cerrar esos huecos de producto que separan una UI más de una memorable.',
+		],
 		actions: {
 			email: 'Escribime',
 			cv: 'Ver CV',
