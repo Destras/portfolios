@@ -2,7 +2,7 @@ import type { ColorToken, LayoutToken, TextSizeToken } from '../data/styleguide'
 import type { PageKey } from '../components/pages/sectionPages';
 import type { SectionKey } from './routes';
 
-/** Copy that replaces a collection entry's org and summary in a featured work list (src/data/home.ts, src/data/about.ts). */
+/** Copy that replaces a collection entry's org and summary in the home's featured work (src/data/home.ts). */
 export interface WorkOverride {
 	org: string;
 	summary: string;
@@ -173,17 +173,8 @@ export interface Dictionary {
 			email: string;
 			cv: string;
 		};
-		/** Availability line above the actions (audit 2026-11-27, item 4). */
-		availability: string;
 		/** Same order in both locales. The tuple length keeps ES and EN in step. */
 		facts: readonly [Fact, Fact, Fact, Fact, Fact];
-		work: {
-			heading: string;
-			/** Link next to the heading, to the projects page. */
-			allLink: string;
-			/** The clinical platform row: "Freelance" and a longer summary than src/data/projects.json. */
-			clinical: WorkOverride;
-		};
 	};
 	uses: {
 		/** The description is the lead (design doc §9.3). */

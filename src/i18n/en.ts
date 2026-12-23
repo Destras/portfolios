@@ -97,7 +97,6 @@ export const en: Dictionary = {
 			email: 'Email me',
 			cv: 'View CV',
 		},
-		availability: 'Open to senior frontend / full-stack roles — remote.',
 		facts: [
 			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
 			{ label: 'Tools', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
@@ -105,14 +104,6 @@ export const en: Dictionary = {
 			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP and more' },
 			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
 		],
-		work: {
-			heading: 'Featured work',
-			allLink: 'All projects',
-			clinical: {
-				org: 'Freelance',
-				summary: 'From first meeting to production in ~6 months: a clinical web platform + mobile app that replaces the spreadsheets of a 150-patient center.',
-			},
-		},
 	},
 	uses: {
 		meta: {

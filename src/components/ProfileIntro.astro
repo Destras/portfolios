@@ -1,12 +1,12 @@
 ---
-/** Opening block of the home and About pages: the h1, the lead and the availability line, with an optional eyebrow above. */
+/** Opening block of the home and About pages: the h1 and the lead, with an optional eyebrow above and availability line below. */
 interface Props {
 	eyebrow?: string;
 	/** The page's h1. */
 	title: string;
 	/** One string per paragraph. */
 	lead: readonly string[];
-	availability: string;
+	availability?: string;
 }
 
 const { eyebrow, title, lead, availability } = Astro.props;
@@ -15,7 +15,7 @@ const { eyebrow, title, lead, availability } = Astro.props;
 {eyebrow && <p class="profile-intro__eyebrow">{eyebrow}</p>}
 <h1 class="profile-intro__title">{title}</h1>
 {lead.map((paragraph) => <p class="profile-intro__lead">{paragraph}</p>)}
-<p class="profile-intro__availability">{availability}</p>
+{availability && <p class="profile-intro__availability">{availability}</p>}
 
 <style>
 	.profile-intro__eyebrow {

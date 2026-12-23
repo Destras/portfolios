@@ -97,7 +97,6 @@ export const es: Dictionary = {
 			email: 'Escribime',
 			cv: 'Ver CV',
 		},
-		availability: 'Abierto a roles senior frontend / full-stack — remoto.',
 		facts: [
 			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
 			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
@@ -105,14 +104,6 @@ export const es: Dictionary = {
 			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP y más' },
 			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
 		],
-		work: {
-			heading: 'Trabajo destacado',
-			allLink: 'Todos los proyectos',
-			clinical: {
-				org: 'Freelance',
-				summary: 'Del primer meeting a producción en ~6 meses: plataforma clínica web + app mobile que reemplaza las planillas de un centro de 150 pacientes.',
-			},
-		},
 	},
 	uses: {
 		meta: {

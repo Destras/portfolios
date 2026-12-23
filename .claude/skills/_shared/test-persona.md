@@ -24,7 +24,7 @@ Dry-run overrides, by scenario (see `dry-run.md`):
   - Foco: Sistemas de diseño, accesibilidad y rendimiento web.
   - Herramientas: TypeScript, React, Astro, Playwright, Figma.
   - Idiomas: Español (nativo), inglés (avanzado, C1).
-- About: mismos textos que el home (hero, lead y disponibilidad).
+- About: mismos textos que el home (hero y lead).
 - Descripción meta del home y de About: aprobá el borrador que proponga si tiene entre 120 y 155 caracteres y nombra el cargo y la ciudad; si no, pedí que lo ajuste.
 - Despedida del footer (ES): "Desde Córdoba, con cariño."
 - Traducciones: si te las muestra, aprobá si son fieles al español; corregí solo errores claros.
@@ -66,7 +66,7 @@ Tres entradas: dos trabajos (experiencias) y un proyecto propio. Fechas en mes/a
 - Inicio: febrero 2019. Fin: febrero 2022.
 - Stack: JavaScript, Vue, Sass, Node.
 - Resumen (ES): "Construí sitios y apps para clientes de retail y educación, con foco en rendimiento."
-- Destacada en el home: no. En About: tampoco.
+- Destacada en el home: no.
 - Historia para el detalle:
   - Contexto: agencia de 15 personas, proyectos de 2 a 4 meses, cada cliente con su marca.
   - Decisión 1, plantilla base: armé una plantilla de proyecto con rendimiento medido desde el día uno, en vez de optimizar al final. Por qué: los clientes recién miraban velocidad antes del lanzamiento. Trade-off: más tiempo de arranque (unos dos días por proyecto). Resultado: el tiempo de carga medio de los sitios entregados pasó de 5,2 s a 2,1 s.

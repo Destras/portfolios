@@ -11,12 +11,13 @@ Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`.
 | D-A1 | `/es/about/` and `/en/about/`, labelled "About" in both languages |
 | D-A2 | First item of the header nav: About · Proyectos · Escritos. The 404 rows get it from the nav |
 | D-A3 | Holds everything the home had, in the same order, freelance row included. Its copy has its own keys (`about.*`), so editing About never changes the home |
+| D-A6 | Same day, later: featured work (freelance row included) and the availability line leave About. Work is on the home and Projects; availability is on the home. Two facts are added: Testing and AI workflow. Overrides D-A3 |
 | D-A4 | `ProfilePage` JSON-LD and `og:type` `profile`, moved from the home |
 | D-A5 | The buttons keep `data-location="hero"`, so analytics breakdowns by location still work |
 
 ## Structure (top to bottom)
 
-`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs, availability) → buttons (Escribime primary, Ver CV ↗ secondary) → `dl` fact list → "Trabajo destacado" (`aboutWorkRefs()` in `src/data/about.ts`; hidden when the list is empty).
+`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs) → buttons (Escribime primary, Ver CV ↗ secondary) → `dl` fact list.
 
 ## Files
 
@@ -26,4 +27,4 @@ Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`.
 
 ## Open items
 
-- The h1, lead and availability repeat the home's text until the owner rewrites them.
+- The h1 and lead repeat the home's text until the owner rewrites them.

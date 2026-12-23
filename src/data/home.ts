@@ -1,5 +1,5 @@
 /**
- * What the home features, in order. The About page has its own work list (about.ts).
+ * What the home features, in order.
  */
 import type { Dictionary } from '../i18n/types';
 import type { WorkRef } from '../components/WorkList.astro';

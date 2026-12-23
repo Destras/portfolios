@@ -35,7 +35,6 @@ const workRefs = (path) =>
 		row: rows[kind].find((r) => r.id === id),
 	}));
 const featured = workRefs('src/data/home.ts');
-const aboutWork = workRefs('src/data/about.ts');
 const navOf = (html) => html.match(/<nav class="site-nav[\s\S]*?<\/nav>/)[0];
 const anchors = (html) => [...html.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
 const tagged = (html, event) => anchors(html).filter((a) => a.includes(`data-track="${event}"`));
@@ -182,13 +181,14 @@ test('About is the first nav item on every page, and both locales point to each 
 	}
 });
 
-test('About shows the intro, the facts and its work rows', () => {
+test('About shows the intro and the facts, and leaves the work to the home and Projects', () => {
 	for (const l of locales) {
 		const t = dicts[l].about;
 		const main = decode(readDist(aboutFile(l)).match(/<main[\s\S]*<\/main>/)[0]);
-		for (const text of [site.name, t.eyebrow, t.title, ...t.lead, t.availability, ...t.facts.flatMap((x) => [x.label, x.value])]) assert.ok(main.includes(text), `${l}: ${text}`);
-		assert.equal(main.includes(t.work.heading), aboutWork.length > 0, `${l}: no heading over an empty work list`);
-		assert.equal(tagged(main, 'project_click').length, aboutWork.filter(({ kind, row }) => hasBody(kind, row)).length, l);
+		for (const text of [site.name, t.eyebrow, t.title, ...t.lead, ...t.facts.flatMap((x) => [x.label, x.value])]) assert.ok(main.includes(text), `${l}: ${text}`);
+		assert.equal(tagged(main, 'project_click').length, 0, `${l}: work rows`);
+		assert.ok(!main.includes('profile-intro__availability'), `${l}: availability is on the home only`);
+		assert.ok(!main.includes('<h2'), `${l}: section heading`);
 	}
 });
 

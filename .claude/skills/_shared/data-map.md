@@ -36,9 +36,8 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 | `home.work.<key>` | Per-item home override (`WorkOverride`: `org`, `summary`) | Keyed by the `...t.home.work.<key>` spread in `src/data/home.ts`. No key today. Other `home.work.*` keys (`heading`, `allLink`) are UI labels. |
 | `about.meta.description` | About meta description | 120-155 chars. |
 | `about.eyebrow` | Place part only, e.g. `Rosario, and remote` | Rendered as `${site.name} — ${eyebrow}`. |
-| `about.title`, `about.lead`, `about.availability` | Same blocks as the home | Separate copy: a change to the home does not reach About. |
+| `about.title`, `about.lead` | Same blocks as the home | Separate copy: a change to the home does not reach About. |
 | `about.facts` | `[{ label, value }]`: Focus, Tools, Testing, AI workflow, Languages | Tools mirrors `site.knowsAbout`. |
-| `about.work.<key>` | Per-item About override (`WorkOverride`) | Keyed by the `...t.about.work.<key>` spread in `src/data/about.ts` (today `clinical`). `heading` and `allLink` are UI labels. |
 | `site.footer.updated` | Footer "Updated <month year>" text | Change with every `/now` update. |
 | `site.footer.signoff` | Footer sign-off line | Personal; mentions place. |
 | `projects.meta.description` | Projects page meta description | Names the owner's orgs/projects. |
@@ -59,14 +58,13 @@ List lengths are tuple-typed in `src/i18n/types.ts`: `home.lead`, `about.lead`, 
 | Row fields | schema in `src/content.config.ts` | Experiences: `org` (plain string). Projects: `name` (localized), `status?`, `stakeholders?` (localized). Both, localized `{es,en}`: `role`, `start`, `end`, `summary`, `metaDescription`, `slug?`. Plain: `startIso` (`YYYY-MM`), `endIso` (`null` = ongoing), `stack?`. `metaDescription` is optional in the schema but effectively required: `tests/dist.test.mjs` needs 120-160 chars on every detail page, and the fallback (`summary`) is usually shorter. Missing translation fails the build. |
 | Detail body | `src/content/{experiences,projects}/{es,en}/<id>.md` | File name = `id`. No frontmatter. Shape: ES `## Contexto` then `## Proyectos destacados`; EN `## Context` then `## Highlighted projects`; `###` per piece (decision, why, outcome, bold lead-ins). |
 | Featured on home | `src/data/home.ts` `featuredRefs` | Ordered `{ kind: 'projects'|'experiences', id, ...t.home.work.<key>? }`. |
-| Featured on About | `src/data/about.ts` `aboutWorkRefs` | Same shape, with `...t.about.work.<key>?`. An empty list hides the section. |
 | Featured writing on home | `src/data/home.ts` `featuredWriting` | Case study file names, in order. An empty list hides the section; a name that is not a published piece fails the build. |
-| Home or About override | `home.work.<key>` / `about.work.<key>` in `es.ts`, `en.ts`, typed in `src/i18n/types.ts` | Add only when that page's row needs different `org`/`summary`. Each key must also be declared `<key>: WorkOverride;` under the same `work` in `types.ts` (only `about.work.clinical` today), or `npm run check` fails. |
+| Home override | `home.work.<key>` in `es.ts`, `en.ts`, typed in `src/i18n/types.ts` | Add only when the home row needs different `org`/`summary`. Each key must also be declared `<key>: WorkOverride;` under `home.work` in `types.ts` (none today), or `npm run check` fails. |
 | Detail URL bases | `src/i18n/routeMap.ts` `detailBases` | Fixed per kind (`projects`, `experience`/`experiencia`). Edit only for a new kind. |
 | Detail slug | row `slug` field, resolved by `detailSlugs` in `src/i18n/routes.ts` | Omit `slug` and the URL uses `id`. |
 | Renamed or removed URL | `public/_redirects` | Add `old new 301` lines, both locales. |
 
-Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` and `aboutWorkRefs` entries, its `home.work.<key>` and `about.work.<key>` in both dictionaries and their `<key>: WorkOverride` line in `types.ts`, and add a redirect if it was live.
+Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` entry, its `home.work.<key>` in both dictionaries and its `<key>: WorkOverride` line in `types.ts`, and add a redirect if it was live.
 
 ## Writing: case studies
 
