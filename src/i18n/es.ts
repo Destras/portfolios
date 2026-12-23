@@ -15,6 +15,7 @@ export const es: Dictionary = {
 			now: 'Now',
 			uses: 'Uses',
 			colophon: 'Colofón',
+			changelog: 'Changelog',
 			styleguide: 'Styleguide',
 			newTab: ' (se abre en otra pestaña)',
 			updated: 'Actualizado en noviembre 2026',
@@ -187,6 +188,14 @@ export const es: Dictionary = {
 		],
 		styleguide: { before: '¿Cómo se ve cada pieza? Está en la ', link: 'guía de estilos', after: '.' },
 		source: { before: 'El código está en ', link: 'GitHub', after: '.' },
+	},
+	changelog: {
+		meta: {
+			title: 'Changelog',
+			description: 'La evolución de este portfolio, versión por versión: qué cambió, cuándo y por qué. Solo los cambios que vale la pena leer.',
+		},
+		title: 'Changelog',
+		lead: 'Cómo fue cambiando este sitio, versión por versión.',
 	},
 	styleguide: {
 		meta: {

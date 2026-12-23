@@ -6,6 +6,7 @@ import ColophonPage from './ColophonPage.astro';
 import UsesPage from './UsesPage.astro';
 import NowPage from './NowPage.astro';
 import WritingPage from './WritingPage.astro';
+import ChangelogPage from './ChangelogPage.astro';
 
 /**
  * Section key → page component, rendered by src/pages/[locale]/[section].astro.
@@ -20,6 +21,7 @@ export const sectionPages = {
 	colophon: ColophonPage,
 	now: NowPage,
 	writing: WritingPage,
+	changelog: ChangelogPage,
 } as const satisfies Partial<Record<SectionKey, unknown>>;
 
 export type PageKey = keyof typeof sectionPages;

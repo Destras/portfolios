@@ -7,7 +7,8 @@ import { createHash } from 'node:crypto';
 
 import { site } from '../src/data/site.ts';
 import { detailTitle, homeTitle } from '../src/lib/page-meta.ts';
-import { detailBases } from '../src/i18n/routeMap.ts';
+import { detailBases, routes } from '../src/i18n/routeMap.ts';
+import { parseChangelog } from '../src/lib/changelog.ts';
 import { en } from '../src/i18n/en.ts';
 import { es } from '../src/i18n/es.ts';
 
@@ -373,4 +374,38 @@ test('code blocks in Markdown bodies scroll inside the column instead of widenin
 		...[...readDist(detailFile(detailRows[0].kind, detailRows[0].row, 'en')).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
 	].join('\n');
 	assert.match(css, /\.prose[^{},]* pre\{[^}]*overflow-x:auto/);
+});
+
+const changelog = parseChangelog(readJson('src/data/changelog.json'));
+const changelogPath = (l) => `/${l}/${routes.changelog[l]}/`;
+
+test('Changelog exists and is linked from the footer only when it has entries', () => {
+	const live = changelog.length > 0;
+	for (const l of locales) {
+		const home = readDist(`${l}/index.html`);
+		assert.equal(existsSync(join(dist, changelogPath(l), 'index.html')), live, l);
+		assert.equal(home.match(/<footer[\s\S]*<\/footer>/)[0].includes(`href="${changelogPath(l)}"`), live, `${l} footer`);
+		assert.ok(!navOf(home).includes(changelogPath(l)), `${l} nav`);
+		assert.equal(readDist('sitemap-0.xml').includes(`${site.url}${changelogPath(l)}<`), live, `${l} sitemap`);
+	}
+});
+
+test('every version renders newest first, with its date and an empty slot for the relative time', { skip: changelog.length === 0 && 'no entries' }, () => {
+	for (const l of locales) {
+		const main = decode(readDist(`${changelogPath(l).slice(1)}index.html`).match(/<main[\s\S]*<\/main>/)[0]);
+		const items = [...main.matchAll(/<li\b[\s\S]*?<\/li>/g)].map((m) => m[0]);
+		assert.equal(items.length, changelog.length, l);
+		changelog.forEach((entry, i) => {
+			for (const text of [entry.version, `datetime="${entry.publishedAt}"`, entry.title[l], entry.description[l]])
+				assert.ok(items[i].includes(text), `${l} ${entry.version}: ${text}`);
+			assert.match(items[i], /<span[^>]*\bdata-ago\b[^>]*\bhidden\b[^>]*><\/span>/, `${l} ${entry.version}`);
+		});
+	}
+});
+
+test('internal links of the changelog point to built pages', { skip: changelog.length === 0 && 'no entries' }, () => {
+	for (const l of locales) {
+		const main = readDist(`${changelogPath(l).slice(1)}index.html`).match(/<main[\s\S]*<\/main>/)[0];
+		for (const [, href] of main.matchAll(/href="(\/[^"]*)"/g)) assert.ok(existsSync(join(dist, href, 'index.html')), href);
+	}
 });
