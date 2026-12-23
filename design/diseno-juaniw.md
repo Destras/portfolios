@@ -62,6 +62,7 @@ Juan confirmó las 6 recomendaciones. El documento las tiene aplicadas.
 | Escrito | `/es/escritos/{slug}` | `/en/writing/{slug}` | Título del escrito | `src/content/case-studies/` (falta el caso real) | Ídem |
 | ~~Proceso~~ | — | — | — | Eliminada el 2026-11-25: su contenido (Sobre mí) es ahora el Inicio (`design/pages/home.md`) | — |
 | Colofón | `/es/colofon` | `/en/colophon` | Colofón / Colophon | Falta | No (fase 2) |
+| Changelog | `/es/changelog` | `/en/changelog` | Changelog | `src/data/changelog.json` + diccionario | Construida el 2026-12-22; se llega solo desde el footer |
 
 - **Redirección de `/`:** a `/es` o `/en` según `Accept-Language`. Si el primer idioma es español (`es`, `es-AR`, etc.), va a `/es`; en cualquier otro caso, a `/en`. Es una redirección 307, para que no quede cacheada. Ver Anexo A.3.
 - **Selector de idioma:** en el MVP las rutas son iguales en los dos idiomas (`now`, `uses`), así que el selector solo cambia el prefijo. En la fase 2 usa el mapa `routes` del Anexo A.3.

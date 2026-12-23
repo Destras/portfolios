@@ -82,6 +82,7 @@ export interface Dictionary {
 			now: string;
 			uses: string;
 			colophon: string;
+			changelog: string;
 			styleguide: string;
 			/** Visually hidden, appended to links that open in a new tab. Starts with a space. */
 			newTab: string;
@@ -220,6 +221,13 @@ export interface Dictionary {
 		styleguide: InlineLink;
 		/** Closing line: link to the source on GitHub (external, new tab). */
 		source: InlineLink;
+	};
+	/** Changelog page. Its entries live in src/data/changelog.json. */
+	changelog: {
+		meta: PageMeta;
+		/** The page's h1. */
+		title: string;
+		lead: string;
 	};
 	styleguide: {
 		meta: PageMeta;

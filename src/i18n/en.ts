@@ -15,6 +15,7 @@ export const en: Dictionary = {
 			now: 'Now',
 			uses: 'Uses',
 			colophon: 'Colophon',
+			changelog: 'Changelog',
 			styleguide: 'Styleguide',
 			newTab: ' (opens in a new tab)',
 			updated: 'Updated November 2026',
@@ -184,6 +185,14 @@ export const en: Dictionary = {
 		],
 		styleguide: { before: "Want to see each piece? It's in the ", link: 'styleguide', after: '.' },
 		source: { before: 'The code is on ', link: 'GitHub', after: '.' },
+	},
+	changelog: {
+		meta: {
+			title: 'Changelog',
+			description: 'How this portfolio evolved, version by version: what changed, when and why. Only the changes that are worth reading about.',
+		},
+		title: 'Changelog',
+		lead: 'How this site has changed, version by version.',
 	},
 	styleguide: {
 		meta: {

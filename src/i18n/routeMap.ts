@@ -12,6 +12,8 @@ export const routes = {
 	now: { es: 'now', en: 'now' },
 	uses: { es: 'uses', en: 'uses' },
 	colophon: { es: 'colofon', en: 'colophon' },
+	/** Built and linked only when it has entries: hasChangelog in src/lib/changelog-entries.ts. */
+	changelog: { es: 'changelog', en: 'changelog' },
 	styleguide: { es: 'styleguide', en: 'styleguide' },
 } as const satisfies Record<string, Record<Locale, string>>;
 

@@ -8,15 +8,16 @@ import { locales } from '../../i18n/locales';
 import { routes, sectionKeys, unindexedSections, type SectionKey } from '../../i18n/routes';
 import type { PageMeta } from '../../i18n/types';
 import { pageTitle } from '../../lib/page-meta';
+import { hasChangelog } from '../../lib/changelog-entries';
 import { hasWriting } from '../../lib/writing-entries';
 
 // One route per (section × locale), straight from the route map: /es/proyectos/, /en/projects/, …
 // Each route gets its internal key as a prop, so the page never parses the slug.
-// Writing is left out while it has nothing to show (a build where every piece is a draft).
+// Writing and Changelog are left out while they have nothing to show (every piece is a draft, or a fork with no versions).
 export const getStaticPaths = (async () => {
 	const showWriting = await hasWriting();
 	return sectionKeys
-		.filter((key) => key !== 'writing' || showWriting)
+		.filter((key) => (key !== 'writing' || showWriting) && (key !== 'changelog' || hasChangelog))
 		.flatMap((key) =>
 			locales.map((locale) => ({
 				params: { locale, section: routes[key][locale] },

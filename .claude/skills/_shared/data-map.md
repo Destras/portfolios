@@ -71,6 +71,19 @@ Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` entr
 
 `draft: true` shows a piece in `astro dev` only. A draft written in one locale only is skipped with a warning. Publish: remove `draft` in both files. With nothing published, a build has no Writing page, nav link or 404 row.
 
+## Changelog
+
+One object per version in `src/data/changelog.json`, both languages in each. Rules: `src/lib/changelog.ts`. A missing translation, an invalid or repeated version, or a version dated before an older one fails the build. The page sorts by version, so the order in the file doesn't matter. `[]` = no page and no footer link.
+
+| Field | Meaning |
+|---|---|
+| `version` | `major.minor.patch`, by hand. Major: the site enters a new stage (a redesign). Minor: something new (page, section, theme). Patch: a small improvement still worth telling. |
+| `publishedAt` | `YYYY-MM-DD`, the day it went live. |
+| `title`, `description` | Localized `{es,en}`. The description is one paragraph of 2-4 sentences: what changed and why. |
+| `link?` | `{ to, label }`. `to` is a section key of `src/i18n/routeMap.ts` (`writing`) or an `https://` URL. `label` is localized. |
+
+Add a version only when a visitor can see or use the change, or when it tells an interesting decision about how the site is built. No fixes, copy edits, dependency bumps or refactors.
+
 ## Theme registration
 
 A theme touches exactly these places; everything else derives.
