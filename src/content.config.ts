@@ -74,7 +74,9 @@ const caseStudies = defineCollection({
 	schema: z
 		.object({
 			title: z.string().min(1),
-			/** List row text, and the meta description when `metaDescription` is absent. */
+			/** One-line text of the row in the Writing list. */
+			listSummary: z.string().min(1),
+			/** TL;DR at the top of the piece's page, and the meta description when `metaDescription` is absent. */
 			summary: z.string().min(1),
 			/** ~120–160 chars. */
 			metaDescription: z.string().min(1).optional(),

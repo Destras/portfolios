@@ -9,7 +9,7 @@ import { localizedPath } from '../../i18n/routes';
 import { formatMonth, isoDate } from '../../lib/writing';
 import type { CaseStudy } from '../../lib/writing-entries';
 
-/** Case study body: back link, h1, publication date, Markdown. Role and stack are told in its Context section, not in a fact sheet. */
+/** Case study body: back link, h1, publication date, TL;DR (`summary`), Markdown. Role and stack are told in its Context section, not in a fact sheet. */
 interface Props {
 	locale: Locale;
 	piece: CaseStudy;
@@ -29,6 +29,8 @@ const { Content } = await render(entry);
 		</p>
 	</PageTitle>
 	<Prose>
+		<h2>{t.tldrHeading}</h2>
+		<p>{entry.data.summary}</p>
 		<Content />
 	</Prose>
 </main>

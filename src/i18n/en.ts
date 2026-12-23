@@ -38,6 +38,7 @@ export const en: Dictionary = {
 		},
 		title: 'Writing',
 		caseStudiesHeading: 'Case studies',
+		tldrHeading: 'TL;DR',
 		back: '← Writing',
 	},
 	notFound: {

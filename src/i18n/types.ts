@@ -106,6 +106,8 @@ export interface Dictionary {
 		/** The page's h1. */
 		title: string;
 		caseStudiesHeading: string;
+		/** Heading of the summary at the top of a piece. */
+		tldrHeading: string;
 		/** Back link above the h1 of a piece. */
 		back: string;
 	};
