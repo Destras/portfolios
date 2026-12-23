@@ -20,18 +20,22 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 	<ProfileIntro eyebrow={eyebrow} title={t.title} lead={t.lead} />
 	<section class="about-how" aria-labelledby="about-how">
 		<SectionTitle id="about-how" text={t.howIWork.heading} />
-		<p class="about-how__text">{t.howIWork.body}</p>
+		{t.howIWork.body.map((paragraph) => <p class="about-how__text">{paragraph}</p>)}
 	</section>
-	<dl class="fact-list">
-		{
-			t.facts.map((fact) => (
-				<div class="fact-list__row">
-					<dt>{fact.label}</dt>
-					<dd>{fact.value}</dd>
-				</div>
-			))
-		}
-	</dl>
+	<section class="about-facts" aria-labelledby="about-facts">
+		<SectionTitle id="about-facts" text={t.factsHeading} />
+		<dl class="fact-list">
+			{
+				t.facts.map((fact) => (
+					<div class="fact-list__row">
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</section>
+	<p class="about-closing">{t.closing}</p>
 	<div class="about-actions">
 		<ButtonLink href={`mailto:${site.email}`} variant="primary" data-track="email_click" data-location="hero">{t.actions.email}</ButtonLink>
 		{
@@ -45,11 +49,23 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 </main>
 
 <style>
-	.about-how {
+	.about-how,
+	.about-facts {
 		margin-top: var(--space-section);
 	}
 
 	.about-how__text {
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
+	}
+
+	.about-how__text + .about-how__text {
+		margin-top: var(--space-4);
+	}
+
+	/* Leads into the buttons: closer to them than to the facts. */
+	.about-closing {
+		margin-top: var(--space-section);
 		line-height: var(--leading-relaxed);
 		text-wrap: pretty;
 	}
@@ -59,11 +75,10 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-3);
-		margin-top: var(--space-8);
+		margin-top: var(--space-6);
 	}
 
 	.fact-list {
-		margin-top: var(--space-section);
 		border-top: var(--border-width) solid var(--color-border);
 		font-family: var(--font-accent);
 		font-size: var(--text-xs);

@@ -171,10 +171,15 @@ export interface Dictionary {
 		lead: readonly [string, string];
 		howIWork: {
 			heading: string;
-			body: string;
+			/** One string per paragraph, any number. tests/dist.test.mjs checks that ES and EN have the same count. */
+			body: readonly string[];
 		};
+		/** h2 above the facts. */
+		factsHeading: string;
 		/** Same order in both locales. The tuple length keeps ES and EN in step. */
 		facts: readonly [Fact, Fact, Fact, Fact, Fact];
+		/** Sentence right above the buttons, leading into them. */
+		closing: string;
 		actions: {
 			email: string;
 			cv: string;

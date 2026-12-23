@@ -182,13 +182,15 @@ test('About is the first nav item on every page, and both locales point to each 
 });
 
 test('About shows the intro, how I work and the facts, and leaves the work to the home and Projects', () => {
+	assert.equal(es.about.howIWork.body.length, en.about.howIWork.body.length, 'howIWork.body: same paragraph count in ES and EN');
 	for (const l of locales) {
 		const t = dicts[l].about;
 		const main = decode(readDist(aboutFile(l)).match(/<main[\s\S]*<\/main>/)[0]);
-		for (const text of [site.name, t.eyebrow, t.title, ...t.lead, t.howIWork.heading, t.howIWork.body, ...t.facts.flatMap((x) => [x.label, x.value])]) assert.ok(main.includes(text), `${l}: ${text}`);
+		for (const text of [site.name, t.eyebrow, t.title, ...t.lead, t.howIWork.heading, ...t.howIWork.body, t.factsHeading, t.closing, ...t.facts.flatMap((x) => [x.label, x.value])]) assert.ok(main.includes(text), `${l}: ${text}`);
 		assert.equal(tagged(main, 'project_click').length, 0, `${l}: work rows`);
 		assert.ok(!main.includes('profile-intro__availability'), `${l}: availability is on the home only`);
-		assert.equal(main.match(/<h2/g).length, 1, `${l}: only the "how I work" heading`);
+		assert.equal(main.match(/<h2/g).length, 2, `${l}: "how I work" and facts headings`);
+		assert.ok(main.indexOf('</dl>') < main.indexOf(t.closing) && main.indexOf(t.closing) < main.indexOf('about-actions'), `${l}: the closing line sits between the facts and the buttons`);
 		assert.ok(main.indexOf('</dl>') < main.indexOf('about-actions'), `${l}: actions close the page`);
 	}
 });

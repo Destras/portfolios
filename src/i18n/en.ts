@@ -93,11 +93,14 @@ export const en: Dictionary = {
 			'I\'ve been building software for six years, most of them polishing user experiences as a UI engineer on systems where reliability, maintainability and customer trust mattered. I care about creating interfaces that look simple on the outside, even when the systems behind them aren\'t.',
 			'Lately I\'ve found myself working at the intersection of product and engineering: closing product gaps and making sure the user experience lives up to the product.',
 		],
-		// TODO: placeholder copy, replace before publishing.
 		howIWork: {
 			heading: 'How I work',
-			body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+			body: [
+				'Building isn\'t the bottleneck anymore: with a single sentence we can create a feature in the morning and ship it in the afternoon. That\'s why, now more than ever, it matters to understand where we stand and where we want to go.',
+				'Before writing code I define what "done" means and what stays out, and I look for the unknowns that could slow us down. Then AI implements a good part of it, and I check that what was delivered is what we had agreed on.',
+			],
 		},
+		factsHeading: 'At a glance',
 		facts: [
 			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
 			{ label: 'Tools', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
@@ -105,6 +108,7 @@ export const en: Dictionary = {
 			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP and more' },
 			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
 		],
+		closing: 'I\'m looking for teams that care as much about how things feel as whether they work. If that\'s yours, I\'d like to meet you.',
 		actions: {
 			email: 'Email me',
 			cv: 'View CV',

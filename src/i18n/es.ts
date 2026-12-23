@@ -92,11 +92,14 @@ export const es: Dictionary = {
 		lead: ["Hace seis años que desarrollo software, donde la mayoría de mi carrera fue puliendo experiencias de usuario como UI engineer en sistemas donde la fiabilidad, mantenibilidad y confianza del cliente importaban. Me importa crear interfaces que parecen sencillas por fuera, incluso cuando los sistemas detrás de ellas no lo son.",
 			"Recientemente me he encontrado trabajando en la intersección entre producto y desarrollo. Cerrando huecos de producto, asegurándome que la experiencia del usuario esté a la altura del producto."
 		],
-		// TODO: placeholder copy, replace before publishing.
 		howIWork: {
 			heading: 'Cómo trabajo',
-			body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+			body: [
+				'Hoy la construcción no es el cuello de botella, con una única oración podemos crear una feature en la mañana y shipearla en la tarde. Por eso hoy más que nunca es importante entender dónde estamos parados y a dónde queremos llegar.',
+				'Antes de escribir código defino qué significa "hecho" y qué queda afuera, y busco las incógnitas que nos pueden frenar. Después la IA implementa buena parte, y yo valido que lo entregado sea lo que habíamos acordado.',
+			],
 		},
+		factsHeading: 'Ficha técnica',
 		facts: [
 			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
 			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
@@ -104,6 +107,7 @@ export const es: Dictionary = {
 			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP y más' },
 			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
 		],
+		closing: 'Busco equipos a los que les importe tanto cómo se sienten las cosas como si funcionan. Si el tuyo es así, me gustaría conocerte.',
 		actions: {
 			email: 'Escribime',
 			cv: 'Ver CV',

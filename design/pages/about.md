@@ -15,17 +15,14 @@ Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`.
 | D-A4 | `ProfilePage` JSON-LD and `og:type` `profile`, moved from the home |
 | D-A5 | The buttons keep `data-location="hero"`, so analytics breakdowns by location still work |
 | D-A7 | Own h1 and lead, no longer the home's text. New "How I work" section right below the lead. The buttons move to the end of the page |
+| D-A8 | The facts get their own titled section, so the list no longer floats. A closing sentence (`about.closing`) sits right above the buttons and leads into them |
 
 ## Structure (top to bottom)
 
-`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs) → "How I work" section (`SectionTitle` + paragraph) → `dl` fact list → buttons (Escribime primary, Ver CV ↗ secondary).
+`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs) → "How I work" section (`SectionTitle` + one or more paragraphs) → facts section (`SectionTitle` "Ficha técnica" / "At a glance" + `dl` fact list) → closing sentence → buttons (Escribime primary, Ver CV ↗ secondary).
 
 ## Files
 
 - Page: `src/components/pages/AboutPage.astro`, rendered by `src/pages/[locale]/[section].astro`
 - Shared with the home: `src/components/ProfileIntro.astro`
 - Copy: `about.*` in `src/i18n/{es,en}.ts`
-
-## Open items
-
-- `about.howIWork.body` is lorem ipsum in both languages. Replace it before publishing.
