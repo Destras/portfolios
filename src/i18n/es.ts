@@ -67,29 +67,19 @@ export const es: Dictionary = {
 			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Ingeniero full-stack senior, foco en UI, en Rosario y remoto. Llevo features ambiguas de la idea a producción con TypeScript, React y Next.js.',
 		},
-		eyebrow: 'Rosario, y remoto',
 		title: 'Ingeniero full-stack senior, foco en UI. Llevo features ambiguas de la idea a producción.',
 		lead: [
 			'Ayudo a equipos a transformar ideas ambiguas y complejas en experiencias de usuario limpias, rápidas y confiables.',
 			'Mi foco está en la arquitectura del frontend, la performance y en cerrar esos huecos de producto que separan una UI más de una memorable.',
 		],
-		actions: {
-			email: 'Escribime',
-			cv: 'Ver CV',
-		},
 		availability: 'Abierto a roles senior frontend / full-stack — remoto.',
-		facts: [
-			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
-			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
-			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
-		],
+		writing: {
+			heading: 'Escritos destacados',
+			allLink: 'Todos los escritos',
+		},
 		work: {
 			heading: 'Trabajo destacado',
 			allLink: 'Todos los proyectos',
-			clinical: {
-				org: 'Freelance',
-				summary: 'Del primer meeting a producción en ~6 meses: plataforma clínica web + app mobile que reemplaza las planillas de un centro de 150 pacientes.',
-			},
 		},
 	},
 	about: {
@@ -277,7 +267,7 @@ export const es: Dictionary = {
 			'--text-base': 'Filas, tablas',
 			'--text-md': 'Texto de lectura',
 			'--text-lg': 'h1 de las páginas internas',
-			'--text-xl': 'h1 del inicio',
+			'--text-xl': 'h1 del inicio y de About',
 			'--text-display': 'Marca del 404',
 		},
 		spacing: {

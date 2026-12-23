@@ -67,29 +67,19 @@ export const en: Dictionary = {
 			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Senior full-stack engineer, UI-first, in Rosario and remote. I take ambiguous features from idea to production with TypeScript, React and Next.js.',
 		},
-		eyebrow: 'Rosario, and remote',
 		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',
 		lead: [
 			'I help teams turn ambiguous, complex ideas into clean, fast and reliable user experiences.',
 			'I focus on frontend architecture, performance and closing the product gaps that separate just another UI from a memorable one.',
 		],
-		actions: {
-			email: 'Email me',
-			cv: 'View CV',
-		},
 		availability: 'Open to senior frontend / full-stack roles — remote.',
-		facts: [
-			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
-			{ label: 'Tools', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
-			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
-		],
+		writing: {
+			heading: 'Featured writing',
+			allLink: 'All writing',
+		},
 		work: {
 			heading: 'Featured work',
 			allLink: 'All projects',
-			clinical: {
-				org: 'Freelance',
-				summary: 'From first meeting to production in ~6 months: a clinical web platform + mobile app that replaces the spreadsheets of a 150-patient center.',
-			},
 		},
 	},
 	about: {
@@ -274,7 +264,7 @@ export const en: Dictionary = {
 			'--text-base': 'Rows, tables',
 			'--text-md': 'Body text',
 			'--text-lg': 'h1 on inner pages',
-			'--text-xl': 'h1 on the home page',
+			'--text-xl': 'h1 on the home and About pages',
 			'--text-display': 'The 404 mark',
 		},
 		spacing: {

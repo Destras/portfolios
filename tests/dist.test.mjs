@@ -354,12 +354,30 @@ const caseStudies = (existsSync(writingDir('es')) ? readdirSync(writingDir('es')
 	.map((f) => {
 		const src = Object.fromEntries(locales.map((l) => [l, readFileSync(join(writingDir(l), f), 'utf8').split(/^---$/m)[1]]));
 		return {
+			name: f.replace(/\.md$/, ''),
 			draft: field(src.es, 'draft') === 'true',
 			slugs: Object.fromEntries(locales.map((l) => [l, field(src[l], 'urlSlug') ?? f.replace(/\.md$/, '')])),
 		};
 	});
 const publishedStudies = caseStudies.filter((c) => !c.draft);
+// Names in featuredWriting, in order, parsed from src/data/home.ts like the work refs.
+const featuredWriting = [...(readFileSync(join(root, 'src/data/home.ts'), 'utf8').match(/featuredWriting[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const writingBase = { es: '/es/escritos/', en: '/en/writing/' };
+
+test('home is the intro, featured writing and featured work, with no contact buttons', () => {
+	for (const l of locales) {
+		const html = readDist(`${l}/index.html`);
+		const main = decode(html.match(/<main[\s\S]*<\/main>/)[0]);
+		assert.ok(!main.includes('profile-intro__eyebrow') && !main.includes('fact-list') && !main.includes('button-link'), l);
+		assert.equal(tagged(main, 'project_click').length, featured.filter(({ kind, row }) => hasBody(kind, row)).length, l);
+		assert.equal(main.includes(dicts[l].home.writing.heading), featuredWriting.length > 0, `${l}: writing heading`);
+		const hrefs = featuredWriting.map((name) => `${writingBase[l]}${publishedStudies.find((c) => c.name === name).slugs[l]}/`);
+		assert.deepEqual([...main.matchAll(/<a class="writing-row__link"[^>]*href="([^"]+)"/g)].map((m) => m[1]), hrefs, l);
+		if (hrefs.length > 0) assert.ok(main.indexOf(dicts[l].home.writing.heading) < main.indexOf(dicts[l].home.work.heading), `${l}: writing goes first`);
+		assert.equal(jsonLd(html)['@type'], 'WebSite');
+		assert.match(html, /<meta property="og:type" content="website"/);
+	}
+});
 
 test('drafts are never built', () => {
 	for (const { slugs } of caseStudies.filter((c) => c.draft))
