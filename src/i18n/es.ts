@@ -101,6 +101,8 @@ export const es: Dictionary = {
 		facts: [
 			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
 			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
+			{ label: 'Testing', value: 'Jest, Playwright, Sentry' },
+			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP y más' },
 			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
 		],
 		work: {

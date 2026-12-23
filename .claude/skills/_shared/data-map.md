@@ -37,7 +37,7 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 | `about.meta.description` | About meta description | 120-155 chars. |
 | `about.eyebrow` | Place part only, e.g. `Rosario, and remote` | Rendered as `${site.name} — ${eyebrow}`. |
 | `about.title`, `about.lead`, `about.availability` | Same blocks as the home | Separate copy: a change to the home does not reach About. |
-| `about.facts` | `[{ label, value }]`: Focus, Tools, Languages | Tools mirrors `site.knowsAbout`. |
+| `about.facts` | `[{ label, value }]`: Focus, Tools, Testing, AI workflow, Languages | Tools mirrors `site.knowsAbout`. |
 | `about.work.<key>` | Per-item About override (`WorkOverride`) | Keyed by the `...t.about.work.<key>` spread in `src/data/about.ts` (today `clinical`). `heading` and `allLink` are UI labels. |
 | `site.footer.updated` | Footer "Updated <month year>" text | Change with every `/now` update. |
 | `site.footer.signoff` | Footer sign-off line | Personal; mentions place. |

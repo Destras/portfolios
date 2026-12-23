@@ -183,7 +183,7 @@ Se corre después del full run, antes de limpiar. El guard dispara otra vez porq
 | `now.offline` | 3 | 2 | tuple change |
 | `now.films` | 3 | 0 | empty block not rendered |
 | `home.lead`, `about.lead` | 2 | 2 | no change |
-| `about.facts` | 3 | 3 | no change |
+| `about.facts` | 5 | 3 | tuple change |
 | `now.learning` | 1 | 1 | no change |
 
 ## Known gaps (record, answer "skip")

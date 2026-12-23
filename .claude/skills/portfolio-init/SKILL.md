@@ -82,7 +82,7 @@ Topics, one per message:
 4. Hero: a one-line positioning statement (what they do, for whom or how).
 5. Lead: a short paragraph under the hero.
 6. Availability: what roles or work they are open to.
-7. Facts: focus, tools, and spoken languages with level.
+7. Facts: focus, tools, and spoken languages with level; testing tools and AI workflow, each optional.
 8. Contact: email, LinkedIn, GitHub, any other profile (each optional except email).
 9. Domain the site will live on, or "none yet".
 10. Source repo: propose the URL from `git remote get-url origin` when it is not `Destras/portfolios`; otherwise ask for their fork's URL.
@@ -93,7 +93,7 @@ Topics, one per message:
 
 - `site` fields: `name`, `jobTitle` (in English, as the JSON-LD field holds today), `address` (`country` as ISO-2, derived by you), `email`, `socialProfiles` (labels `LinkedIn`, `GitHub`, or the site's name), `knowsAbout` (the tools, one per item), `sourceRepo`, `url` (`https://<domain>`; with "none yet", `https://example.com` until `portfolio-deploy` sets the real address).
 - `home.meta.title` (a tagline from the job title and positioning), `home.meta.description` (120–155 characters, naming the job title and the city; count them), `home.title`, `home.lead` (two short paragraphs), `home.availability`.
-- `about.meta.description` (120–155 characters: who they are, job title, city; not a copy of the home's), `about.eyebrow` (`<city>, y remoto` / `<city>, and remote`, or the city alone), `about.facts` (Tools value = the `knowsAbout` list joined with commas), and `about.title`, `about.lead`, `about.availability` (the home's text, unless they want something longer there).
+- `about.meta.description` (120–155 characters: who they are, job title, city; not a copy of the home's), `about.eyebrow` (`<city>, y remoto` / `<city>, and remote`, or the city alone), `about.facts` (Tools value = the `knowsAbout` list joined with commas; drop the Testing or AI workflow row when they skipped it, and change the tuple length in `types.ts` to match), and `about.title`, `about.lead`, `about.availability` (the home's text, unless they want something longer there).
 - `site.footer.signoff`: their line, or, when skipped, a neutral one from the city (`Hecho en <city>.` / `Made in <city>.`). It cannot be empty: the footer prints `<updated> · <signoff>`.
 - `projects.meta.description`: an opening with their name and job title only (`Proyectos y experiencia de <name>, <job title>.`); `portfolio-work` extends it once entries exist.
 - `styleguide.meta.description`: `Los tokens y estilos base de este sitio.` / `The tokens and base styles of this site.`
