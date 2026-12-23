@@ -22,7 +22,7 @@ Each is a separate dry-run with its own worktree unless stated.
 - Re-run scenario (`portfolio-init`): after a completed full-persona run, in the SAME worktree and before cleanup, run init again with the persona's "Re-run scenario" section (guard answered "si" because the data is Ana's; keep current values; change only the availability line). PASS: Ana's work rows and `.md` bodies still exist, no owner content reappears, and `git -C <worktree> diff` against the state after the full run (commit the full-run state inside the worktree first with `git -C <worktree> add -A && git -C <worktree> commit -m wip`, worktree only) shows only the availability line in `es.ts` and `en.ts`, plus date/footer changes if any.
 - Work edit scenario (`portfolio-work`, after the full run, same worktree): persona "Work edit scenario". PASS: only the two changed fields differ, in both locales; bodies untouched.
 - Work remove scenario (after the edit scenario): persona "Work remove scenario". PASS: Estudio Faro's JSON row, both bodies, and any featured/override entries are gone; no `_redirects` line added; build passes; the projects meta description no longer names it.
-- Work reorder scenario: persona "Work reorder scenario". PASS: `featuredRefs` order matches.
+- Work reorder scenario: persona "Work reorder scenario". PASS: `featuredRefs` order matches, and `aboutWorkRefs` is unchanged unless the forker asked for it.
 
 ## Steps
 

@@ -187,6 +187,7 @@ test('About shows the intro, the facts and its work rows', () => {
 		const t = dicts[l].about;
 		const main = decode(readDist(aboutFile(l)).match(/<main[\s\S]*<\/main>/)[0]);
 		for (const text of [site.name, t.eyebrow, t.title, ...t.lead, t.availability, ...t.facts.flatMap((x) => [x.label, x.value])]) assert.ok(main.includes(text), `${l}: ${text}`);
+		assert.equal(main.includes(t.work.heading), aboutWork.length > 0, `${l}: no heading over an empty work list`);
 		assert.equal(tagged(main, 'project_click').length, aboutWork.filter(({ kind, row }) => hasBody(kind, row)).length, l);
 	}
 });

@@ -24,7 +24,8 @@ Dry-run overrides, by scenario (see `dry-run.md`):
   - Foco: Sistemas de diseño, accesibilidad y rendimiento web.
   - Herramientas: TypeScript, React, Astro, Playwright, Figma.
   - Idiomas: Español (nativo), inglés (avanzado, C1).
-- Descripción meta del home: aprobá el borrador que proponga si tiene entre 120 y 155 caracteres y nombra el cargo y la ciudad; si no, pedí que lo ajuste.
+- About: mismos textos que el home (hero, lead y disponibilidad).
+- Descripción meta del home y de About: aprobá el borrador que proponga si tiene entre 120 y 155 caracteres y nombra el cargo y la ciudad; si no, pedí que lo ajuste.
 - Despedida del footer (ES): "Desde Córdoba, con cariño."
 - Traducciones: si te las muestra, aprobá si son fieles al español; corregí solo errores claros.
 
@@ -65,7 +66,7 @@ Tres entradas: dos trabajos (experiencias) y un proyecto propio. Fechas en mes/a
 - Inicio: febrero 2019. Fin: febrero 2022.
 - Stack: JavaScript, Vue, Sass, Node.
 - Resumen (ES): "Construí sitios y apps para clientes de retail y educación, con foco en rendimiento."
-- Destacada en el home: no.
+- Destacada en el home: no. En About: tampoco.
 - Historia para el detalle:
   - Contexto: agencia de 15 personas, proyectos de 2 a 4 meses, cada cliente con su marca.
   - Decisión 1, plantilla base: armé una plantilla de proyecto con rendimiento medido desde el día uno, en vez de optimizar al final. Por qué: los clientes recién miraban velocidad antes del lanzamiento. Trade-off: más tiempo de arranque (unos dos días por proyecto). Resultado: el tiempo de carga medio de los sitios entregados pasó de 5,2 s a 2,1 s.
@@ -181,7 +182,8 @@ Se corre después del full run, antes de limpiar. El guard dispara otra vez porq
 | `now.building` | 1 | 2 | tuple change |
 | `now.offline` | 3 | 2 | tuple change |
 | `now.films` | 3 | 0 | empty block not rendered |
-| `home.facts` | 3 | 3 | no change |
+| `home.lead`, `about.lead` | 2 | 2 | no change |
+| `about.facts` | 3 | 3 | no change |
 | `now.learning` | 1 | 1 | no change |
 
 ## Known gaps (record, answer "skip")

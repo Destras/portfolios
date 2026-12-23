@@ -44,14 +44,14 @@ const workRefs = aboutWorkRefs(dictionary);
 			))
 		}
 	</dl>
-	<section class="work" aria-labelledby="work-title">
-		<SectionTitle
-			id="work-title"
-			text={t.work.heading}
-			link={allWorkLink}
-		/>
-		<WorkList refs={workRefs} locale={locale} />
-	</section>
+	{
+		workRefs.length > 0 && (
+			<section class="work" aria-labelledby="work-title">
+				<SectionTitle id="work-title" text={t.work.heading} link={allWorkLink} />
+				<WorkList refs={workRefs} locale={locale} />
+			</section>
+		)
+	}
 </main>
 
 <style>

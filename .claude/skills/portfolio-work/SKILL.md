@@ -5,7 +5,7 @@ description: Use when adding, editing, removing, featuring, or reordering a job 
 
 # portfolio-work
 
-Turn the forker's work history into entries on the site: a row in the projects page, a detail page in ES and EN, and, if they want it, a spot in the home "Featured work". Every detail page is a **case study**: decisions, trade-offs, and numbers, never a list of duties.
+Turn the forker's work history into entries on the site: a row in the projects page, a detail page in ES and EN, and, if they want it, a spot in the "Featured work" of the home and of About. Every detail page is a **case study**: decisions, trade-offs, and numbers, never a list of duties.
 
 **Before anything, read `.claude/skills/_shared/data-map.md`**: the "Work" section says where every fact lives, "Verification" is the final gate, and "Rules for every skill" apply here in full. This skill does not repeat them.
 
@@ -15,7 +15,7 @@ Talk to the forker in the language they write in. Ask about their work, never ab
 
 When not invoked by `portfolio-init`, check whose site this is before anything else: if `name` in `src/data/site.ts` is still `Juan Ignacio Werkalec`, or `portfolio-init`'s owner-trace probes 1 and 2 (`.claude/skills/portfolio-init/SKILL.md`, "Owner-trace probes") print an undismissed hit, the site may still hold the previous owner's content: say so, and suggest running `/portfolio-init` first, which replaces it. Continue here only if they answer that this content is their own, or that they still want to go on.
 
-Read `src/data/experiences.json`, `src/data/projects.json`, and `featuredRefs` in `src/data/home.ts`. Show the forker a short list: each entry's name, role, dates, and featured position (or "not featured"). Then ask what they want to do: add, edit, remove, or reorder the featured list. After each action, ask whether there is anything else, and run step 6 and step 7 once at the end.
+Read `src/data/experiences.json`, `src/data/projects.json`, `featuredRefs` in `src/data/home.ts`, and `aboutWorkRefs` in `src/data/about.ts`. Show the forker a short list: each entry's name, role, dates, and featured position (or "not featured"). Then ask what they want to do: add, edit, remove, or reorder the featured list. After each action, ask whether there is anything else, and run step 6 and step 7 once at the end.
 
 When invoked by `portfolio-init`, go straight to **Add**, and repeat it until the forker says they're done and at least one entry is featured.
 
@@ -65,13 +65,15 @@ EN uses `## Context`, `## Highlighted projects`, and the lead-ins `**Why:**`, `*
 
 **Feature it?** Ask: "Should it appear on the home, under Featured work?" If yes, show the current featured list numbered (projects and experiences together, 1 = first on the home) and ask which position it takes. Then ask whether the home should show it with different wording than the list (a different organization label or a longer summary). If yes, draft that wording in both languages, get approval, and write the override: a camelCase key under `home.work` in both dictionaries, the same key typed as `WorkOverride` in `home.work` of `src/i18n/types.ts` (or `npm run check` fails), and the `...t.home.work.<key>` spread on the entry in `featuredRefs`.
 
+Then ask: "Should it also appear on About?" (default: yes when it is on the home). About has its own list, `aboutWorkRefs` in `src/data/about.ts`, with the same shape; its overrides live under `about.work`.
+
 ## 3. Edit
 
 Show the entry's current facts and body in the forker's language and ask what changed. Apply each change to both locales together: a changed ES summary gets a new EN translation, shown for approval; a changed date updates both display months and the ISO month. Leave everything they didn't mention untouched, bodies included. The id and file names never change. Change a slug only when the forker asks for a different address. If the site is already published, append to `public/_redirects`, for each locale whose slug changed, old address → new address, `301`, with and without trailing slash.
 
 ## 4. Remove
 
-Confirm first: "This deletes <name> and its detail page in both languages. Continue?" Then delete with per-key edits, per the data map (never `git checkout`/`git restore`, which would also undo unrelated changes): the JSON row, both bodies, its `featuredRefs` entry, its `home.work.<key>` override in both dictionaries plus that key in `src/i18n/types.ts`.
+Confirm first: "This deletes <name> and its detail page in both languages. Continue?" Then delete with per-key edits, per the data map (never `git checkout`/`git restore`, which would also undo unrelated changes): the JSON row, both bodies, its `featuredRefs` and `aboutWorkRefs` entries, its `home.work.<key>` and `about.work.<key>` overrides in both dictionaries plus those keys in `src/i18n/types.ts`.
 
 Ask: "Is your site already published?" Only on yes, append to `public/_redirects`, for each locale, the removed detail address (with and without trailing slash) → that locale's projects page, `301`, and retarget any existing line whose target was the removed address. On no, add nothing.
 
@@ -79,7 +81,7 @@ If removing it empties the featured list, ask which entry to feature instead: th
 
 ## 5. Reorder featured
 
-Show the featured list numbered; ask for the new order (they may also add or drop entries). Rewrite `featuredRefs` in that order, keeping each entry's override spread.
+Show the featured list numbered; ask for the new order (they may also add or drop entries). Rewrite `featuredRefs` in that order, keeping each entry's override spread. Ask whether About's list (`aboutWorkRefs`) should follow.
 
 ## 6. Projects page description
 

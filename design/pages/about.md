@@ -1,0 +1,29 @@
+# Page spec: About (2026-12-23)
+
+Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`.
+
+> **Status: first version.** It holds what the home had until 2026-12-23. The owner will edit it from here.
+
+## Owner decisions
+
+| # | Decision |
+|---|---|
+| D-A1 | `/es/about/` and `/en/about/`, labelled "About" in both languages |
+| D-A2 | First item of the header nav: About · Proyectos · Escritos. The 404 rows get it from the nav |
+| D-A3 | Holds everything the home had, in the same order, freelance row included. Its copy has its own keys (`about.*`), so editing About never changes the home |
+| D-A4 | `ProfilePage` JSON-LD and `og:type` `profile`, moved from the home |
+| D-A5 | The buttons keep `data-location="hero"`, so analytics breakdowns by location still work |
+
+## Structure (top to bottom)
+
+`main.page` → `ProfileIntro` (eyebrow, h1, two lead paragraphs, availability) → buttons (Escribime primary, Ver CV ↗ secondary) → `dl` fact list → "Trabajo destacado" (`aboutWorkRefs()` in `src/data/about.ts`; hidden when the list is empty).
+
+## Files
+
+- Page: `src/components/pages/AboutPage.astro`, rendered by `src/pages/[locale]/[section].astro`
+- Shared with the home: `src/components/ProfileIntro.astro`
+- Copy: `about.*` in `src/i18n/{es,en}.ts`
+
+## Open items
+
+- The h1, lead and availability repeat the home's text until the owner rewrites them.

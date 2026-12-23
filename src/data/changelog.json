@@ -1,5 +1,15 @@
 [
 	{
+		"version": "1.6.0",
+		"publishedAt": "2026-12-23",
+		"title": { "es": "Un inicio más corto y una página About", "en": "A shorter home and an About page" },
+		"description": {
+			"es": "El inicio quería contar todo a la vez. Ahora va directo a lo que escribo y a dónde trabajé. Quién soy, qué herramientas uso y cómo contactarme pasaron a About.",
+			"en": "The home tried to say everything at once. Now it goes straight to what I write and where I've worked. Who I am, the tools I use and how to reach me moved to About."
+		},
+		"link": { "to": "about", "label": { "es": "Ver About", "en": "See About" } }
+	},
+	{
 		"version": "1.5.0",
 		"publishedAt": "2026-12-22",
 		"title": { "es": "Este changelog", "en": "This changelog" },

@@ -72,7 +72,7 @@ Continue only on an explicit yes in this conversation. Anything else ("no", "par
 
 ## 2. Identity interview
 
-Read the current values first (`src/data/site.ts`, and in both dictionaries the `home`, `site.footer`, `projects.meta`, `styleguide.meta`, `colophon` keys). In fresh mode every value is the previous owner's: ask every topic. In resume mode, skip the topics whose values are already the forker's.
+Read the current values first (`src/data/site.ts`, and in both dictionaries the `home`, `about`, `site.footer`, `projects.meta`, `styleguide.meta`, `colophon` keys). In fresh mode every value is the previous owner's: ask every topic. In resume mode, skip the topics whose values are already the forker's.
 
 Topics, one per message:
 
@@ -92,7 +92,8 @@ Topics, one per message:
 **Draft, then approve.** Show everything in one message, both languages side by side, and wait for approval or edits before writing:
 
 - `site` fields: `name`, `jobTitle` (in English, as the JSON-LD field holds today), `address` (`country` as ISO-2, derived by you), `email`, `socialProfiles` (labels `LinkedIn`, `GitHub`, or the site's name), `knowsAbout` (the tools, one per item), `sourceRepo`, `url` (`https://<domain>`; with "none yet", `https://example.com` until `portfolio-deploy` sets the real address).
-- `home.meta.title` (a tagline from the job title and positioning), `home.meta.description` (120–155 characters, naming the job title and the city; count them), `home.eyebrow` (`<city>, y remoto` / `<city>, and remote`, or the city alone), `home.title`, `home.lead`, `home.availability`, `home.facts` (Tools value = the `knowsAbout` list joined with commas).
+- `home.meta.title` (a tagline from the job title and positioning), `home.meta.description` (120–155 characters, naming the job title and the city; count them), `home.title`, `home.lead` (two short paragraphs), `home.availability`.
+- `about.meta.description` (120–155 characters: who they are, job title, city; not a copy of the home's), `about.eyebrow` (`<city>, y remoto` / `<city>, and remote`, or the city alone), `about.facts` (Tools value = the `knowsAbout` list joined with commas), and `about.title`, `about.lead`, `about.availability` (the home's text, unless they want something longer there).
 - `site.footer.signoff`: their line, or, when skipped, a neutral one from the city (`Hecho en <city>.` / `Made in <city>.`). It cannot be empty: the footer prints `<updated> · <signoff>`.
 - `projects.meta.description`: an opening with their name and job title only (`Proyectos y experiencia de <name>, <job title>.`); `portfolio-work` extends it once entries exist.
 - `styleguide.meta.description`: `Los tokens y estilos base de este sitio.` / `The tokens and base styles of this site.`
@@ -148,7 +149,7 @@ Run the three owner-trace probes (step 0–1) and the success checks below. A hi
 
 The fork is already the forker's. Delete nothing, and ask nothing already answered.
 
-1. Show the current values in the forker's language: the identity fields and home prose from step 2, the work entries with their featured position, the default theme, and the dates of `/now`.
+1. Show the current values in the forker's language: the identity fields and the home and About prose from step 2, the work entries with their featured position, the default theme, and the dates of `/now`.
 2. Ask: "What do you want to change?" Draft only the changed fields in both locales, get approval, and write only those. Every other value stays byte for byte.
 3. When the name, job title, or default theme changed, rerun step 6.2.
 4. Ask once which of these they want to update: work, theme, `/now`, `/uses`. For each yes, run that skill as if the forker had invoked it directly (its "invoked by `portfolio-init`" first-fill branch does not apply). Skip the rest.
