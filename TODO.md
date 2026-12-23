@@ -20,6 +20,7 @@
 - [x] Add "Casos de estudio" / "Case studies" to the header nav and the route map once its pages exist. Done 2026-12-22 as the Writing section (docs/superpowers/plans/2026-12-22-writing-section.md).
 - [x] Writing: replace the sample case study with the real one (title, file name, `urlSlug`, body) and remove `draft` in both locales. Done 2026-12-22 (`construir-en-la-ui-vieja`).
 - [ ] Writing: owner review of the EN translation of `construir-en-la-ui-vieja`, then remove its `aiTranslated: true`.
+- [ ] Changelog: owner review of the EN copy in `src/data/changelog.json`, and set the date of `1.5.0` to the day it goes live.
 - [ ] Sync home "Trabajo destacado" with the `experiences`/`projects` content collections (`src/content.config.ts`). Home still reads `home.work.items` + `src/data/home.ts`, so the Harness and Split.io text is duplicated until then.
 - [x] 404 page (EN only, design/pages/404.md).
 - [x] Sitemap and robots (2026-11-27: `src/pages/robots.txt.ts`, sitemap `filter` from `src/i18n/routeMap.ts`).
