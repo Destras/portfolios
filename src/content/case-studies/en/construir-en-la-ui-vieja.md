@@ -12,19 +12,19 @@ aiTranslated: true
 
 The company was migrating every module to a new monolith, with rewritten code, its own architecture and a different way of working. For a while, two interfaces coexisted: the "old UI", where the customers still lived, and the "new UI", which was still under construction.
 
-In the middle of that migration, we had to build Configs, a feature for managing LLM configurations.
+In the middle of that migration, we had to build a feature we were missing compared to the competition.
 
 ## Problem
 
-We needed Configs to close a gap with the competition, but we didn't know which UI to build it in.
+We needed the feature as soon as possible, but we didn't know which UI to build it in.
 
 If we chose the old one and users moved before we finished, nobody would be able to use the feature until we migrated it. If we chose the new one and it was delayed, we would have a feature with no users. And the release date of the new UI wasn't up to us.
 
 ## The diagnosis
 
-The question was which would come first: Configs, or the new UI with the customers already migrated. As I gathered context, I found there was no shared answer. Product thought it would take a month, and the migration team at least four.
+The question was which would come first: the feature, or the new UI with the customers already migrated. As I gathered context, I found there was no shared answer. Product thought it would take a month, and the migration team at least four.
 
-I laid out the options with their pros and cons and posted them in a thread, hoping for more opinions. Without a clear answer, I escalated to my manager, who was also the director, and they trusted my technical judgment. Three days passed between the first analysis and that moment.
+I laid out the options with their pros and cons and posted them in a thread, hoping for more opinions. Without a clear answer, I escalated to my manager, and they trusted my technical judgment. Three days passed between the first analysis and that moment.
 
 ## The options
 
@@ -37,16 +37,13 @@ I laid out the options with their pros and cons and posted them in a thread, hop
 
 ## The solution
 
-The first version of Configs included:
-- A new entity for defining LLM configurations, which customers receive through an SDK
-- A new architecture we paved for applying changes to entities from the UI
-- The ability to apply changes across environments with a single click, instead of making them by hand
+The first version included a new entity, integration with our SDK and a simpler way to apply changes.
 
 Then came a migration: 5 screens and 8 modals, with their business logic and requirements, in less than a month.
 
 ## The result
 
-The Configs beta shipped after a month and a half. The new UI took six months to open its own beta, and two more to take in all the customers. Configs was available for about four and a half months before the alternative existed.
+The feature's beta shipped after a month and a half. The new UI took six months to open its own beta, and two more to take in all the customers. The feature was available for about four and a half months before the alternative existed.
 
 I have no usage data, so I can say that we got there first, but not how much value it generated. We also didn't make good use of that time to learn: only positive comments reached me, and I never read the feedback Product had received.
 
