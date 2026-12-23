@@ -5,6 +5,7 @@ import { localizedPath } from '../i18n/routes';
 import { site } from '../data/site';
 import { socialClickEvent } from '../lib/analytics/rules';
 import { hasChangelog } from '../lib/changelog-entries';
+import ArrowIcon from './ArrowIcon.astro';
 
 interface Props {
 	locale: Locale;
@@ -27,10 +28,13 @@ const secondary = [
 	...(hasChangelog ? [{ label: t.changelog, href: localizedPath('changelog', locale) }] : []),
 	{ label: t.styleguide, href: localizedPath('styleguide', locale) },
 ];
+
+const { carbon } = site;
+const grams = carbon && new Intl.NumberFormat(locale).format(carbon.gramsPerVisit);
 ---
 
 <footer class="site-footer">
-	<p class="site-footer__row">
+	<p class="site-footer__row site-footer__row--external">
 		{
 			external.map((link, i) => (
 				<>
@@ -53,7 +57,7 @@ const secondary = [
 			))
 		}
 	</p>
-	<p class="site-footer__row">
+	<p class="site-footer__row site-footer__row--secondary">
 		{
 			secondary.map((link, i) => (
 				<>
@@ -68,6 +72,21 @@ const secondary = [
 		}
 	</p>
 	<p class="site-footer__note">{t.updated} · {t.signoff}</p>
+	{
+		carbon && (
+			<p class="site-footer__carbon">
+				<a class="carbon-link" href={carbon.href} target="_blank" rel="noopener">
+					<span class="visually-hidden">{t.carbon.ratingLabel} </span>
+					<span class="carbon-link__badge">{carbon.rating}</span>
+					<span class="carbon-link__text">
+						{grams} {t.carbon.before} CO<sub>2</sub> {t.carbon.after}
+					</span>
+					<ArrowIcon direction="up-right" />
+					<span class="visually-hidden">{t.newTab}</span>
+				</a>
+			</p>
+		)
+	}
 </footer>
 
 <style>
@@ -92,5 +111,65 @@ const secondary = [
 	/* Padding lifts the links to a 29 px target (WCAG 2.2 AA asks for 24 px). */
 	.site-footer a {
 		padding-block: var(--space-1);
+	}
+
+	/* The underline goes on the text only, not under the badge and the gaps. */
+	.carbon-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		text-decoration: none;
+	}
+
+	.carbon-link__text {
+		text-decoration: underline;
+		text-underline-offset: var(--underline-offset);
+	}
+
+	/* Keeps the subscript from making the line taller. */
+	.carbon-link sub {
+		line-height: 0;
+	}
+
+	/* Outline, not a fill: no text on an accent background (design-tokens rule). */
+	.carbon-link__badge {
+		padding-inline: var(--space-2);
+		border: var(--border-width) solid currentColor;
+		border-radius: var(--radius-full);
+		font-family: var(--font-accent);
+		font-size: var(--text-2xs);
+		line-height: var(--leading-normal);
+	}
+
+	/* Two columns: the note and the carbon result on the left, the links on the right.
+	   The source order is the mobile order (links first). */
+	@media (width >= 48rem) /* --bp-md */ {
+		.site-footer {
+			display: grid;
+			grid-template-columns: auto auto;
+			justify-content: space-between;
+			align-items: center;
+			column-gap: var(--space-4);
+		}
+
+		.site-footer__row {
+			grid-column: 2;
+			justify-content: flex-end;
+		}
+
+		.site-footer__row--external,
+		.site-footer__note {
+			grid-row: 1;
+		}
+
+		.site-footer__row--secondary,
+		.site-footer__carbon {
+			grid-row: 2;
+		}
+
+		.site-footer__note,
+		.site-footer__carbon {
+			grid-column: 1;
+		}
 	}
 </style>

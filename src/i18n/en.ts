@@ -20,6 +20,7 @@ export const en: Dictionary = {
 			newTab: ' (opens in a new tab)',
 			updated: 'Updated November 2026',
 			signoff: 'From Rosario, with love.',
+			carbon: { ratingLabel: 'Carbon rating', before: 'g of', after: 'per visit' },
 		},
 	},
 	pages: {},

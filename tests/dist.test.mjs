@@ -272,6 +272,16 @@ test('every page tags the footer links', () => {
 	}
 });
 
+test('every page shows the carbon result in the footer, only when the owner has one', () => {
+	for (const f of distHtmlFiles().filter((f) => f !== 'index.html')) {
+		const footer = readDist(f).match(/<footer[\s\S]*<\/footer>/)[0];
+		assert.equal(footer.includes('carbon-link'), Boolean(site.carbon), f);
+		if (!site.carbon) continue;
+		const grams = new Intl.NumberFormat(f.startsWith('es/') ? 'es' : 'en').format(site.carbon.gramsPerVisit);
+		for (const text of [`href="${site.carbon.href}"`, `>${site.carbon.rating}<`, grams]) assert.ok(footer.includes(text), `${f}: ${text}`);
+	}
+});
+
 test('featured rows with a detail page are tagged project_click', { skip: featured.length === 0 && 'no featured entries' }, () => {
 	const html = readDist('en/index.html');
 	for (const { kind, row } of featured.filter(({ kind, row }) => hasBody(kind, row))) {

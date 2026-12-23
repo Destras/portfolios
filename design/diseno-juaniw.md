@@ -67,7 +67,7 @@ Juan confirmó las 6 recomendaciones. El documento las tiene aplicadas.
 - **Redirección de `/`:** a `/es` o `/en` según `Accept-Language`. Si el primer idioma es español (`es`, `es-AR`, etc.), va a `/es`; en cualquier otro caso, a `/en`. Es una redirección 307, para que no quede cacheada. Ver Anexo A.3.
 - **Selector de idioma:** en el MVP las rutas son iguales en los dos idiomas (`now`, `uses`), así que el selector solo cambia el prefijo. En la fase 2 usa el mapa `routes` del Anexo A.3.
 - **Navegación principal (MVP):** Ahora · Uses · CV (copy-mvp §4.1). **Actual (2026-12-22):** Proyectos · Escritos; Now queda solo en el footer.
-- **Footer:** LinkedIn · GitHub · CV, y debajo "Actualizado en {mes} {año} · Desde Rosario con amor." (copy-mvp §4.6).
+- **Footer:** LinkedIn · GitHub · CV, y debajo "Actualizado en {mes} {año} · Desde Rosario con amor." (copy-mvp §4.6). **Actual (2026-12-23):** se suman una segunda fila de links y el resultado de Website Carbon (§8.5).
 
 > **Regla:** ninguna página de la fase 2 se publica sin su copy. Ni con "próximamente" ni a medias.
 
@@ -434,7 +434,7 @@ video {
 - **Desktop:** tres columnas. A la izquierda el nombre y el rol (en dos líneas), el nav centrado y ES · EN a la derecha. Alto mínimo `--header-height`.
 - **Mobile:** dos filas. Arriba el nombre y el rol, con el idioma a la derecha; abajo el nav, con área táctil `--tap-min`.
 
-**Footer:** dentro de la columna de lectura, con una línea arriba y dos renglones (links, y la línea de actualización). Queda pegado al final del contenido y el espacio que sobra va debajo.
+**Footer:** dentro de la columna de lectura, con una línea arriba y dos renglones: a la izquierda, la línea de actualización y el resultado de CO₂; a la derecha, las dos filas de links. En mobile se apila todo, con los links primero. Queda pegado al final del contenido y el espacio que sobra va debajo.
 
 ```css
 /* styles/layout.css */
@@ -702,28 +702,43 @@ Todo el CSS va en `styles/components.css`. Los componentes de la **fase 2** est�
 
 | Campo | Valor |
 |---|---|
-| Clase | `.site-footer` (+ `__row`, `__sep`, `__note`) |
-| Para qué | LinkedIn, GitHub, CV y la línea de actualización |
+| Clase | `.site-footer` (+ `__row`, `__row--external`, `__row--secondary`, `__sep`, `__note`, `__carbon`) y `.carbon-link` (+ `__badge`, `__text`) |
+| Para qué | LinkedIn, GitHub y CV; las páginas secundarias; la línea de actualización y el resultado de Website Carbon |
 | Dónde se usa | Todas las páginas, dentro de `.site-footer-wrap` |
-| Tokens | `--color-border`, `--color-text-muted`, `--text-sm`, `--leading-normal`, `--space-1`, `--space-2`, `--space-7` |
-| Estados | Links: normal (accent, subrayado) · hover (accent-hover) · focus-visible |
-| Mobile vs. desktop | Igual. Las filas hacen *wrap* |
-| Accesibilidad | `<footer>`. Los links externos abren en otra pestaña y lo avisan con texto oculto. Con el padding, los links llegan a 29 px de alto (WCAG 2.2 AA pide 24 px) |
+| Tokens | `--color-border`, `--color-text-muted`, `--text-sm`, `--text-2xs`, `--leading-normal`, `--font-accent`, `--radius-full`, `--border-width`, `--underline-offset`, `--space-1`, `--space-2`, `--space-4`, `--space-7` |
+| Estados | Links: normal (accent, subrayado) · hover (accent-hover) · focus-visible. En el de CO₂ se subraya solo el texto |
+| Mobile vs. desktop | Mobile: una columna, con los links primero. Desde 48rem: dos columnas, la nota y el CO₂ a la izquierda y los links a la derecha |
+| Dato de CO₂ | `site.carbon` en `src/data/site.ts`, actualizado a mano después de cada medición. Con `null` no se muestra |
+| Accesibilidad | `<footer>`. Los links externos abren en otra pestaña y lo avisan con texto oculto. El badge lleva delante "Calificación de carbono", también oculto. Con el padding, los links llegan a 29 px de alto (WCAG 2.2 AA pide 24 px) |
 
 ```html
 <footer class="site-footer">
-  <p class="site-footer__row">
+  <p class="site-footer__row site-footer__row--external">
     <a href="https://www.linkedin.com/in/juan-ignacio-werkalec/" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
     <span class="site-footer__sep" aria-hidden="true">·</span>
     <a href="https://github.com/Destras" target="_blank" rel="noopener">GitHub<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
     <span class="site-footer__sep" aria-hidden="true">·</span>
-    <a href="/cv-en.pdf">CV</a>
+    <a href="/juan-ignacio-werkalec-fullstack-engineer-en.pdf">CV</a>
+  </p>
+  <p class="site-footer__row site-footer__row--secondary">
+    <a href="/es/now/">Now</a>
+    <span class="site-footer__sep" aria-hidden="true">·</span>
+    <!-- Uses, Colofón, Changelog y Styleguide, igual -->
   </p>
   <p class="site-footer__note">Actualizado en noviembre 2026 · Desde Rosario con amor.</p>
+  <p class="site-footer__carbon">
+    <a class="carbon-link" href="https://www.websitecarbon.com/website/juaniw-com-en/" target="_blank" rel="noopener">
+      <span class="visually-hidden">Calificación de carbono </span>
+      <span class="carbon-link__badge">A+</span>
+      <span class="carbon-link__text">0,04 g de CO<sub>2</sub> por visita</span>
+      <!-- ArrowIcon, up-right -->
+      <span class="visually-hidden"> (se abre en otra pestaña)</span>
+    </a>
+  </p>
 </footer>
 ```
 ```css
-/* styles/components.css — SiteFooter */
+/* src/components/SiteFooter.astro */
 .site-footer {
   display: flex;
   flex-direction: column;
@@ -742,8 +757,69 @@ Todo el CSS va en `styles/components.css`. Los componentes de la **fase 2** est�
   gap: var(--space-2);
 }
 
+/* Padding lifts the links to a 29 px target (WCAG 2.2 AA asks for 24 px). */
 .site-footer a {
   padding-block: var(--space-1);
+}
+
+/* The underline goes on the text only, not under the badge and the gaps. */
+.carbon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+.carbon-link__text {
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+/* Keeps the subscript from making the line taller. */
+.carbon-link sub {
+  line-height: 0;
+}
+
+/* Outline, not a fill: no text on an accent background (design-tokens rule). */
+.carbon-link__badge {
+  padding-inline: var(--space-2);
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-full);
+  font-family: var(--font-accent);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-normal);
+}
+
+/* Two columns: the note and the carbon result on the left, the links on the right.
+   The source order is the mobile order (links first). */
+@media (width >= 48rem) /* --bp-md */ {
+  .site-footer {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .site-footer__row {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+
+  .site-footer__row--external,
+  .site-footer__note {
+    grid-row: 1;
+  }
+
+  .site-footer__row--secondary,
+  .site-footer__carbon {
+    grid-row: 2;
+  }
+
+  .site-footer__note,
+  .site-footer__carbon {
+    grid-column: 1;
+  }
 }
 ```
 
