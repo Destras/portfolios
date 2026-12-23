@@ -38,6 +38,8 @@ export const es: Dictionary = {
 		},
 		title: 'Escritos',
 		caseStudiesHeading: 'Casos de estudio',
+		aiTranslatedNotice: 'Esta página fue traducida del inglés por una IA y todavía no la revisé. Pronto va a estar la versión revisada.',
+		tldrHeading: 'TL;DR',
 		back: '← Escritos',
 	},
 	notFound: {

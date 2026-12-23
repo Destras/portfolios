@@ -106,6 +106,10 @@ export interface Dictionary {
 		/** The page's h1. */
 		title: string;
 		caseStudiesHeading: string;
+		/** Shown on a piece whose frontmatter has `aiTranslated: true`. */
+		aiTranslatedNotice: string;
+		/** Heading of the summary at the top of a piece. */
+		tldrHeading: string;
 		/** Back link above the h1 of a piece. */
 		back: string;
 	};

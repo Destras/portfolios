@@ -9,6 +9,7 @@ import { isLocale, locales, type Locale } from '../i18n/locales.ts';
 /** Frontmatter of a piece in one locale (schema in src/content.config.ts). */
 export interface WritingData {
 	readonly title: string;
+	readonly listSummary: string;
 	readonly summary: string;
 	readonly metaDescription?: string;
 	readonly publishedAt: Date;

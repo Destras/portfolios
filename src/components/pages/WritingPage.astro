@@ -17,7 +17,7 @@ const t = getDictionary(locale).writing;
 
 const caseStudies: WritingItem[] = (await getCaseStudies()).map(({ entries, publishedAt, slugs }) => ({
 	title: entries[locale].data.title,
-	summary: entries[locale].data.summary,
+	summary: entries[locale].data.listSummary,
 	publishedAt,
 	href: writingPaths(slugs)[locale],
 }));

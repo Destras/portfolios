@@ -74,7 +74,9 @@ const caseStudies = defineCollection({
 	schema: z
 		.object({
 			title: z.string().min(1),
-			/** List row text, and the meta description when `metaDescription` is absent. */
+			/** One-line text of the row in the Writing list. */
+			listSummary: z.string().min(1),
+			/** TL;DR at the top of the piece's page, and the meta description when `metaDescription` is absent. */
 			summary: z.string().min(1),
 			/** ~120–160 chars. */
 			metaDescription: z.string().min(1).optional(),
@@ -85,6 +87,8 @@ const caseStudies = defineCollection({
 				.string()
 				.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 				.optional(),
+			/** Shows the "translated by AI, not reviewed yet" notice in this locale. Remove it once the owner has reviewed the text. */
+			aiTranslated: z.boolean().default(false),
 			/** Visible in `astro dev` only. Must match in both locales. */
 			draft: z.boolean().default(false),
 		})

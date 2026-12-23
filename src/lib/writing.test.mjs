@@ -20,7 +20,7 @@ function deepFreeze(value) {
 
 const entry = (id, data = {}) => ({
 	id,
-	data: { title: id, summary: 's', publishedAt: new Date('2026-12-22'), draft: false, ...data },
+	data: { title: id, listSummary: 'l', summary: 's', publishedAt: new Date('2026-12-22'), draft: false, ...data },
 });
 const pair = (name, data = {}) => [entry(`es/${name}`, data), entry(`en/${name}`, data)];
 const names = (pieces) => pieces.map((p) => p.name);
