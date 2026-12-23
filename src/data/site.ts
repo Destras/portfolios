@@ -7,6 +7,16 @@ export interface SocialProfile {
 	href: string;
 }
 
+/** A Website Carbon (websitecarbon.com) result, copied by hand: update it after testing the site again. */
+export interface CarbonResult {
+	/** Letter grade, e.g. `A+`. */
+	rating: string;
+	/** Grams of CO2 per visit. The footer formats it per locale (0.04 / 0,04). */
+	gramsPerVisit: number;
+	/** The public result page. */
+	href: string;
+}
+
 export interface Site {
 	/** Origin, no trailing slash. */
 	url: string;
@@ -23,6 +33,8 @@ export interface Site {
 	/** JSON-LD `knowsAbout` of the home page. Same list as the home "Herramientas" / "Tools" fact. */
 	knowsAbout: readonly string[];
 	sourceRepo: string;
+	/** Footer badge. `null` = not measured: the badge is not rendered. */
+	carbon: CarbonResult | null;
 	/** Manifest theme color: Salvia's day accent (oklch(0.4176 0.0943 142.54)) as hex. */
 	themeColor: string;
 }
@@ -40,5 +52,7 @@ export const site: Site = {
 	],
 	knowsAbout: ['TypeScript', 'React', 'Next.js', 'Node.js', 'GraphQL', 'Supabase'],
 	sourceRepo: 'https://github.com/Destras/portfolios',
+	// Measured on /en/, 2026-12-23.
+	carbon: { rating: 'A+', gramsPerVisit: 0.04, href: 'https://www.websitecarbon.com/website/juaniw-com-en/' },
 	themeColor: '#2a5927',
 };

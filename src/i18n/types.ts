@@ -89,6 +89,8 @@ export interface Dictionary {
 			/** Written by hand: it means the content changed, not that the site was deployed. */
 			updated: string;
 			signoff: string;
+			/** Reads "<rating label> A+ 0.04 <before> CO₂ <after>". The label is visually hidden. */
+			carbon: { ratingLabel: string; before: string; after: string };
 		};
 	};
 	/** Placeholder pages: the title is also the h1. */
