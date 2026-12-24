@@ -30,6 +30,12 @@ export interface UsesRow {
 	note: string;
 }
 
+/** A titled paragraph in the About "What I value" section. */
+export interface ValueItem {
+	title: string;
+	body: string;
+}
+
 /** One fact-list row on the About page: label and value. */
 export interface Fact {
 	label: string;
@@ -173,6 +179,11 @@ export interface Dictionary {
 			heading: string;
 			/** One string per paragraph, any number. tests/dist.test.mjs checks that ES and EN have the same count. */
 			body: readonly string[];
+		};
+		/** One column per item on wide screens. The tuple length keeps ES and EN in step. */
+		values: {
+			heading: string;
+			items: readonly [ValueItem, ValueItem, ValueItem];
 		};
 		/** h2 above the facts. */
 		factsHeading: string;

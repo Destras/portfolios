@@ -22,6 +22,19 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 		<SectionTitle id="about-how" text={t.howIWork.heading} />
 		{t.howIWork.body.map((paragraph) => <p class="about-how__text">{paragraph}</p>)}
 	</section>
+	<section class="about-values" aria-labelledby="about-values">
+		<SectionTitle id="about-values" text={t.values.heading} />
+		<div class="about-values__grid">
+			{
+				t.values.items.map((item) => (
+					<div>
+						<h3 class="about-values__title">{item.title}</h3>
+						<p class="about-values__text">{item.body}</p>
+					</div>
+				))
+			}
+		</div>
+	</section>
 	<section class="about-facts" aria-labelledby="about-facts">
 		<SectionTitle id="about-facts" text={t.factsHeading} />
 		<dl class="fact-list">
@@ -50,6 +63,7 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 
 <style>
 	.about-how,
+	.about-values,
 	.about-facts {
 		margin-top: var(--space-section);
 	}
@@ -61,6 +75,22 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 
 	.about-how__text + .about-how__text {
 		margin-top: var(--space-4);
+	}
+
+	.about-values__grid {
+		display: grid;
+		gap: var(--space-6);
+	}
+
+	.about-values__title {
+		margin-bottom: var(--space-2);
+		font-size: var(--text-md);
+		font-weight: var(--weight-semibold);
+	}
+
+	.about-values__text {
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
 	}
 
 	/* Leads into the buttons: closer to them than to the facts. */
@@ -105,6 +135,10 @@ const eyebrow = `${site.name} — ${t.eyebrow}`;
 	}
 
 	@media (width >= 48rem) /* --bp-md */ {
+		.about-values__grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
 		.fact-list dt {
 			width: var(--row-date-col);
 		}

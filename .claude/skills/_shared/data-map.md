@@ -37,6 +37,7 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 | `about.meta.description` | About meta description | 120-155 chars. |
 | `about.eyebrow` | Place part only, e.g. `Rosario, and remote` | Rendered as `${site.name} — ${eyebrow}`. |
 | `about.title`, `about.lead` | Same blocks as the home | Separate copy: a change to the home does not reach About. |
+| `about.values` | `heading` plus three `{ title, body }` | One column per item. |
 | `about.facts` | `[{ label, value }]`: Focus, Tools, Testing, AI workflow, Languages | Tools mirrors `site.knowsAbout`. |
 | `site.footer.updated` | Footer "Updated <month year>" text | Change with every `/now` update. |
 | `site.footer.signoff` | Footer sign-off line | Personal; mentions place. |
@@ -47,7 +48,7 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 
 ## Typed counts
 
-List lengths are tuple-typed in `src/i18n/types.ts`: `home.lead`, `about.lead`, `about.facts`, `uses.rows`, `now.building`, `now.learning`, `now.offline`, `now.films`. The current count of each is its tuple length there; read it, don't assume one. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails. `/now` tuples may be `readonly []`: the page skips a list block with no items and a paragraph block with an empty body.
+List lengths are tuple-typed in `src/i18n/types.ts`: `home.lead`, `about.lead`, `about.values.items`, `about.facts`, `uses.rows`, `now.building`, `now.learning`, `now.offline`, `now.films`. The current count of each is its tuple length there; read it, don't assume one. To change a count, edit the tuple in `types.ts` first, then both dictionaries, or `npm run check` fails. `/now` tuples may be `readonly []`: the page skips a list block with no items and a paragraph block with an empty body.
 
 ## Work: projects and experience
 

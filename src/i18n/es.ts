@@ -99,6 +99,14 @@ export const es: Dictionary = {
 				'Antes de escribir código defino qué significa "hecho" y qué queda afuera, y busco las incógnitas que nos pueden frenar. Después la IA implementa buena parte, y yo valido que lo entregado sea lo que habíamos acordado.',
 			],
 		},
+		values: {
+			heading: 'Qué valoro',
+			items: [
+				{ title: 'Equipo', body: 'Los mejores equipos en los que estuve me hicieron mejor ingeniero. Valoro los equipos en los que podemos crecer juntos.' },
+				{ title: 'Consistencia', body: 'Con IA, cada feature puede ser construida en una mañana, cada una siendo un poquito diferente. La consistencia es lo que separa un buen producto de uno genial.' },
+				{ title: 'Iteraciones', body: 'La primera versión nunca es la mejor. Hoy en día es muy fácil crear valor, así que pongo una primera versión real frente al cliente y mejoro con cada ronda.' },
+			],
+		},
 		factsHeading: 'Ficha técnica',
 		facts: [
 			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },

@@ -100,6 +100,14 @@ export const en: Dictionary = {
 				'Before writing code I define what "done" means and what stays out, and I look for the unknowns that could slow us down. Then AI implements a good part of it, and I check that what was delivered is what we had agreed on.',
 			],
 		},
+		values: {
+			heading: 'What I value',
+			items: [
+				{ title: 'Team', body: 'The best teams I\'ve been on made me a better engineer. I value teams where we can grow together.' },
+				{ title: 'Consistency', body: 'With AI, every feature can be built in a morning, each one a little bit different. Consistency is what separates a good product from a great one.' },
+				{ title: 'Iterations', body: 'The first version is never the best one. Creating value is very easy these days, so I put a real first version in front of the customer and improve it with each round.' },
+			],
+		},
 		factsHeading: 'At a glance',
 		facts: [
 			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
