@@ -1,5 +1,12 @@
 # Juan Ignacio Werkalec personal portfolios
-Feel free to fork this repo if you would like to use it for yourself. I have added a few skills that will allow you to personalize it to your own taste
+
+## Demo
+
+[juaniw.com](https://juaniw.com)
+
+Feel free to fork this repo if you would like to use it for yourself. I have added a few skills that will allow you to personalize it to your own taste.
+
+If it's useful to you, a ⭐ is appreciated. A link back to [juaniw.com](https://juaniw.com) is welcome too, but not required.
 
 ## Skills to personalize this repo
 
@@ -47,3 +54,11 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## License
+
+The code is under the [MIT License](LICENSE): use it, change it, and publish it, as long as you keep the copyright notice.
+
+My personal content is not covered by it: my name, bio, CV, case studies, work descriptions, and the documents in `design/` and `docs/`. All rights reserved. You can keep it in your fork while you set it up, but replace it before you publish your site; `/portfolio-init` does that for you.
+
+Third-party files keep their own licenses: the fonts in `src/assets/fonts/` (SIL OFL 1.1) and React in `design/themeSelector/vendor/` (MIT).

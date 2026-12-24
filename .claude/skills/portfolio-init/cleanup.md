@@ -19,6 +19,7 @@ Build the confirmation list from the repo, not from this file: name every work e
 | `public/_redirects` | Delete every non-comment line (they all point at the previous owner's slugs and CV). Keep the first comment line. |
 | Process files | Delete exactly the files probe 3 lists, or, when it printed `PROBE3: no owner history`, the files the forker confirmed one by one as the previous owner's (the previous owner's `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/`, which needs `design/`), then remove any of those folders left empty. Never `rm -rf` the folders: a file the forker added there stays. |
 | `README.md` | Replace the whole file with the template below. |
+| `LICENSE` | Keep the file and its existing copyright line: the MIT License requires it. The forker may add their own `Copyright (c) <year> <name>` line below it. |
 | Code examples | Apply the table below, so the leftover grep is clean. |
 
 Not deleted here: `og.png`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`. Step 6 overwrites them in place, so the site is never without them. List them in the confirmation as "replaced with yours in a later step".
@@ -79,6 +80,10 @@ Claude Code skills that edit this site's content by asking questions:
 ## About forks
 
 This repo started as a fork of an open-source portfolio. A fork is a one-time copy: personalizing it rewrites content in place, so merging later changes from the original repo would conflict on every content file. Pull nothing from upstream; take ideas by hand if you want them.
+
+## License
+
+The code is under the [MIT License](LICENSE). The personal content (texts, CV, work descriptions) belongs to <name> and is not covered by it.
 ````
 
 ## Colophon
