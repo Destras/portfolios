@@ -50,6 +50,7 @@ The owner answers these in `docs/handoffs/2026-11-27-owner-input-and-ops.md` §A
 | Now | ✅ | ✅ | ✅ | ☐ (owner manual checks) | ✅ |
 | Uses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Home ("Sobre mí", moved from Process 2026-11-25) | ✅ | ✅ | ✅ | ☐ | ✅ |
+| About (split from Home 2026-12-23) | ✅ | ✅ | ✅ | ☐ (owner manual checks) | ✅ |
 | 404 (EN only) | ✅ | n/a | ✅ | ✅ | ☐ |
 | Projects | ✅ | ✅ | ✅ | ☐ | ✅ |
 | Project detail | ✅ | ✅ | ✅ | ✅ | ☐ (diseno §8.8/§8.11/§9 proposals pending) |

@@ -10,10 +10,10 @@ Build the confirmation list from the repo, not from this file: name every work e
 |---|---|
 | Work rows | `src/data/experiences.json` and `src/data/projects.json` each become `[]` (one line, trailing newline). |
 | Work bodies | Delete every `.md` under `src/content/experiences/{es,en}/` and `src/content/projects/{es,en}/`. Keep the folders' parents; `git` drops the empty ones. |
-| Case studies | Delete every `.md` under `src/content/case-studies/{es,en}/`. With none left, the Writing section and its nav link are not built. |
+| Case studies | Delete every `.md` under `src/content/case-studies/{es,en}/`. With none left, the Writing section and its nav link are not built. In `src/data/home.ts`, set `featuredWriting` to `[]`: a name left there fails the build. |
 | Changelog | `src/data/changelog.json` becomes `[]` (one line, trailing newline). With no entries, the Changelog page and its footer link are not built. |
-| Featured list | In `src/data/home.ts`, `featuredRefs` returns `[]`. Rewrite its doc comment to: `Which entries the home "Featured work" shows, in order. Facts and prose come from the collections (src/data/*.json) through WorkList. An entry may spread a home override from the dictionary (t.home.work.<key>).` Keep the `t` parameter: `portfolio-work` uses it for overrides. |
-| Home overrides | Every key under `home.work` other than `heading` and `allLink` (today: `clinical`): delete it from both dictionaries, and delete its `<key>: WorkOverride;` line and the doc comment above it from `home.work` in `src/i18n/types.ts`. |
+| Featured list | In `src/data/home.ts`, `featuredRefs` returns `[]`. Keep its doc comment and the `t` parameter: `portfolio-work` uses it for overrides. |
+| Home overrides | Every key under `home.work` other than `heading` and `allLink` (none today): delete it from both dictionaries, and delete its `<key>: WorkOverride;` line and any doc comment above it from `src/i18n/types.ts`. |
 | Previous owner's CV | Delete the file `public/<path>` named by `cvHref` in `site.ts` (today `public/juan-ignacio-werkalec-fullstack-engineer-en.pdf`), and set `cvHref: null` so no link points at it. Step 6 sets the forker's CV. |
 | Previous owner's carbon result | Set `carbon: null` in `site.ts` and delete the comment above it: the result belongs to the previous owner's site. |
 | `public/_redirects` | Delete every non-comment line (they all point at the previous owner's slugs and CV). Keep the first comment line. |

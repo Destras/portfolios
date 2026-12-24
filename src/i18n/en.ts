@@ -7,6 +7,7 @@ export const en: Dictionary = {
 		langLabel: 'Language',
 		appearance: { label: 'Appearance', theme: 'Theme', mode: 'Mode', day: 'Day', night: 'Night' },
 		nav: {
+			about: 'About',
 			projects: 'Projects',
 			writing: 'Writing',
 		},
@@ -66,26 +67,59 @@ export const en: Dictionary = {
 			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Senior full-stack engineer, UI-first, in Rosario and remote. I take ambiguous features from idea to production with TypeScript, React and Next.js.',
 		},
-		eyebrow: 'Rosario, and remote',
 		title: 'Senior full-stack engineer, UI-first. I take ambiguous features from idea to production.',
-		lead: 'I enjoy taking ambiguous features and shipping them to production, sweating the details that separate good from great.',
-		actions: {
-			email: 'Email me',
-			cv: 'View CV',
-		},
-		availability: 'Open to senior frontend / full-stack roles — remote.',
-		facts: [
-			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
-			{ label: 'Tools', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
-			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
+		lead: [
+			'I help teams turn ambiguous, complex ideas into clean, fast and reliable user experiences.',
+			'I focus on frontend architecture, performance and closing the product gaps that separate just another UI from a memorable one.',
 		],
+		availability: 'Open to senior frontend / full-stack roles — remote.',
+		writing: {
+			heading: 'Featured writing',
+			allLink: 'All writing',
+		},
 		work: {
 			heading: 'Featured work',
 			allLink: 'All projects',
-			clinical: {
-				org: 'Freelance',
-				summary: 'From first meeting to production in ~6 months: a clinical web platform + mobile app that replaces the spreadsheets of a 150-patient center.',
-			},
+		},
+	},
+	about: {
+		meta: {
+			title: 'About',
+			description: 'Who I am and what I do: Juan Ignacio Werkalec, senior full-stack engineer, UI-first, in Rosario and remote. Experience, tools and how to reach me.',
+		},
+		eyebrow: 'Rosario, and remote',
+		title: 'I like the stretch between "we have an idea" and "it\'s working": sorting out what\'s scattered until there\'s a plan people can trust.',
+		lead: [
+			'I\'ve been building software for six years, most of them polishing user experiences as a UI engineer on systems where reliability, maintainability and customer trust mattered. I care about creating interfaces that look simple on the outside, even when the systems behind them aren\'t.',
+			'Lately I\'ve found myself working at the intersection of product and engineering: closing product gaps and making sure the user experience lives up to the product.',
+		],
+		howIWork: {
+			heading: 'How I work',
+			body: [
+				'Building isn\'t the bottleneck anymore: with a single sentence we can create a feature in the morning and ship it in the afternoon. That\'s why, now more than ever, it matters to understand where we stand and where we want to go.',
+				'Before writing code I define what "done" means and what stays out, and I look for the unknowns that could slow us down. Then AI implements a good part of it, and I check that what was delivered is what we had agreed on.',
+			],
+		},
+		values: {
+			heading: 'What I value',
+			items: [
+				{ title: 'Team', body: 'The best teams I\'ve been on made me a better engineer. I value teams where we can grow together.' },
+				{ title: 'Consistency', body: 'With AI, every feature can be built in a morning, each one a little bit different. Consistency is what separates a good product from a great one.' },
+				{ title: 'Iterations', body: 'The first version is never the best one. Creating value is very easy these days, so I put a real first version in front of the customer and improve it with each round.' },
+			],
+		},
+		factsHeading: 'At a glance',
+		facts: [
+			{ label: 'Focus', value: 'Web applications, design systems, end-to-end products' },
+			{ label: 'Tools', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
+			{ label: 'Testing', value: 'Jest, Playwright, Sentry' },
+			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP and more' },
+			{ label: 'Languages', value: 'Spanish (native), English (advanced)' },
+		],
+		closing: 'I\'m looking for teams that care as much about how things feel as whether they work. If that\'s yours, I\'d like to meet you.',
+		actions: {
+			email: 'Email me',
+			cv: 'View CV',
 		},
 	},
 	uses: {
@@ -240,7 +274,7 @@ export const en: Dictionary = {
 			'--text-base': 'Rows, tables',
 			'--text-md': 'Body text',
 			'--text-lg': 'h1 on inner pages',
-			'--text-xl': 'h1 on the home page',
+			'--text-xl': 'h1 on the home and About pages',
 			'--text-display': 'The 404 mark',
 		},
 		spacing: {

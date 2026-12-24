@@ -16,7 +16,7 @@ export interface ProfileInput {
 	locale: Locale;
 }
 
-/** Home page: a ProfilePage whose main entity is the site owner. */
+/** About page: a ProfilePage whose main entity is the site owner. */
 export function profilePageJsonLd({ url, name, jobTitle, image, sameAs, knowsAbout, address, locale }: ProfileInput): object {
 	return {
 		'@context': 'https://schema.org',
@@ -33,6 +33,18 @@ export function profilePageJsonLd({ url, name, jobTitle, image, sameAs, knowsAbo
 			knowsAbout,
 			address: { '@type': 'PostalAddress', addressLocality: address.locality, addressCountry: address.country },
 		},
+	};
+}
+
+/** Home page: the site itself, written by its owner. `author.url` is the About page. */
+export function websiteJsonLd({ url, name, author, locale }: { url: string; name: string; author: { name: string; url: string }; locale: Locale }): object {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		url,
+		name,
+		inLanguage: locale,
+		author: { '@type': 'Person', name: author.name, url: author.url },
 	};
 }
 

@@ -7,6 +7,7 @@ export const es: Dictionary = {
 		langLabel: 'Idioma',
 		appearance: { label: 'Apariencia', theme: 'Tema', mode: 'Modo', day: 'Día', night: 'Noche' },
 		nav: {
+			about: 'About',
 			projects: 'Proyectos',
 			writing: 'Escritos',
 		},
@@ -66,26 +67,58 @@ export const es: Dictionary = {
 			title: 'Senior Full-Stack Engineer, UI-first',
 			description: 'Ingeniero full-stack senior, foco en UI, en Rosario y remoto. Llevo features ambiguas de la idea a producción con TypeScript, React y Next.js.',
 		},
-		eyebrow: 'Rosario, y remoto',
 		title: 'Ingeniero full-stack senior, foco en UI. Llevo features ambiguas de la idea a producción.',
-		lead: 'Disfruto tomar features ambiguas y llevarlas a producción cuidando los detalles que separan lo bueno de lo excelente.',
-		actions: {
-			email: 'Escribime',
-			cv: 'Ver CV',
-		},
-		availability: 'Abierto a roles senior frontend / full-stack — remoto.',
-		facts: [
-			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
-			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
-			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
+		lead: [
+			'Ayudo a equipos a transformar ideas ambiguas y complejas en experiencias de usuario limpias, rápidas y confiables.',
+			'Mi foco está en la arquitectura del frontend, la performance y en cerrar esos huecos de producto que separan una UI más de una memorable.',
 		],
+		availability: 'Abierto a roles senior frontend / full-stack — remoto.',
+		writing: {
+			heading: 'Escritos destacados',
+			allLink: 'Todos los escritos',
+		},
 		work: {
 			heading: 'Trabajo destacado',
 			allLink: 'Todos los proyectos',
-			clinical: {
-				org: 'Freelance',
-				summary: 'Del primer meeting a producción en ~6 meses: plataforma clínica web + app mobile que reemplaza las planillas de un centro de 150 pacientes.',
-			},
+		},
+	},
+	about: {
+		meta: {
+			title: 'About',
+			description: 'Quién soy y en qué trabajo: Juan Ignacio Werkalec, ingeniero full-stack senior con foco en UI, en Rosario y remoto. Experiencia, herramientas y contacto.',
+		},
+		eyebrow: 'Rosario, y remoto',
+		title: 'Me gusta el tramo entre "tenemos una idea" y "está funcionando": ordenar lo que está desparramado hasta que haya un plan en el que se pueda confiar.',
+		lead: ["Hace seis años que desarrollo software, donde la mayoría de mi carrera fue puliendo experiencias de usuario como UI engineer en sistemas donde la fiabilidad, mantenibilidad y confianza del cliente importaban. Me importa crear interfaces que parecen sencillas por fuera, incluso cuando los sistemas detrás de ellas no lo son.",
+			"Recientemente me he encontrado trabajando en la intersección entre producto y desarrollo. Cerrando huecos de producto, asegurándome que la experiencia del usuario esté a la altura del producto."
+		],
+		howIWork: {
+			heading: 'Cómo trabajo',
+			body: [
+				'Hoy la construcción no es el cuello de botella, con una única oración podemos crear una feature en la mañana y shipearla en la tarde. Por eso hoy más que nunca es importante entender dónde estamos parados y a dónde queremos llegar.',
+				'Antes de escribir código defino qué significa "hecho" y qué queda afuera, y busco las incógnitas que nos pueden frenar. Después la IA implementa buena parte, y yo valido que lo entregado sea lo que habíamos acordado.',
+			],
+		},
+		values: {
+			heading: 'Qué valoro',
+			items: [
+				{ title: 'Equipo', body: 'Los mejores equipos en los que estuve me hicieron mejor ingeniero. Valoro los equipos en los que podemos crecer juntos.' },
+				{ title: 'Consistencia', body: 'Con IA, cada feature puede ser construida en una mañana, cada una siendo un poquito diferente. La consistencia es lo que separa un buen producto de uno genial.' },
+				{ title: 'Iteraciones', body: 'La primera versión nunca es la mejor. Hoy en día es muy fácil crear valor, así que pongo una primera versión real frente al cliente y mejoro con cada ronda.' },
+			],
+		},
+		factsHeading: 'Ficha técnica',
+		facts: [
+			{ label: 'Foco', value: 'Aplicaciones web, design systems, productos de punta a punta' },
+			{ label: 'Herramientas', value: 'TypeScript, React, Next.js, Node.js, GraphQL, Supabase' },
+			{ label: 'Testing', value: 'Jest, Playwright, Sentry' },
+			{ label: 'AI workflow', value: 'Claude Code, skills, subagents, MCP y más' },
+			{ label: 'Idiomas', value: 'Español (nativo), Inglés (avanzado)' },
+		],
+		closing: 'Busco equipos a los que les importe tanto cómo se sienten las cosas como si funcionan. Si el tuyo es así, me gustaría conocerte.',
+		actions: {
+			email: 'Escribime',
+			cv: 'Ver CV',
 		},
 	},
 	uses: {
@@ -243,7 +276,7 @@ export const es: Dictionary = {
 			'--text-base': 'Filas, tablas',
 			'--text-md': 'Texto de lectura',
 			'--text-lg': 'h1 de las páginas internas',
-			'--text-xl': 'h1 del inicio',
+			'--text-xl': 'h1 del inicio y de About',
 			'--text-display': 'Marca del 404',
 		},
 		spacing: {

@@ -5,9 +5,11 @@ import PlaceholderPage from '../../components/pages/PlaceholderPage.astro';
 import { isPageKey, sectionPages, type PageKey } from '../../components/pages/sectionPages';
 import { getDictionary } from '../../i18n/dictionaries';
 import { locales } from '../../i18n/locales';
-import { routes, sectionKeys, unindexedSections, type SectionKey } from '../../i18n/routes';
+import { localizedPath, routes, sectionKeys, unindexedSections, type SectionKey } from '../../i18n/routes';
 import type { PageMeta } from '../../i18n/types';
+import { site } from '../../data/site';
 import { pageTitle } from '../../lib/page-meta';
+import { profilePageJsonLd } from '../../lib/structured-data';
 import { hasChangelog } from '../../lib/changelog-entries';
 import { hasWriting } from '../../lib/writing-entries';
 
@@ -44,8 +46,30 @@ const placeholder = isPageKey(key) ? null : placeholderFor(key);
 const meta = placeholder
 	? { title: placeholder.title, description: placeholder.description }
 	: t[key as PageKey].meta;
+
+// About is the owner's profile page for search engines and link previews.
+const isProfile = key === 'about';
+const jsonLd = isProfile
+	? profilePageJsonLd({
+			url: new URL(localizedPath(key, locale), Astro.site).href,
+			name: site.name,
+			jobTitle: site.jobTitle,
+			image: new URL('/og.png', Astro.site).href,
+			sameAs: site.socialProfiles.map((p) => p.href),
+			knowsAbout: [...site.knowsAbout],
+			address: site.address,
+			locale,
+		})
+	: undefined;
 ---
 
-<Layout title={pageTitle(meta.title)} description={meta.description} routeKey={key} noindex={!Page || unindexedSections.includes(key)}>
+<Layout
+	title={pageTitle(meta.title)}
+	description={meta.description}
+	routeKey={key}
+	noindex={!Page || unindexedSections.includes(key)}
+	ogType={isProfile ? 'profile' : 'website'}
+	jsonLd={jsonLd}
+>
 	{placeholder ? <PlaceholderPage title={placeholder.title} /> : Page && <Page locale={locale} />}
 </Layout>

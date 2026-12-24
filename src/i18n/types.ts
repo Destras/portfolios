@@ -2,7 +2,7 @@ import type { ColorToken, LayoutToken, TextSizeToken } from '../data/styleguide'
 import type { PageKey } from '../components/pages/sectionPages';
 import type { SectionKey } from './routes';
 
-/** Home copy that replaces a collection entry's org and summary in "Trabajo destacado" (src/data/home.ts). */
+/** Copy that replaces a collection entry's org and summary in the home's featured work (src/data/home.ts). */
 export interface WorkOverride {
 	org: string;
 	summary: string;
@@ -30,7 +30,13 @@ export interface UsesRow {
 	note: string;
 }
 
-/** One fact-list row on the home page: label and value. */
+/** A titled paragraph in the About "What I value" section. */
+export interface ValueItem {
+	title: string;
+	body: string;
+}
+
+/** One fact-list row on the About page: label and value. */
 export interface Fact {
 	label: string;
 	value: string;
@@ -74,6 +80,7 @@ export interface Dictionary {
 			night: string;
 		};
 		nav: {
+			about: string;
 			projects: string;
 			writing: string;
 		};
@@ -140,27 +147,53 @@ export interface Dictionary {
 			stakeholders: string;
 		};
 	};
-	/** Home, the "Sobre mí" design (design/pages/home.md). */
+	/** Home: the pitch, featured writing and featured work (design/pages/home.md). */
 	home: {
 		meta: PageMeta;
-		eyebrow: string;
 		/** The page's h1. */
 		title: string;
-		lead: string;
-		actions: {
-			email: string;
-			cv: string;
-		};
-		/** Availability line under the actions (audit 2026-11-27, item 4). */
+		/** One string per paragraph. The tuple length keeps ES and EN in step. */
+		lead: readonly [string, string];
+		/** Availability line under the lead (audit 2026-11-27, item 4). */
 		availability: string;
-		/** Same order in both locales. The tuple length keeps ES and EN in step. */
-		facts: readonly [Fact, Fact, Fact];
+		writing: {
+			heading: string;
+			/** Link next to the heading, to the Writing page. */
+			allLink: string;
+		};
 		work: {
 			heading: string;
 			/** Link next to the heading, to the projects page. */
 			allLink: string;
-			/** The clinical platform row: "Freelance" and a longer summary than src/data/projects.json. */
-			clinical: WorkOverride;
+		};
+	};
+	/** About: the profile details that used to be on the home (design/pages/about.md). */
+	about: {
+		meta: PageMeta;
+		eyebrow: string;
+		/** The page's h1. */
+		title: string;
+		/** One string per paragraph. The tuple length keeps ES and EN in step. */
+		lead: readonly [string, string];
+		howIWork: {
+			heading: string;
+			/** One string per paragraph, any number. tests/dist.test.mjs checks that ES and EN have the same count. */
+			body: readonly string[];
+		};
+		/** One column per item on wide screens. The tuple length keeps ES and EN in step. */
+		values: {
+			heading: string;
+			items: readonly [ValueItem, ValueItem, ValueItem];
+		};
+		/** h2 above the facts. */
+		factsHeading: string;
+		/** Same order in both locales. The tuple length keeps ES and EN in step. */
+		facts: readonly [Fact, Fact, Fact, Fact, Fact];
+		/** Sentence right above the buttons, leading into them. */
+		closing: string;
+		actions: {
+			email: string;
+			cv: string;
 		};
 	};
 	uses: {

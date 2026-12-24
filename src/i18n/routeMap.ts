@@ -6,6 +6,7 @@ import { locales, type Locale } from './locales.ts';
  * `satisfies` fails the type check if a section is missing a locale.
  */
 export const routes = {
+	about: { es: 'about', en: 'about' },
 	projects: { es: 'proyectos', en: 'projects' },
 	/** Built and linked only when it has something to show: hasWriting() in src/lib/writing-entries.ts. */
 	writing: { es: 'escritos', en: 'writing' },

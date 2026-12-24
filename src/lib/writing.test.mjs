@@ -9,6 +9,7 @@ import {
 	formatMonth,
 	isoDate,
 	pairByLocale,
+	pickPieces,
 	sortNewestFirst,
 } from './writing.ts';
 
@@ -127,4 +128,14 @@ test('dates are formatted in UTC', () => {
 	assert.equal(formatMonth(first, 'es'), 'dic 2026');
 	assert.equal(formatMonth(first, 'en'), 'Dec 2026');
 	assert.equal(isoDate(first), '2026-12-01');
+});
+
+test('pickPieces keeps the order of the names', () => {
+	const pieces = [{ name: 'a' }, { name: 'b' }, { name: 'c' }];
+	assert.deepEqual(pickPieces(pieces, ['c', 'a']), [{ name: 'c' }, { name: 'a' }]);
+	assert.deepEqual(pickPieces(pieces, []), []);
+});
+
+test('pickPieces names the piece that is missing or unpublished', () => {
+	assert.throws(() => pickPieces([{ name: 'a' }], ['a', 'nope']), /"nope".*featuredWriting/);
 });

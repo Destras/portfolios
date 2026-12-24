@@ -21,16 +21,16 @@ export interface Site {
 	/** Origin, no trailing slash. */
 	url: string;
 	name: string;
-	/** JSON-LD `jobTitle` of the home page. */
+	/** JSON-LD `jobTitle` of the About page. */
 	jobTitle: string;
-	/** JSON-LD `address` of the home page. */
+	/** JSON-LD `address` of the About page. */
 	address: { locality: string; country: string };
 	email: string;
 	/** Both locales link the EN CV (owner decision 2026-11-27). The old /cv-en.pdf 301s here (public/_redirects). `null` = no CV: links are not rendered. */
 	cvHref: string | null;
-	/** External profiles: footer links and the JSON-LD `sameAs` of the home page. */
+	/** External profiles: footer links and the JSON-LD `sameAs` of the About page. */
 	socialProfiles: readonly SocialProfile[];
-	/** JSON-LD `knowsAbout` of the home page. Same list as the home "Herramientas" / "Tools" fact. */
+	/** JSON-LD `knowsAbout` of the About page. Same list as its "Herramientas" / "Tools" fact. */
 	knowsAbout: readonly string[];
 	sourceRepo: string;
 	/** Footer badge. `null` = not measured: the badge is not rendered. */

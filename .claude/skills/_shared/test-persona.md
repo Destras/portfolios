@@ -24,7 +24,8 @@ Dry-run overrides, by scenario (see `dry-run.md`):
   - Foco: Sistemas de diseño, accesibilidad y rendimiento web.
   - Herramientas: TypeScript, React, Astro, Playwright, Figma.
   - Idiomas: Español (nativo), inglés (avanzado, C1).
-- Descripción meta del home: aprobá el borrador que proponga si tiene entre 120 y 155 caracteres y nombra el cargo y la ciudad; si no, pedí que lo ajuste.
+- About: mismos textos que el home (hero y lead).
+- Descripción meta del home y de About: aprobá el borrador que proponga si tiene entre 120 y 155 caracteres y nombra el cargo y la ciudad; si no, pedí que lo ajuste.
 - Despedida del footer (ES): "Desde Córdoba, con cariño."
 - Traducciones: si te las muestra, aprobá si son fieles al español; corregí solo errores claros.
 
@@ -181,7 +182,8 @@ Se corre después del full run, antes de limpiar. El guard dispara otra vez porq
 | `now.building` | 1 | 2 | tuple change |
 | `now.offline` | 3 | 2 | tuple change |
 | `now.films` | 3 | 0 | empty block not rendered |
-| `home.facts` | 3 | 3 | no change |
+| `home.lead`, `about.lead` | 2 | 2 | no change |
+| `about.facts` | 5 | 3 | tuple change |
 | `now.learning` | 1 | 1 | no change |
 
 ## Known gaps (record, answer "skip")

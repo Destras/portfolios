@@ -1,0 +1,146 @@
+---
+/** About (/es/about/, /en/about/): who the owner is, contact and facts (design/pages/about.md). */
+import ButtonLink from '../ButtonLink.astro';
+import ProfileIntro from '../ProfileIntro.astro';
+import SectionTitle from '../SectionTitle.astro';
+import { site } from '../../data/site';
+import { getDictionary } from '../../i18n/dictionaries';
+import type { Locale } from '../../i18n/locales';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale).about;
+const eyebrow = `${site.name} — ${t.eyebrow}`;
+---
+
+<main id="contenido" class="page">
+	<ProfileIntro eyebrow={eyebrow} title={t.title} lead={t.lead} />
+	<section class="about-how" aria-labelledby="about-how">
+		<SectionTitle id="about-how" text={t.howIWork.heading} />
+		{t.howIWork.body.map((paragraph) => <p class="about-how__text">{paragraph}</p>)}
+	</section>
+	<section class="about-values" aria-labelledby="about-values">
+		<SectionTitle id="about-values" text={t.values.heading} />
+		<div class="about-values__grid">
+			{
+				t.values.items.map((item) => (
+					<div>
+						<h3 class="about-values__title">{item.title}</h3>
+						<p class="about-values__text">{item.body}</p>
+					</div>
+				))
+			}
+		</div>
+	</section>
+	<section class="about-facts" aria-labelledby="about-facts">
+		<SectionTitle id="about-facts" text={t.factsHeading} />
+		<dl class="fact-list">
+			{
+				t.facts.map((fact) => (
+					<div class="fact-list__row">
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</section>
+	<p class="about-closing">{t.closing}</p>
+	<div class="about-actions">
+		<ButtonLink href={`mailto:${site.email}`} variant="primary" data-track="email_click" data-location="hero">{t.actions.email}</ButtonLink>
+		{
+			site.cvHref && (
+				<ButtonLink href={site.cvHref} variant="secondary" arrow data-track="cv_click" data-location="hero" data-format="pdf">
+					{t.actions.cv}
+				</ButtonLink>
+			)
+		}
+	</div>
+</main>
+
+<style>
+	.about-how,
+	.about-values,
+	.about-facts {
+		margin-top: var(--space-section);
+	}
+
+	.about-how__text {
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
+	}
+
+	.about-how__text + .about-how__text {
+		margin-top: var(--space-4);
+	}
+
+	.about-values__grid {
+		display: grid;
+		gap: var(--space-6);
+	}
+
+	.about-values__title {
+		margin-bottom: var(--space-2);
+		font-size: var(--text-md);
+		font-weight: var(--weight-semibold);
+	}
+
+	.about-values__text {
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
+	}
+
+	/* Leads into the buttons: closer to them than to the facts. */
+	.about-closing {
+		margin-top: var(--space-section);
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
+	}
+
+	/* Wraps on narrow screens instead of overflowing. */
+	.about-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+
+	.fact-list {
+		border-top: var(--border-width) solid var(--color-border);
+		font-family: var(--font-accent);
+		font-size: var(--text-xs);
+		line-height: var(--leading-normal);
+	}
+
+	.fact-list__row {
+		display: flex;
+		gap: var(--space-4);
+		padding-block: var(--space-4);
+		border-bottom: var(--border-width) solid var(--color-border);
+	}
+
+	.fact-list dt {
+		flex: none;
+		width: var(--fact-label-col);
+		color: var(--color-text-muted);
+	}
+
+	.fact-list dd {
+		flex: 1;
+		min-width: 0;
+		color: var(--color-text);
+	}
+
+	@media (width >= 48rem) /* --bp-md */ {
+		.about-values__grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.fact-list dt {
+			width: var(--row-date-col);
+		}
+	}
+</style>

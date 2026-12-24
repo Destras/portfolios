@@ -1,7 +1,7 @@
 // Run: npm test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { profilePageJsonLd, breadcrumbJsonLd, serializeJsonLd } from './structured-data.ts';
+import { profilePageJsonLd, websiteJsonLd, breadcrumbJsonLd, serializeJsonLd } from './structured-data.ts';
 
 test('profilePageJsonLd wraps a Person with the given address', () => {
 	const d = profilePageJsonLd({
@@ -41,4 +41,12 @@ test('serializeJsonLd escapes <', () => {
 	const out = serializeJsonLd({ x: '</script>' });
 	assert.ok(!out.includes('<'));
 	assert.deepEqual(JSON.parse(out), { x: '</script>' });
+});
+
+test('websiteJsonLd names the site and its author', () => {
+	const d = websiteJsonLd({ url: 'https://x.com/en/', name: 'X', author: { name: 'X', url: 'https://x.com/en/about/' }, locale: 'en' });
+	assert.equal(d['@type'], 'WebSite');
+	assert.equal(d.url, 'https://x.com/en/');
+	assert.equal(d.inLanguage, 'en');
+	assert.deepEqual(d.author, { '@type': 'Person', name: 'X', url: 'https://x.com/en/about/' });
 });

@@ -1,11 +1,10 @@
 ---
 import PageTitle from '../PageTitle.astro';
 import SectionTitle from '../SectionTitle.astro';
-import WritingList, { type WritingItem } from '../WritingList.astro';
+import WritingList from '../WritingList.astro';
 import { getDictionary } from '../../i18n/dictionaries';
 import type { Locale } from '../../i18n/locales';
-import { writingPaths } from '../../i18n/routes';
-import { getCaseStudies } from '../../lib/writing-entries';
+import { getCaseStudies, toWritingItems } from '../../lib/writing-entries';
 
 /** Writing (/es/escritos/, /en/writing/): one section per kind of piece. Only case studies for now; notes come later (ADR 0003). */
 interface Props {
@@ -15,12 +14,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale).writing;
 
-const caseStudies: WritingItem[] = (await getCaseStudies()).map(({ entries, publishedAt, slugs }) => ({
-	title: entries[locale].data.title,
-	summary: entries[locale].data.listSummary,
-	publishedAt,
-	href: writingPaths(slugs)[locale],
-}));
+const caseStudies = toWritingItems(await getCaseStudies(), locale);
 ---
 
 <main id="contenido" class="page">

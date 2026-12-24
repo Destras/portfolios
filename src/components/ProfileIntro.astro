@@ -1,0 +1,60 @@
+---
+/** Opening block of the home and About pages: the h1 and the lead, with an optional eyebrow above and availability line below. */
+interface Props {
+	eyebrow?: string;
+	/** The page's h1. */
+	title: string;
+	/** One string per paragraph. */
+	lead: readonly string[];
+	availability?: string;
+}
+
+const { eyebrow, title, lead, availability } = Astro.props;
+---
+
+{eyebrow && <p class="profile-intro__eyebrow">{eyebrow}</p>}
+<h1 class="profile-intro__title">{title}</h1>
+{lead.map((paragraph) => <p class="profile-intro__lead">{paragraph}</p>)}
+{availability && <p class="profile-intro__availability">{availability}</p>}
+
+<style>
+	.profile-intro__eyebrow {
+		font-family: var(--font-accent);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+		color: var(--color-text-muted);
+	}
+
+	.profile-intro__title {
+		font-size: var(--text-xl);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-hero);
+		letter-spacing: var(--tracking-tight);
+		color: var(--color-text);
+		text-wrap: pretty;
+	}
+
+	.profile-intro__eyebrow + .profile-intro__title {
+		margin-top: var(--space-6);
+	}
+
+	.profile-intro__lead {
+		margin-top: var(--space-6);
+		font-size: var(--text-md);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text);
+		text-wrap: pretty;
+	}
+
+	.profile-intro__lead + .profile-intro__lead {
+		margin-top: var(--space-4);
+	}
+
+	.profile-intro__availability {
+		margin-top: var(--space-4);
+		font-family: var(--font-accent);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+		color: var(--color-text-muted);
+	}
+</style>

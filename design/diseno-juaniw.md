@@ -52,6 +52,7 @@ Juan confirmó las 6 recomendaciones. El documento las tiene aplicadas.
 | Página | Ruta ES | Ruta EN | h1 | Copy | En el MVP |
 |---|---|---|---|---|---|
 | Inicio | `/es` | `/en` | La frase del hero | copy-mvp §4.2–4.5 | **Sí** |
+| About | `/es/about` | `/en/about` | La frase del hero, por ahora | `about.*` en el diccionario | Construida el 2026-12-23 (`design/pages/about.md`) |
 | Now | `/es/now` | `/en/now` | Now / Now (2026-11-25) | copy-mvp §4.7 | **Sí** |
 | Uses | `/es/uses` | `/en/uses` | Uses | copy-mvp §4.8 | **Sí** |
 | 404 | cualquier ruta inexistente | | Esta página no existe. / This page doesn't exist. | copy-mvp §4.9 | **Sí** |
@@ -66,7 +67,7 @@ Juan confirmó las 6 recomendaciones. El documento las tiene aplicadas.
 
 - **Redirección de `/`:** a `/es` o `/en` según `Accept-Language`. Si el primer idioma es español (`es`, `es-AR`, etc.), va a `/es`; en cualquier otro caso, a `/en`. Es una redirección 307, para que no quede cacheada. Ver Anexo A.3.
 - **Selector de idioma:** en el MVP las rutas son iguales en los dos idiomas (`now`, `uses`), así que el selector solo cambia el prefijo. En la fase 2 usa el mapa `routes` del Anexo A.3.
-- **Navegación principal (MVP):** Ahora · Uses · CV (copy-mvp §4.1). **Actual (2026-12-22):** Proyectos · Escritos; Now queda solo en el footer.
+- **Navegación principal (MVP):** Ahora · Uses · CV (copy-mvp §4.1). **Actual (2026-12-23):** About · Proyectos · Escritos; Now queda solo en el footer.
 - **Footer:** LinkedIn · GitHub · CV, y debajo "Actualizado en {mes} {año} · Desde Rosario con amor." (copy-mvp §4.6). **Actual (2026-12-23):** se suman una segunda fila de links y el resultado de Website Carbon (§8.5).
 
 > **Regla:** ninguna página de la fase 2 se publica sin su copy. Ni con "próximamente" ni a medias.
@@ -1355,6 +1356,8 @@ Se toman de la v1 de Claude Design cuando existan las páginas. **No van en `com
 Todas usan: `SkipLink` → `SiteHeader` → `<main id="contenido" class="page">` → `.site-footer-wrap` + `SiteFooter`.
 
 ### 9.1 Inicio — `/es` / `/en`
+> **Actual (2026-12-23):** frase, lead, disponibilidad, Escritos destacados y Trabajo destacado. El resto pasó a About. Ver `design/pages/home.md` y `design/pages/about.md`; lo que sigue es el diseño original.
+
 - **h1:** la frase del hero (copy-mvp §4.2).
 - **Meta title / description:** copy-mvp §4.9.
 - **Secciones, en orden:**

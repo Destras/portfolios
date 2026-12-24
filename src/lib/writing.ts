@@ -152,6 +152,15 @@ export function buildVisiblePieces<E extends WritingEntry>(
 	};
 }
 
+/** The pieces picked by hand in `featuredWriting` (src/data/home.ts), in that order. Throws on a name with no published piece, so the build fails. */
+export function pickPieces<P extends { readonly name: string }>(pieces: readonly P[], names: readonly string[]): readonly P[] {
+	return names.map((name) => {
+		const piece = pieces.find((candidate) => candidate.name === name);
+		if (!piece) throw new Error(`Writing: "${name}" is not a published piece. Fix or remove it in featuredWriting (src/data/home.ts)`);
+		return piece;
+	});
+}
+
 /** "dic 2026" / "Dec 2026". UTC, because a frontmatter date is midnight UTC: local time would show the day before. */
 export function formatMonth(date: Date, locale: Locale): string {
 	return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);

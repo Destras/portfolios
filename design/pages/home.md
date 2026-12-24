@@ -2,6 +2,19 @@
 
 > **Status: built and verified automatically, waiting for the owner's manual checks.** The "Sobre mí" design was first built as the Process page (plan: `docs/superpowers/plans/2026-11-25-process-page.md`). The same day the owner moved it to the home and deleted the Process page (plan: `docs/superpowers/plans/2026-11-25-home-from-process.md`). This spec replaces the earlier home spec (Hero → Trabajo destacado, 2026-11-24; see git history).
 
+## Owner decisions: shorter home (2026-12-23)
+
+Plan: `docs/superpowers/plans/2026-12-23-about-page-and-home-trim.md`. These replace whatever contradicts them below, the structure and copy sections included.
+
+| # | Decision |
+|---|---|
+| D-SH1 | Structure: h1 → lead (two paragraphs) → availability → "Escritos destacados" → "Trabajo destacado". The eyebrow, buttons and facts moved to About (`design/pages/about.md`); the freelance row is on Projects only |
+| D-SH2 | Featured writing is picked by hand in `featuredWriting` (`src/data/home.ts`). An empty list hides the section; a name that is not a published piece fails the build |
+| D-SH3 | Featured work rows: `harness`, `split-io`. Supersedes D-CW2 and D-CW4 |
+| D-SH4 | JSON-LD is `WebSite` with the owner as author, and `og:type` is `website`. The `ProfilePage` is About |
+
+Current copy lives under `home.*` in `src/i18n/{es,en}.ts`.
+
 ## Owner decisions: clickable featured work (2026-11-25)
 
 Plan: `docs/superpowers/plans/2026-11-25-clickable-featured-work.md`.
