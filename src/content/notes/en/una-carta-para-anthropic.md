@@ -7,13 +7,13 @@ metaDescription: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
 publishedAt: 2026-12-25
 ---
 
-Lorem ipsum dolor sit amet:
+Dear Claude Code team,
 
-Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+It sure was a weird year for everyone. A lot of people's dreams came true, while others had to relearn their craft. I still remember when all we used was the IDE's autocomplete. Now we have an army of agents writing and validating code. That gave us time to think about what really matters.
 
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.
+I wanted to share a little of what we did this year with "Claudio" (our nickname for Claude Code). We were able to make a client's 20-year-old dream come true. He had always imagined a mobile app to support his patients through the silence between one therapy session and the next. This year, thanks to Claudio and millions of tokens, that dream became real.
 
-Excepteur sint occaecat cupidatat non proident.
+Our whole team thanks you.
 
-Sunt in culpa qui officia,\
+Let's have an awesome 2027,\
 Juan
