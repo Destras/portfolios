@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import BackLink from '../BackLink.astro';
+import PageTitle from '../PageTitle.astro';
+import Prose from '../Prose.astro';
+import { getDictionary } from '../../i18n/dictionaries';
+import type { Locale } from '../../i18n/locales';
+import { localizedPath } from '../../i18n/routes';
+import { formatMonth, isoDate } from '../../lib/writing';
+import type { Note } from '../../lib/writing-entries';
+
+/** Note body: back link, h1, publication date, Markdown. No TL;DR: a note is short. */
+interface Props {
+	locale: Locale;
+	piece: Note;
+}
+
+const { locale, piece } = Astro.props;
+const t = getDictionary(locale).writing;
+const entry = piece.entries[locale];
+const { Content } = await render(entry);
+---
+
+<main id="contenido" class="page">
+	<BackLink href={localizedPath('writing', locale)} label={t.back} />
+	<PageTitle title={entry.data.title}>
+		<p class="note__date">
+			<time datetime={isoDate(piece.publishedAt)}>{formatMonth(piece.publishedAt, locale)}</time>
+		</p>
+	</PageTitle>
+	<Prose>
+		<Content />
+	</Prose>
+</main>
+
+<style>
+	.note__date {
+		margin-top: var(--space-2);
+		font-family: var(--font-accent);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

@@ -41,6 +41,7 @@ export const en: Dictionary = {
 		},
 		title: 'Writing',
 		caseStudiesHeading: 'Case studies',
+		notesHeading: 'Notes',
 		aiTranslatedNotice: 'This page was translated from Spanish by an AI and I haven’t reviewed it yet. A reviewed version is coming soon.',
 		tldrHeading: 'TL;DR',
 		back: '← Writing',

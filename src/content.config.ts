@@ -95,4 +95,27 @@ const caseStudies = defineCollection({
 		.strict(),
 });
 
-export const collections = { projects, experiences, projectDetails, experienceDetails, caseStudies };
+/**
+ * Notes of the Writing section (ADR 0003): short pieces, one Markdown file per locale at src/content/notes/{es,en}/{name}.md.
+ * The fields mean the same as in a case study; a note has no TL;DR. Read them through getNotes() in src/lib/writing-entries.ts.
+ */
+const notes = defineCollection({
+	loader: glob({ base: './src/content/notes', pattern: '**/*.md' }),
+	schema: z
+		.object({
+			title: z.string().min(1),
+			/** One-line text of the row in the Writing list, and the meta description when `metaDescription` is absent. */
+			listSummary: z.string().min(1),
+			/** ~120–160 chars. */
+			metaDescription: z.string().min(1).optional(),
+			publishedAt: z.date(),
+			urlSlug: z
+				.string()
+				.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+				.optional(),
+			draft: z.boolean().default(false),
+		})
+		.strict(),
+});
+
+export const collections = { projects, experiences, projectDetails, experienceDetails, caseStudies, notes };

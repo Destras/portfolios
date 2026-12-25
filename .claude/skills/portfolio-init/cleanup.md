@@ -10,7 +10,7 @@ Build the confirmation list from the repo, not from this file: name every work e
 |---|---|
 | Work rows | `src/data/experiences.json` and `src/data/projects.json` each become `[]` (one line, trailing newline). |
 | Work bodies | Delete every `.md` under `src/content/experiences/{es,en}/` and `src/content/projects/{es,en}/`. Keep the folders' parents; `git` drops the empty ones. |
-| Case studies | Delete every `.md` under `src/content/case-studies/{es,en}/`. With none left, the Writing section and its nav link are not built. In `src/data/home.ts`, set `featuredWriting` to `[]`: a name left there fails the build. |
+| Case studies and notes | Delete every `.md` under `src/content/case-studies/{es,en}/` and `src/content/notes/{es,en}/`. With none left, the Writing section and its nav link are not built. In `src/data/home.ts`, set `featuredWriting` to `[]`: a name left there fails the build. |
 | Changelog | `src/data/changelog.json` becomes `[]` (one line, trailing newline). With no entries, the Changelog page and its footer link are not built. |
 | Featured list | In `src/data/home.ts`, `featuredRefs` returns `[]`. Keep its doc comment and the `t` parameter: `portfolio-work` uses it for overrides. |
 | Home overrides | Every key under `home.work` other than `heading` and `allLink` (none today): delete it from both dictionaries, and delete its `<key>: WorkOverride;` line and any doc comment above it from `src/i18n/types.ts`. |

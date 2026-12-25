@@ -8,6 +8,7 @@ import {
 	findProblems,
 	formatMonth,
 	isoDate,
+	joinKinds,
 	pairByLocale,
 	pickPieces,
 	sortNewestFirst,
@@ -21,7 +22,7 @@ function deepFreeze(value) {
 
 const entry = (id, data = {}) => ({
 	id,
-	data: { title: id, listSummary: 'l', summary: 's', publishedAt: new Date('2026-12-22'), draft: false, ...data },
+	data: { title: id, listSummary: 'l', publishedAt: new Date('2026-12-22'), draft: false, ...data },
 });
 const pair = (name, data = {}) => [entry(`es/${name}`, data), entry(`en/${name}`, data)];
 const names = (pieces) => pieces.map((p) => p.name);
@@ -119,6 +120,20 @@ test('buildVisiblePieces throws one error with every problem, drafts included', 
 		() => buildVisiblePieces(entries, { includeDrafts: false }),
 		(e) => /^Writing check failed:/.test(e.message) && /only-es/.test(e.message) && /fr\/other/.test(e.message) && /"bad".*draft/.test(e.message),
 	);
+});
+
+// joinKinds
+
+test('joinKinds joins the kinds in order', () => {
+	const [studies, notes] = [pairing(...pair('study')).pieces, pairing(...pair('note')).pieces];
+	assert.deepEqual(names(joinKinds(studies, notes)), ['study', 'note']);
+	assert.deepEqual(joinKinds([], []), []);
+});
+
+test('joinKinds throws when a note and a case study share a URL', () => {
+	const studies = pairing(...pair('study', { urlSlug: 'same' })).pieces;
+	const notes = pairing(entry('es/note', { urlSlug: 'same' }), entry('en/note')).pieces;
+	assert.throws(() => joinKinds(studies, notes), /"study" and "note" share the es URL slug "same"/);
 });
 
 // Dates

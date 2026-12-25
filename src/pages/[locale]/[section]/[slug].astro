@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../../layouts/Layout.astro';
 import CaseStudyPage from '../../../components/pages/CaseStudyPage.astro';
+import NotePage from '../../../components/pages/NotePage.astro';
 import WorkDetailPage from '../../../components/pages/WorkDetailPage.astro';
 import { locales, type Locale } from '../../../i18n/locales';
 import { getDictionary } from '../../../i18n/dictionaries';
@@ -9,17 +10,17 @@ import { detailBases, detailPaths, detailSlugs, localizedPath, routes, writingPa
 import { breadcrumbJsonLd } from '../../../lib/structured-data';
 import { detailTitle } from '../../../lib/page-meta';
 import { getWorkDetails, type WorkDetail } from '../../../lib/work-details';
-import { getCaseStudies, type CaseStudy } from '../../../lib/writing-entries';
+import { getAllWriting, type CaseStudy, type Note } from '../../../lib/writing-entries';
 
 interface Props {
 	locale: Locale;
-	detail: WorkDetail<WorkKind> | CaseStudy;
+	detail: WorkDetail<WorkKind> | CaseStudy | Note;
 }
 
 // Every detail page of the site, since two route files can't share this pattern.
 // Work: one route per (kind × detail × locale), /es/proyectos/{slug}/, /en/experience/{slug}/, … Only rows with a
 // Markdown body get a page. Writing: /es/escritos/{slug}/, /en/writing/{slug}/.
-// getWorkDetails and getCaseStudies fail the build on a broken locale pair.
+// getWorkDetails and getAllWriting fail the build on a broken locale pair.
 export const getStaticPaths = (async () => {
 	const kinds = Object.keys(detailBases) as WorkKind[];
 	const details = (await Promise.all(kinds.map((kind) => getWorkDetails(kind)))).flat();
@@ -33,7 +34,7 @@ export const getStaticPaths = (async () => {
 			props: { locale, detail },
 		})),
 	);
-	const writing = (await getCaseStudies()).flatMap((detail) =>
+	const writing = (await getAllWriting()).flatMap((detail) =>
 		locales.map((locale) => ({
 			params: { locale, section: routes.writing[locale], slug: detail.slugs[locale] },
 			props: { locale, detail },
@@ -51,6 +52,11 @@ function caseStudyHead({ entries, slugs }: CaseStudy) {
 	return { title, role: undefined, description: metaDescription ?? summary, paths: writingPaths(slugs), section: 'writing' as const };
 }
 
+function noteHead({ entries, slugs }: Note) {
+	const { title, listSummary, metaDescription } = entries[locale].data;
+	return { title, role: undefined, description: metaDescription ?? listSummary, paths: writingPaths(slugs), section: 'writing' as const };
+}
+
 function workHead({ kind, slug, row: { data } }: WorkDetail<WorkKind>) {
 	return {
 		title: 'name' in data ? data.name[locale] : data.org,
@@ -61,7 +67,13 @@ function workHead({ kind, slug, row: { data } }: WorkDetail<WorkKind>) {
 	};
 }
 
-const { title, role, description, paths, section } = detail.kind === 'case-studies' ? caseStudyHead(detail) : workHead(detail);
+function headOf(detail: Props['detail']) {
+	if (detail.kind === 'case-studies') return caseStudyHead(detail);
+	if (detail.kind === 'notes') return noteHead(detail);
+	return workHead(detail);
+}
+
+const { title, role, description, paths, section } = headOf(detail);
 const pageTitle = detailTitle({ name: title, role });
 const abs = (path: string) => new URL(path, Astro.site).href;
 const jsonLd = breadcrumbJsonLd([
@@ -72,5 +84,13 @@ const jsonLd = breadcrumbJsonLd([
 ---
 
 <Layout title={pageTitle} description={description} routeKey={section} paths={paths} ogType="article" jsonLd={jsonLd}>
-	{detail.kind === 'case-studies' ? <CaseStudyPage locale={locale} piece={detail} /> : <WorkDetailPage locale={locale} detail={detail} />}
+	{
+		detail.kind === 'case-studies' ? (
+			<CaseStudyPage locale={locale} piece={detail} />
+		) : detail.kind === 'notes' ? (
+			<NotePage locale={locale} piece={detail} />
+		) : (
+			<WorkDetailPage locale={locale} detail={detail} />
+		)
+	}
 </Layout>

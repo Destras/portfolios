@@ -4,9 +4,9 @@ import SectionTitle from '../SectionTitle.astro';
 import WritingList from '../WritingList.astro';
 import { getDictionary } from '../../i18n/dictionaries';
 import type { Locale } from '../../i18n/locales';
-import { getCaseStudies, toWritingItems } from '../../lib/writing-entries';
+import { getCaseStudies, getNotes, toWritingItems } from '../../lib/writing-entries';
 
-/** Writing (/es/escritos/, /en/writing/): one section per kind of piece. Only case studies for now; notes come later (ADR 0003). */
+/** Writing (/es/escritos/, /en/writing/): one section per kind of piece, left out when it has none (ADR 0003). */
 interface Props {
 	locale: Locale;
 }
@@ -15,12 +15,25 @@ const { locale } = Astro.props;
 const t = getDictionary(locale).writing;
 
 const caseStudies = toWritingItems(await getCaseStudies(), locale);
+const notes = toWritingItems(await getNotes(), locale);
 ---
 
 <main id="contenido" class="page">
 	<PageTitle title={t.title} />
-	<section class="page__section" aria-labelledby="case-studies-title">
-		<SectionTitle id="case-studies-title" text={t.caseStudiesHeading} />
-		<WritingList items={caseStudies} locale={locale} />
-	</section>
+	{
+		caseStudies.length > 0 && (
+			<section class="page__section" aria-labelledby="case-studies-title">
+				<SectionTitle id="case-studies-title" text={t.caseStudiesHeading} />
+				<WritingList items={caseStudies} locale={locale} />
+			</section>
+		)
+	}
+	{
+		notes.length > 0 && (
+			<section class="page__section" aria-labelledby="notes-title">
+				<SectionTitle id="notes-title" text={t.notesHeading} />
+				<WritingList items={notes} locale={locale} />
+			</section>
+		)
+	}
 </main>
