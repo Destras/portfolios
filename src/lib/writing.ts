@@ -10,7 +10,6 @@ import { isLocale, locales, type Locale } from '../i18n/locales.ts';
 export interface WritingData {
 	readonly title: string;
 	readonly listSummary: string;
-	readonly summary: string;
 	readonly metaDescription?: string;
 	readonly publishedAt: Date;
 	readonly urlSlug?: string;
@@ -95,6 +94,20 @@ function describeMissing({ name, missing }: IncompletePiece<WritingEntry>): stri
 	return `"${name}" is missing ${missing.join(', ')}`;
 }
 
+/** Pieces that would get the same page. URLs are flat, so this also applies across kinds of piece. */
+function findSlugClashes(pieces: readonly WritingPiece<unknown>[]): readonly string[] {
+	return locales.flatMap((locale) =>
+		repeated(pieces.map(({ slugs }) => slugs[locale])).map((slug) => {
+			const owners = pieces.filter(({ slugs }) => slugs[locale] === slug).map(({ name }) => `"${name}"`);
+			return `${owners.join(' and ')} share the ${locale} URL slug "${slug}"`;
+		}),
+	);
+}
+
+function throwOnProblems(problems: readonly string[]): void {
+	if (problems.length > 0) throw new Error(`Writing check failed:\n${problems.join('\n')}`);
+}
+
 /** Validates: every reason the build must fail, drafts included. Empty when all is well. */
 export function findProblems({ pieces, incomplete, misplaced }: Pairing<WritingEntry>): readonly string[] {
 	const differs = (piece: WritingPiece<WritingEntry>, valueOf: (data: WritingData) => unknown) =>
@@ -107,12 +120,7 @@ export function findProblems({ pieces, incomplete, misplaced }: Pairing<WritingE
 		...pieces
 			.filter((piece) => differs(piece, (data) => data.publishedAt.getTime()))
 			.map(({ name }) => `"${name}" has a different publishedAt per locale`),
-		...locales.flatMap((locale) =>
-			repeated(pieces.map(({ slugs }) => slugs[locale])).map((slug) => {
-				const owners = pieces.filter(({ slugs }) => slugs[locale] === slug).map(({ name }) => `"${name}"`);
-				return `${owners.join(' and ')} share the ${locale} URL slug "${slug}"`;
-			}),
-		),
+		...findSlugClashes(pieces),
 	];
 }
 
@@ -143,13 +151,19 @@ export function buildVisiblePieces<E extends WritingEntry>(
 	options: { readonly includeDrafts: boolean },
 ): { readonly pieces: readonly WritingPiece<E>[]; readonly warnings: readonly string[] } {
 	const pairing = pairByLocale(entries);
-	const problems = findProblems(pairing);
-	if (problems.length > 0) throw new Error(`Writing check failed:\n${problems.join('\n')}`);
+	throwOnProblems(findProblems(pairing));
 
 	return {
 		pieces: sortNewestFirst(filterVisible(pairing.pieces, options)),
 		warnings: findDraftsInProgress(pairing),
 	};
+}
+
+/** Joins every kind of piece into one list. Throws when two of them share a URL, which buildVisiblePieces() can't see across collections. */
+export function joinKinds<P extends WritingPiece<unknown>>(...kinds: readonly (readonly P[])[]): readonly P[] {
+	const pieces = kinds.flat();
+	throwOnProblems(findSlugClashes(pieces));
+	return pieces;
 }
 
 /** The pieces picked by hand in `featuredWriting` (src/data/home.ts), in that order. Throws on a name with no published piece, so the build fails. */

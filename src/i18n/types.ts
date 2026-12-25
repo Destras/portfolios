@@ -110,12 +110,13 @@ export interface Dictionary {
 		projectsHeading: string;
 		experienceHeading: string;
 	};
-	/** Writing section (ADR 0003). The pieces live in src/content/case-studies. */
+	/** Writing section (ADR 0003). The pieces live in src/content/case-studies and src/content/notes. */
 	writing: {
 		meta: PageMeta;
 		/** The page's h1. */
 		title: string;
 		caseStudiesHeading: string;
+		notesHeading: string;
 		/** Shown on a piece whose frontmatter has `aiTranslated: true`. */
 		aiTranslatedNotice: string;
 		/** Heading of the summary at the top of a piece. */

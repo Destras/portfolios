@@ -77,6 +77,10 @@ Remove a row: delete its JSON object, both `.md` bodies, its `featuredRefs` entr
 
 `draft: true` shows a piece in `astro dev` only. A draft written in one locale only is skipped with a warning. Publish: remove `draft` in both files. With nothing published, a build has no Writing page, nav link or 404 row.
 
+## Writing: notes
+
+Short pieces at `src/content/notes/{es,en}/<name>.md`, listed below the case studies. Same rules and frontmatter as a case study, except: no `summary` (a note has no TL;DR), no `aiTranslated`, and no fixed body structure. `metaDescription`, or `listSummary` without it, must be 120-160 chars. A note and a case study can't share a URL slug: the build fails.
+
 ## Changelog
 
 One object per version in `src/data/changelog.json`, both languages in each. Rules: `src/lib/changelog.ts`. A missing translation, an invalid or repeated version, or a version dated before an older one fails the build. The page sorts by version, so the order in the file doesn't matter. `[]` = no page and no footer link.

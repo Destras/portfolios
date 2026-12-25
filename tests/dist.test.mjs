@@ -351,20 +351,25 @@ test('the analytics script is on every page but /notrack/, and posthog-js stays 
 	assert.match(code, /import\(/, 'no dynamic import in the analytics entry');
 });
 
-// Case studies: frontmatter is the source, so these tests hold with drafts only and with published pieces.
-const writingDir = (l) => join(root, 'src/content/case-studies', l);
+// Writing: frontmatter is the source, so these tests hold with drafts only and with published pieces.
+const writingDir = (folder, l) => join(root, 'src/content', folder, l);
 const field = (src, key) => src.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1].trim();
-const caseStudies = (existsSync(writingDir('es')) ? readdirSync(writingDir('es')) : [])
+const readPieces = (folder) => (existsSync(writingDir(folder, 'es')) ? readdirSync(writingDir(folder, 'es')) : [])
 	.filter((f) => f.endsWith('.md'))
 	.map((f) => {
-		const src = Object.fromEntries(locales.map((l) => [l, readFileSync(join(writingDir(l), f), 'utf8').split(/^---$/m)[1]]));
+		const src = Object.fromEntries(locales.map((l) => [l, readFileSync(join(writingDir(folder, l), f), 'utf8').split(/^---$/m)[1]]));
 		return {
 			name: f.replace(/\.md$/, ''),
 			draft: field(src.es, 'draft') === 'true',
 			slugs: Object.fromEntries(locales.map((l) => [l, field(src[l], 'urlSlug') ?? f.replace(/\.md$/, '')])),
 		};
 	});
-const publishedStudies = caseStudies.filter((c) => !c.draft);
+const caseStudies = readPieces('case-studies');
+const notes = readPieces('notes');
+const allPieces = [...caseStudies, ...notes];
+const isPublished = (c) => !c.draft;
+const publishedStudies = caseStudies.filter(isPublished);
+const publishedPieces = allPieces.filter(isPublished);
 // Names in featuredWriting, in order, parsed from src/data/home.ts like the work refs.
 const featuredWriting = [...(readFileSync(join(root, 'src/data/home.ts'), 'utf8').match(/featuredWriting[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const writingBase = { es: '/es/escritos/', en: '/en/writing/' };
@@ -385,12 +390,12 @@ test('home is the intro, featured writing and featured work, with no contact but
 });
 
 test('drafts are never built', () => {
-	for (const { slugs } of caseStudies.filter((c) => c.draft))
+	for (const { slugs } of allPieces.filter((c) => c.draft))
 		for (const l of locales) assert.ok(!existsSync(join(dist, writingBase[l], slugs[l], 'index.html')), slugs[l]);
 });
 
 test('Writing exists and is linked only when something is published', () => {
-	const live = publishedStudies.length > 0;
+	const live = publishedPieces.length > 0;
 	const sitemap = readDist('sitemap-0.xml');
 	for (const l of locales) {
 		assert.equal(existsSync(join(dist, writingBase[l], 'index.html')), live, l);
@@ -409,8 +414,16 @@ test('Now is in the footer, not in the header nav or the 404 rows', () => {
 	assert.ok(!readDist('404.html').match(/<main[\s\S]*<\/main>/)[0].includes('href="/en/now/"'));
 });
 
-test('published case studies are listed, cross-linked and described', { skip: publishedStudies.length === 0 && 'nothing published' }, () => {
-	for (const { slugs } of publishedStudies) {
+test('the Writing page has one section per kind with something published', { skip: publishedPieces.length === 0 && 'nothing published' }, () => {
+	for (const l of locales) {
+		const html = readDist(`${writingBase[l].slice(1)}index.html`);
+		assert.equal(html.includes('id="case-studies-title"'), publishedStudies.length > 0, `${l} case studies`);
+		assert.equal(html.includes('id="notes-title"'), notes.some(isPublished), `${l} notes`);
+	}
+});
+
+test('published pieces are listed, cross-linked and described', { skip: publishedPieces.length === 0 && 'nothing published' }, () => {
+	for (const { slugs } of publishedPieces) {
 		for (const [l, other] of [['es', 'en'], ['en', 'es']]) {
 			const path = `${writingBase[l]}${slugs[l]}/`;
 			const html = readDist(`${path.slice(1)}index.html`);

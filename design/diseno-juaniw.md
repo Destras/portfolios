@@ -59,7 +59,7 @@ Juan confirmó las 6 recomendaciones. El documento las tiene aplicadas.
 | CV | `/cv-en.pdf` | `/cv-en.pdf` | — | — | **Sí** (por ahora solo en inglés) |
 | Proyectos | `/es/proyectos` | `/en/projects` | Proyectos / Projects | `src/data/*.json` + diccionario (ver §9.5) | **Sí** (desde el 2026-11-24) |
 | Detalle de proyecto | `/es/proyectos/{slug}` | `/en/projects/{slug}` | Nombre del proyecto | Falta | No (fase 2) |
-| Escritos (casos de estudio; notas más adelante) | `/es/escritos` | `/en/writing` | Escritos / Writing | Diccionario | Construida el 2026-12-22; se publica con el primer caso (ADR 0003) |
+| Escritos (casos de estudio y notas) | `/es/escritos` | `/en/writing` | Escritos / Writing | Diccionario | Construida el 2026-12-22; se publica con el primer caso (ADR 0003) |
 | Escrito | `/es/escritos/{slug}` | `/en/writing/{slug}` | Título del escrito | `src/content/case-studies/` (falta el caso real) | Ídem |
 | ~~Proceso~~ | — | — | — | Eliminada el 2026-11-25: su contenido (Sobre mí) es ahora el Inicio (`design/pages/home.md`) | — |
 | Colofón | `/es/colofon` | `/en/colophon` | Colofón / Colophon | Falta | No (fase 2) |
