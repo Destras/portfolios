@@ -2,8 +2,7 @@
 title: A letter to Anthropic
 urlSlug: a-letter-to-anthropic
 listSummary: A thank-you to the Claude Code team for this year.
-# TODO: placeholder description and body. The owner translates them before this is deployed.
-metaDescription: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim.
+metaDescription: "A thank-you letter to the Claude Code team for the year we made a client's 20-year-old dream come true: an app to support his patients."
 publishedAt: 2026-12-25
 ---
 
