@@ -346,7 +346,7 @@ Real database
 1/2  Ana · Argentina · 2026-12-27
      Llegué por tu nota sobre la UI vieja.
      https://example.com
-     [a]pprove  [d]iscard  [s]kip: a
+     [a]pprove  [d]iscard  [s]kip  [q]uit: a
 
 2/2  …
 
@@ -362,7 +362,9 @@ Done. The site is rebuilding, it takes a few minutes.
 | `npm run guestbook -- --local` | Uses the local test database, and never rebuilds |
 
 - **The `--` before an option is required.** Without it npm keeps the option for itself, so `npm run guestbook --local` reviews the **real** database. The first line says which one is open: `Real database` or `Local test database`.
-- **Nothing changes until the final "y".** Leaving halfway has no effect.
+- **Nothing changes until the final "y".** Leaving halfway (Ctrl+C, Ctrl+D or end of input) has no effect.
+- **`q` stops asking** and goes to the summary and the confirmation with the choices made so far. With none, nothing changes. Published ones offer `[t]ake down  [s]kip  [q]uit`.
+- **The confirmation accepts `y` or `yes`**, in any case. Empty, `n` and `no` apply nothing. Anything else asks again, so a typo does not lose the review.
 - **Ctrl+C while applying** lets the change being saved finish and starts no other. The command lists what was applied and what was not, asks for the rebuild if what was applied needs one, and ends with an error code. A change that fails also stops the rest.
 - The rebuild is requested once, and only if something was approved or taken down. Discarding pending ones changes nothing on the site.
 - It runs `wrangler d1 execute` with a list of arguments, not a shell line. Only the row number goes into the SQL, after checking that it is a positive integer.
@@ -492,9 +494,9 @@ These need the owner's Cloudflare account:
 
 1. Create the database: `npx wrangler d1 create guestbook`. When wrangler offers to add the binding (yes by default), answer **No**: it would add a second entry. Paste the ID into the existing `GUESTBOOK_DB` entry of `wrangler.jsonc`, replacing the zeros.
 2. Create the table: `npx wrangler d1 migrations apply guestbook --remote`.
-3. Create a Turnstile widget of type **Invisible** for the site's domain.
-4. In Email Service, add a sending domain and verify the destination address. **Do not enable Email Routing:** it would replace the domain's current email settings.
-5. Load the three Worker secrets with `npx wrangler secret put <NAME>`.
+3. Create a Turnstile widget of type **Invisible**, listing the hostname where the site is really live: the `workers.dev` one until the custom domain is attached. A new hostname has to be added to the widget.
+4. **Prerequisite: a domain on Cloudflare DNS, in the same account.** In Email Service, add it as the sending domain and verify the destination address. Without the domain, skip this item and the two email secrets: signatures are still saved and can be reviewed, and only the notice fails, in the Worker's logs. If the domain has no DMARC record, Cloudflare adds one with `p=reject`: when other services send email from the domain, review it first. **Do not enable Email Routing:** it would replace the domain's current email settings.
+5. Load the Worker secrets (three, or only `TURNSTILE_SECRET` without email) with `npx wrangler secret put <NAME>`.
 6. Create an API token with only the **D1 Read** permission.
 7. Create a deploy hook for `main`, and put it in `.env` as `GUESTBOOK_DEPLOY_HOOK`.
 8. Add the four build values to Workers Builds and to `.env`.

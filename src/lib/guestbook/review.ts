@@ -46,14 +46,21 @@ export function parseOptions(args: readonly string[]): Options | null {
 }
 
 const PROMPTS: Record<Kind, string> = {
-	pending: '     [a]pprove  [d]iscard  [s]kip: ',
-	published: '     [t]ake down  [s]kip: ',
+	pending: '     [a]pprove  [d]iscard  [s]kip  [q]uit: ',
+	published: '     [t]ake down  [s]kip  [q]uit: ',
 };
 
-export function parseChoice(answer: string, kind: Kind): Action | 'skip' | null {
+export function parseChoice(answer: string, kind: Kind): Action | 'skip' | 'quit' | null {
 	if (answer === 's') return 'skip';
+	if (answer === 'q') return 'quit';
 	if (kind === 'published') return answer === 't' ? 'takedown' : null;
 	return answer === 'a' ? 'approve' : answer === 'd' ? 'discard' : null;
+}
+
+/** Null is not an answer: it asks again, so a typo does not lose the review. */
+export function parseConfirmation(answer: string): boolean | null {
+	if (/^(y|yes)$/i.test(answer)) return true;
+	return /^(n|no)?$/i.test(answer) ? false : null;
 }
 
 export function listSql(kind: Kind): string {
@@ -169,7 +176,7 @@ async function rebuildSite({ print, rebuild }: Deps, partial = false): Promise<n
 	return 0;
 }
 
-/** The owner's decisions, or null if they left before the last signature. */
+/** The owner's decisions, up to the last signature or until they quit. Null if they left. */
 async function askDecisions(rows: readonly SignatureRow[], kind: Kind, { ask, print }: Deps): Promise<Decision[] | null> {
 	const decisions: Decision[] = [];
 	for (const [index, row] of rows.entries()) {
@@ -180,14 +187,24 @@ async function askDecisions(rows: readonly SignatureRow[], kind: Kind, { ask, pr
 			if (answer === null) return null;
 			choice = parseChoice(answer, kind);
 		}
+		if (choice === 'quit') break;
 		if (choice !== 'skip') decisions.push({ id: row.id, action: choice });
 	}
 	return decisions;
 }
 
+async function confirm(decisions: readonly Decision[], { ask, print }: Deps): Promise<boolean> {
+	print('');
+	for (;;) {
+		const answer = await ask(`${summarize(decisions)}. Apply? [y/N]: `);
+		const confirmed = answer === null ? false : parseConfirmation(answer);
+		if (confirmed !== null) return confirmed;
+	}
+}
+
 /** Runs the command and gives its exit code. */
 export async function runGuestbook({ command, local }: Options, deps: Deps): Promise<number> {
-	const { ask, print, query } = deps;
+	const { print, query } = deps;
 	if (command === 'rebuild') {
 		if (!local) return rebuildSite(deps);
 		print('Nothing to do: --local never rebuilds the site.');
@@ -209,9 +226,7 @@ export async function runGuestbook({ command, local }: Options, deps: Deps): Pro
 	print(`${rows.length} ${command}`);
 
 	const decisions = await askDecisions(rows, command, deps);
-	if (decisions?.length) print('');
-	const answer = decisions?.length ? await ask(`${summarize(decisions)}. Apply? [y/N]: `) : null;
-	if (!decisions || (answer !== 'y' && answer !== 'Y')) {
+	if (!decisions?.length || !(await confirm(decisions, deps))) {
 		print('\nNothing changed.');
 		return 0;
 	}

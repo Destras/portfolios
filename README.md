@@ -35,7 +35,7 @@ Not using PostHog? Leave the key unset and delete the "Analytics" row of `coloph
 
 ## Guestbook (optional)
 
-A page where visitors leave a short note. It is saved as pending and appears on the site only after you approve it. It needs your own Cloudflare D1 database, Turnstile widget and email sending domain; without the four build values it is off, with no page and no link. `/portfolio-deploy` walks through the setup.
+A page where visitors leave a short note. It is saved as pending and appears on the site only after you approve it. It needs your own Cloudflare D1 database and Turnstile widget, plus a domain on Cloudflare DNS if you want an email for each signature; without the four build values it is off, with no page and no link. `/portfolio-deploy` walks through the setup.
 
 Review signatures from the terminal. The `--` before an option is required: without it `npm run guestbook --local` opens the real database.
 

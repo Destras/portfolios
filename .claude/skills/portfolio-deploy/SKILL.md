@@ -119,9 +119,13 @@ Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbo
    npx wrangler d1 migrations apply guestbook --remote
    ```
 
-3. In the Cloudflare dashboard, create a Turnstile widget of type **Invisible** for the site's domain. It gives a site key (public) and a secret key.
-4. In Email Service, add a sending domain and verify the address that will receive the notices. **Do not enable Email Routing:** it would replace the domain's current email settings.
-5. Load the three Worker secrets. Each command asks for the value: the Turnstile secret key, the verified address, and a sender address on the sending domain.
+3. In the Cloudflare dashboard, create a Turnstile widget of type **Invisible**. In its hostnames, list the one where the site is really live: the custom domain if it is attached, or else the `<worker-name>.<subdomain>.workers.dev` address. When the site moves to another hostname, add that one to the widget. It gives a site key (public) and a secret key.
+4. **Prerequisite: a domain on Cloudflare DNS, in the same account** ([Cloudflare's requirement](https://developers.cloudflare.com/email-service/get-started/send-emails/)). In Email Service, add it as the sending domain and verify the address that will receive the notices. If the domain has no DMARC record, Cloudflare adds one with `p=reject`: when other services send email from the domain, [review it first](https://developers.cloudflare.com/email-service/configuration/domains/), or their mail may be rejected.
+
+   Without such a domain, skip this step and the two `GUESTBOOK_EMAIL_*` secrets. Signatures are still saved and can be reviewed with `npm run guestbook`; only the notice fails, in the Worker's logs (`Guestbook: email failed`). Come back to this step when the domain is on Cloudflare.
+
+   **Do not enable Email Routing:** it would replace the domain's current email settings.
+5. Load the three Worker secrets (only the first one without email). Each command asks for the value: the Turnstile secret key, the verified address, and a sender address on the sending domain.
 
    ```sh
    npx wrangler secret put TURNSTILE_SECRET
@@ -140,7 +144,7 @@ Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbo
    PUBLIC_TURNSTILE_SITE_KEY=
    ```
 
-9. Merge the branch, or deploy as in step 5. Then sign on the live site, check that the email arrives, approve with `npm run guestbook`, and see it published in both languages. Take it down with `npm run guestbook -- --published`.
+9. Merge the branch, or deploy as in step 5. Then sign on the live site, check that the email arrives (if step 4 is done), approve with `npm run guestbook`, and see it published in both languages. Take it down with `npm run guestbook -- --published`.
 
 **Privacy line.** The page's copy says what is stored and links Cloudflare's Turnstile Privacy Addendum. Keep that link.
 
