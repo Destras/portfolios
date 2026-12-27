@@ -74,8 +74,8 @@ const groups = countByCountry(signatures, locale, t.none);
 			this.hidden = !hasChoice(available);
 			// An address without the parameter is left alone; one with a filter that can't apply loses it.
 			if (param !== null) writeAddress(initial);
-			// Nothing is announced when there is no filter to report.
-			apply(initial, initial !== 'all');
+			// Nothing is announced on page load, only a change the visitor makes.
+			apply(initial, false);
 
 			select.addEventListener('change', () => {
 				writeAddress(select.value);
