@@ -19,8 +19,8 @@ export interface SignatureValue {
 	website: string | null;
 }
 
-// Control and text direction characters. Whitespace ones are left to become spaces; the emoji joiner (U+200D) stays.
-const UNWANTED = /(?!\s)[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
+// Control and text direction characters, and halves of a broken emoji. Whitespace ones are left to become spaces; the emoji joiner (U+200D) stays.
+const UNWANTED = /(?!\s)[\p{Cc}\p{Surrogate}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
 // Letters and symbols that draw nothing: ignored when looking for something visible.
 const BLANK = /[\p{Default_Ignorable_Code_Point}\u2800]/gu;
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;

@@ -13,8 +13,14 @@ const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TURNSTILE_TIMEOUT = 10_000;
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
+// The limit is part of the insert, so simultaneous requests cannot pass it.
+const INSERT = `INSERT INTO signatures (submission_id, name, country, note, website, created_at)
+SELECT ?, ?, ?, ?, ?, ?
+WHERE (SELECT COUNT(*) FROM signatures WHERE status = 'pending') < ?
+ON CONFLICT(submission_id) DO NOTHING`;
+
 interface Statement {
-	bind(...values: (string | null)[]): Statement;
+	bind(...values: (string | number | null)[]): Statement;
 	first(): Promise<Record<string, unknown> | null>;
 	run(): Promise<{ meta: { changes: number } }>;
 }
@@ -138,23 +144,21 @@ export async function handleGuestbook(
 	}
 
 	const now = deps.now();
-	let inserted: boolean;
+	const id = submissionId.toLowerCase();
 	try {
-		const count = await db.prepare("SELECT COUNT(*) AS pending FROM signatures WHERE status = 'pending'").first();
-		if (Number(count?.pending) >= PENDING_LIMIT) return unavailable('pending limit');
-
 		const { meta } = await db
-			.prepare(
-				'INSERT INTO signatures (submission_id, name, country, note, website, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(submission_id) DO NOTHING',
-			)
-			.bind(submissionId.toLowerCase(), value.name, value.country, value.note, value.website, now.toISOString())
+			.prepare(INSERT)
+			.bind(id, value.name, value.country, value.note, value.website, now.toISOString(), PENDING_LIMIT)
 			.run();
-		inserted = meta.changes === 1;
+		if (meta.changes === 0) {
+			// Either a retry of a saved signature, which is a success without a second email, or the list is full.
+			const existing = await db.prepare('SELECT id FROM signatures WHERE submission_id = ?').bind(id).first();
+			return existing ? saved() : unavailable('pending limit');
+		}
 	} catch (error) {
 		return unavailable('database', error);
 	}
 
-	// A retry of a saved signature adds no row, so it sends no second email.
-	if (inserted) ctx.waitUntil(sendNotice(env, value, now).catch((error) => logFailure('email', error)));
+	ctx.waitUntil(sendNotice(env, value, now).catch((error) => logFailure('email', error)));
 	return saved();
 }
