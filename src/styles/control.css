@@ -13,3 +13,9 @@
 	font-size: var(--text-md);
 	line-height: var(--leading-normal);
 }
+
+/* Locked while the form is being sent. Same look as a disabled Button. */
+:is(.field input, .field textarea, .select__control):disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}

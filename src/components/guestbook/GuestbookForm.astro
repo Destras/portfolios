@@ -137,14 +137,17 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 	import { cleanText, countGraphemes, type FieldName } from '../../lib/guestbook/rules';
 	import {
 		checkForm,
+		keepLoaded,
 		nextAttempt,
 		oneAtATime,
+		orFailed,
 		readAnswer,
 		recheck,
 		rememberSent,
 		spokenCounter,
 		toMessages,
 		tokenRequests,
+		withLimit,
 		type Attempt,
 		type FieldMessage,
 		type FieldMessages,
@@ -162,6 +165,8 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 
 	const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 	const TOKEN_TIMEOUT = 15_000;
+	/** For the request and the reading of its body. */
+	const REQUEST_TIMEOUT = 25_000;
 	const FIELDS: readonly FieldName[] = ['name', 'note', 'country', 'website'];
 
 	const getTurnstile = () => (window as { turnstile?: Turnstile }).turnstile;
@@ -172,14 +177,20 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		setItem: (key, value) => localStorage.setItem(key, value),
 	};
 
+	let loads = 0;
+
 	function loadTurnstile(): Promise<Turnstile> {
 		return new Promise((resolve, reject) => {
+			const loaded = getTurnstile();
+			if (loaded) return resolve(loaded);
 			const script = document.createElement('script');
 			const fail = () => {
 				script.remove();
 				reject(new Error('Turnstile did not load'));
 			};
-			script.src = TURNSTILE_URL;
+			// The browser joins a request to one for the same URL that is still waiting: a retry needs its own URL.
+			script.src = loads === 0 ? TURNSTILE_URL : `${TURNSTILE_URL}&retry=${loads}`;
+			loads++;
 			script.addEventListener('load', () => {
 				const turnstile = getTurnstile();
 				if (turnstile) resolve(turnstile);
@@ -198,13 +209,16 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		#shown: FieldMessages = {};
 		#attempt: Attempt | null = null;
 		#tokens = tokenRequests(TOKEN_TIMEOUT);
-		#widget: Promise<{ turnstile: Turnstile; id: string }> | null = null;
+		#script = keepLoaded(loadTurnstile);
+		#widget: { turnstile: Turnstile; id: string } | null = null;
+		#sendLabel = '';
 
 		connectedCallback() {
 			this.#form = this.querySelector('form')!;
 			this.#button = this.querySelector('button')!;
 			this.#alert = this.querySelector('[role="alert"]')!;
 			this.#texts = JSON.parse(this.dataset.messages!);
+			this.#sendLabel = this.#button.textContent;
 
 			const send = oneAtATime(() => this.#send());
 			this.#form.addEventListener('submit', (event) => {
@@ -212,7 +226,7 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 				void send();
 			});
 			// If it fails here, the send tries again and tells the visitor.
-			this.#form.addEventListener('focusin', () => void this.#prepare().catch(() => {}), { once: true });
+			this.#form.addEventListener('focusin', () => void this.#script.get().then((turnstile) => this.#render(turnstile)).catch(() => {}), { once: true });
 			this.#form.addEventListener('input', (event) => {
 				const field = FIELDS.find((name) => name === (event.target as HTMLInputElement).name);
 				if (!field) return;
@@ -227,87 +241,102 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 
 		async #send() {
 			this.#alert.textContent = '';
+			const focused = document.activeElement;
+			const result = await orFailed(() => this.#submit());
+			if (result.kind === 'saved') {
+				this.#thank();
+				track('guestbook_sign');
+				return;
+			}
+
+			this.#lock(false);
+			if (result.kind === 'invalid') {
+				this.#showErrors(result.messages);
+				this.#form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+				return;
+			}
+			this.#alert.textContent = this.#texts.errors[result.message];
+			// Locking the form dropped the focus: it goes back, unless the visitor has moved it since.
+			if (document.activeElement === document.body) {
+				(this.#form.contains(focused) ? (focused as HTMLElement) : this.#button).focus();
+			}
+		}
+
+		async #submit() {
 			const result = checkForm(this.#read(), storage);
-			this.#showErrors(result.ok ? {} : result.messages);
-			if (!result.ok) return this.#focusFirstError();
+			if (!result.ok) return { kind: 'invalid', messages: result.messages } as const;
 
 			const { value } = result;
+			this.#showErrors({});
 			this.#attempt = nextAttempt(this.#attempt, value, () => crypto.randomUUID());
-			const label = this.#button.textContent;
-			this.#button.disabled = true;
-			this.#button.textContent = this.#texts.sending;
+			const signature = { ...value, submissionId: this.#attempt.id, contact_reason: this.#control('contact_reason').value };
+			this.#lock(true);
 
-			const answer = await this.#post({ ...value, submissionId: this.#attempt.id }).catch(() => readAnswer(0, null));
-			if (answer.kind === 'saved') {
-				rememberSent(storage, value);
-				track('guestbook_sign');
-				return this.#thank();
-			}
+			const answer = await this.#post(signature);
+			if (answer.kind === 'saved') rememberSent(storage, value);
+			if (answer.kind === 'fields') return { kind: 'invalid', messages: toMessages(answer.errors) } as const;
+			return answer;
+		}
 
-			this.#button.textContent = label;
-			this.#button.disabled = false;
-			if (answer.kind === 'fields') {
-				this.#showErrors(toMessages(answer.errors));
-				return this.#focusFirstError();
-			}
-			this.#alert.textContent = this.#texts.errors[answer.message];
-			// Disabling the button dropped its focus: without this, the keyboard starts again from the top of the page.
-			if (document.activeElement === document.body) this.#button.focus();
+		/** While sending, nothing can be typed: it would not be part of what is sent. */
+		#lock(locked: boolean) {
+			for (const control of this.#form.elements) (control as HTMLInputElement).disabled = locked;
+			this.#button.textContent = locked ? this.#texts.sending : this.#sendLabel;
 		}
 
 		async #post(signature: object) {
 			const token = await this.#tokens.request(
-				() => this.#prepare(),
-				({ turnstile, id }) => {
-					turnstile.reset(id);
-					turnstile.execute(id);
+				this.#script.get,
+				(turnstile) => {
+					const widget = this.#render(turnstile);
+					widget.turnstile.reset(widget.id);
+					widget.turnstile.execute(widget.id);
 				},
+				this.#script.dropPending,
 			);
-			const response = await fetch('/api/guestbook', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ ...signature, token, contact_reason: this.#control('contact_reason').value }),
+			return withLimit(REQUEST_TIMEOUT, async (signal) => {
+				const response = await fetch('/api/guestbook', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ ...signature, token }),
+					signal,
+				});
+				return readAnswer(response.status, await response.json().catch(() => null));
 			});
-			return readAnswer(response.status, await response.json().catch(() => null));
 		}
 
-		/** Loads Turnstile and renders its widget, once. After a failure, the next call starts again. */
-		#prepare() {
-			this.#widget ??= loadTurnstile()
-				.then((turnstile) => {
-					const id = turnstile.render(this.querySelector<HTMLElement>('[data-turnstile]')!, {
-						sitekey: this.dataset.siteKey,
-						execution: 'execute',
-						// Each send asks for its own token, so Turnstile never gets one by itself.
-						retry: 'never',
-						'refresh-expired': 'never',
-						'response-field': false,
-						callback: this.#tokens.succeed,
-						// true: handled here, so Turnstile does not log it.
-						'error-callback': () => {
-							this.#tokens.fail();
-							return true;
-						},
-						'expired-callback': this.#tokens.fail,
-						'timeout-callback': this.#tokens.fail,
-						'unsupported-callback': this.#tokens.fail,
-					});
-					if (!id) throw new Error('Turnstile did not render');
-					return { turnstile, id };
-				})
-				.catch((error) => {
-					this.#widget = null;
-					throw error;
-				});
+		/** The form's only widget, created the first time. */
+		#render(turnstile: Turnstile) {
+			if (this.#widget) return this.#widget;
+			const id = turnstile.render(this.querySelector<HTMLElement>('[data-turnstile]')!, {
+				sitekey: this.dataset.siteKey,
+				execution: 'execute',
+				// Each send asks for its own token, so Turnstile never gets one by itself.
+				retry: 'never',
+				'refresh-expired': 'never',
+				'response-field': false,
+				callback: this.#tokens.succeed,
+				// true: handled here, so Turnstile does not log it.
+				'error-callback': () => {
+					this.#tokens.fail();
+					return true;
+				},
+				'expired-callback': this.#tokens.fail,
+				'timeout-callback': this.#tokens.fail,
+				'unsupported-callback': this.#tokens.fail,
+			});
+			if (!id) throw new Error('Turnstile did not render');
+			this.#widget = { turnstile, id };
 			return this.#widget;
 		}
 
 		#thank() {
 			const thanks = this.querySelector<HTMLElement>('.guestbook-form__thanks')!;
-			void this.#widget?.then(({ turnstile, id }) => turnstile.remove(id));
 			this.#form.remove();
 			thanks.hidden = false;
 			thanks.focus();
+			// Last: if Turnstile throws, the visitor already has the answer.
+			this.#widget?.turnstile.remove(this.#widget.id);
 		}
 
 		#control(name: string) {
@@ -327,10 +356,6 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 				error.hidden = !message;
 				this.#control(field).setAttribute('aria-invalid', String(Boolean(message)));
 			}
-		}
-
-		#focusFirstError() {
-			this.#form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 		}
 
 		#count(speak: boolean) {

@@ -129,6 +129,59 @@ export function oneAtATime(run: () => Promise<void>): () => Promise<void> {
 	};
 }
 
+/** An unexpected exception becomes a message the visitor can see. */
+export async function orFailed<T>(run: () => Promise<T>): Promise<T | { kind: 'general'; message: GeneralMessage }> {
+	try {
+		return await run();
+	} catch {
+		return { kind: 'general', message: 'failed' };
+	}
+}
+
+/** Rejects, and aborts the signal, if `run` has not finished in `timeout` milliseconds. */
+export async function withLimit<T>(timeout: number, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const limit = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => {
+			controller.abort();
+			reject(new Error('Time limit reached'));
+		}, timeout);
+	});
+	try {
+		return await Promise.race([run(controller.signal), limit]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+/** Shares one load between calls, and keeps it once it works. After a failure, or `dropPending`, the next `get` loads again. */
+export function keepLoaded<T>(load: () => Promise<T>) {
+	let current: { promise: Promise<T>; pending: boolean } | null = null;
+
+	const get = (): Promise<T> => {
+		if (current) return current.promise;
+		const mine = { promise: load(), pending: true };
+		current = mine;
+		mine.promise.then(
+			() => {
+				mine.pending = false;
+			},
+			() => {
+				// An old load that ends late leaves the newer one alone.
+				if (current === mine) current = null;
+			},
+		);
+		return mine.promise;
+	};
+	/** For a load that may never end. */
+	const dropPending = () => {
+		if (current?.pending) current = null;
+	};
+
+	return { get, dropPending };
+}
+
 /** Turns Turnstile's callbacks into one promise per request. A callback with no request waiting does nothing. */
 export function tokenRequests(timeout: number) {
 	let current: { resolve(token: string): void; reject(error: Error): void } | null = null;
@@ -142,8 +195,8 @@ export function tokenRequests(timeout: number) {
 		current = null;
 	};
 
-	/** `prepare` loads what `ask` needs. The time limit covers both. */
-	async function request<T>(prepare: () => Promise<T>, ask: (ready: T) => void): Promise<string> {
+	/** `prepare` loads what `ask` needs. The time limit covers both. `onFail` runs if it ends without a token. */
+	async function request<T>(prepare: () => Promise<T>, ask: (ready: T) => void, onFail?: () => void): Promise<string> {
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		try {
 			return await new Promise<string>((resolve, reject) => {
@@ -159,6 +212,9 @@ export function tokenRequests(timeout: number) {
 					})
 					.catch(failMine);
 			});
+		} catch (error) {
+			onFail?.();
+			throw error;
 		} finally {
 			clearTimeout(timer);
 		}
