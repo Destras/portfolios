@@ -141,12 +141,16 @@ test('a signature goes through the router with the real fetch and ctx', async (t
 	assert.equal(sent.length, 1);
 });
 
-test('wrangler.jsonc has the guestbook path and its bindings', async () => {
+test('wrangler.jsonc has the guestbook path with all its bindings, or nothing of the guestbook', async () => {
 	const { readFileSync } = await import('node:fs');
 	const { GUESTBOOK_PATH } = await import('./worker/guestbook.ts');
 	const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 	const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
-	assert.deepEqual(config.assets.run_worker_first, ['/', '/relay/*', GUESTBOOK_PATH]);
+	const paths = config.assets.run_worker_first;
+	const parts = [paths.includes(GUESTBOOK_PATH), 'd1_databases' in config, 'ratelimits' in config, 'send_email' in config];
+	// A fork: portfolio-init removes the four together, so none of the owner's account is left.
+	if (!parts.includes(true)) return assert.deepEqual(paths, ['/', '/relay/*']);
+	assert.deepEqual(paths, ['/', '/relay/*', GUESTBOOK_PATH]);
 	assert.equal(config.d1_databases[0].binding, 'GUESTBOOK_DB');
 	assert.equal(config.d1_databases[0].migrations_dir, 'migrations');
 	assert.equal(config.ratelimits[0].name, 'GUESTBOOK_LIMIT');
