@@ -19,13 +19,16 @@ export interface SignatureValue {
 	website: string | null;
 }
 
-// Control characters and the ones that change text direction. The emoji joiner (U+200D) stays.
-const UNWANTED = /[\p{Cc}\u202A-\u202E\u2066-\u2069\u200E\u200F]/gu;
+// Control and text direction characters. Whitespace ones are left to become spaces; the emoji joiner (U+200D) stays.
+const UNWANTED = /(?!\s)[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
+// Letters and symbols that draw nothing: ignored when looking for something visible.
+const BLANK = /[\p{Default_Ignorable_Code_Point}\u2800]/gu;
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 
 export function cleanText(input: unknown): string {
 	if (typeof input !== 'string') return '';
-	return input.normalize('NFC').replace(/\s+/g, ' ').replace(UNWANTED, '').trim();
+	// NFC goes after the removal, so a removed character cannot keep a letter and its accent apart.
+	return input.replace(UNWANTED, '').replace(/\s+/g, ' ').normalize('NFC').trim();
 }
 
 export function countGraphemes(text: string): number {
@@ -33,7 +36,7 @@ export function countGraphemes(text: string): number {
 }
 
 function textError(text: string, limit: number, unitLimit: number): FieldCode | undefined {
-	if (!VISIBLE.test(text)) return 'required';
+	if (!VISIBLE.test(text.replace(BLANK, ''))) return 'required';
 	if (text.length > unitLimit || countGraphemes(text) > limit) return 'too_long';
 }
 
@@ -46,7 +49,7 @@ function parseWebsite(text: string): string | null {
 	} catch {
 		return null;
 	}
-	if (!url.hostname.includes('.') || url.username || url.password) return null;
+	if (!/[^.]\.[^.]/.test(url.hostname) || url.username || url.password) return null;
 	return url.href.length <= WEBSITE_LIMIT ? url.href : null;
 }
 
