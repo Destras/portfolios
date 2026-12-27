@@ -490,7 +490,7 @@ Worker secrets: `TURNSTILE_SECRET`, `GUESTBOOK_EMAIL_TO`, `GUESTBOOK_EMAIL_FROM`
 
 These need the owner's Cloudflare account:
 
-1. Create the database: `npx wrangler d1 create guestbook`. Copy its ID to `wrangler.jsonc`.
+1. Create the database: `npx wrangler d1 create guestbook`. When wrangler offers to add the binding (yes by default), answer **No**: it would add a second entry. Paste the ID into the existing `GUESTBOOK_DB` entry of `wrangler.jsonc`, replacing the zeros.
 2. Create the table: `npx wrangler d1 migrations apply guestbook --remote`.
 3. Create a Turnstile widget of type **Invisible** for the site's domain.
 4. In Email Service, add a sending domain and verify the destination address. **Do not enable Email Routing:** it would replace the domain's current email settings.
@@ -500,7 +500,7 @@ These need the owner's Cloudflare account:
 8. Add the four build values to Workers Builds and to `.env`.
 9. Merge the branch, which deploys. Then sign, check the email, approve, and see it published in both languages.
 
-**To turn it off:** remove the four build values and deploy. The page and link disappear, and the signatures stay in D1. To also stop receiving signatures, remove `TURNSTILE_SECRET`: every attempt then answers `unavailable`.
+**To turn it off:** remove the four build values and deploy. The page and link disappear, and the signatures stay in D1. To also stop receiving signatures, remove `TURNSTILE_SECRET`: no signature is saved.
 
 ## 13. Success criteria
 

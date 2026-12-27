@@ -20,7 +20,7 @@ Read `site.url` in `src/data/site.ts` and `name` in `wrangler.jsonc`. Show both 
 
 ### Owner-trace check (the "not theirs" branch only)
 
-A fork can reach this skill before `portfolio-init` has replaced the previous owner's content; deploying it would publish their name, work, CV, and social card under the forker's domain. Run probes 1 (leftover grep) and 2 (upstream assets) from `.claude/skills/portfolio-init/SKILL.md`, section "Owner-trace probes", from the repo root, exactly as written there.
+A fork can reach this skill before `portfolio-init` has replaced the previous owner's content; deploying it would publish their name, work, CV, and social card under the forker's domain. Run probes 1 (leftover grep), 2 (upstream assets) and 4 (guestbook entries) from `.claude/skills/portfolio-init/SKILL.md`, section "Owner-trace probes", from the repo root, exactly as written there.
 
 - **No output**: the check passes.
 - **Any hit** that the forker has not dismissed in this conversation as their own data (one by one, as `portfolio-init` does; hits dismissed during a `portfolio-init` run that invoked this skill count): stop. Say, in their language, that the site still holds the previous owner's content and would publish it, that nothing was changed, and that `/portfolio-init` replaces it; then end the skill.
@@ -91,7 +91,7 @@ Finish by printing the live URL.
 
 ## Guestbook (optional)
 
-Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbook-dev-spec.md`, when the repo still has it. The steps below need the owner's Cloudflare account: give them one at a time, never run a `--remote`, `d1 create` or `secret` command yourself, and never ask them to paste a secret into the conversation.
+Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbook-dev-spec.md`, when the repo still has it. The steps below need the owner's Cloudflare account: give them one at a time, never run a `--remote`, `d1 create` or `secret` command yourself, and never ask them to paste a secret into the conversation. **Never run `npm run guestbook` without `-- --local`**: with no option it reads and changes the **real** database.
 
 **Before merging to the production branch**: `wrangler.jsonc` must hold the real `database_id`. The all-zero placeholder (`00000000-0000-0000-0000-000000000000`) makes **every deploy fail**, of the whole site, guestbook on or off.
 
@@ -103,9 +103,11 @@ Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbo
 "send_email": [{ "name": "GUESTBOOK_EMAIL" }]
 ```
 
+**Prerequisite: the repo is connected to Workers Builds** (the Worker's build settings in the Cloudflare dashboard), so a push deploys and a deploy hook can ask for a rebuild. Without it, skip step 7 and the build variables of step 8: keep the four build values in `.env`, and run `npm run deploy` for step 9 and again after each review that approves or takes down a signature. `npm run guestbook` then reports that `GUESTBOOK_DEPLOY_HOOK` is missing and ends with an error code. That is expected: the decisions are saved.
+
 **Setup, in this order:**
 
-1. Create the database, and copy its ID into `database_id`. Keep the names `guestbook` and `GUESTBOOK_DB`.
+1. Create the database. Wrangler then asks "Would you like Wrangler to add it on your behalf?", with yes as the default: **answer No**. A yes proposes another binding name and adds a second entry, so `GUESTBOOK_DB` keeps the all-zero ID. Paste the new ID into the `database_id` of the existing `GUESTBOOK_DB` entry, replacing the zeros. Keep the names `guestbook` and `GUESTBOOK_DB`.
 
    ```sh
    npx wrangler d1 create guestbook
@@ -129,7 +131,7 @@ Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbo
 
 6. In the dashboard, create an API token with only the **D1 Read** permission.
 7. In the Worker's build settings, create a deploy hook for the production branch (`main`). Put its URL in `.env` as `GUESTBOOK_DEPLOY_HOOK`. It is a secret.
-8. Add the four build values to the Worker's build variables (Workers Builds) and to `.env`. All four or none: with only some, the build fails and names the missing ones. `npx wrangler whoami` shows the account ID.
+8. Add the four build values to the Worker's build variables (Workers Builds) and to `.env`. In the build variables, store `GUESTBOOK_READ_TOKEN` as an encrypted (secret) variable. All four or none: with only some, the build fails and names the missing ones. `npx wrangler whoami` shows the account ID.
 
    ```sh
    GUESTBOOK_ACCOUNT_ID=
@@ -148,8 +150,15 @@ Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbo
 npx wrangler d1 migrations apply guestbook --local
 echo 'TURNSTILE_SECRET=1x0000000000000000000000000000000AA' >> .dev.vars
 npm run preview:guestbook
+```
+
+The preview keeps running. Sign in the browser, then review in a second terminal:
+
+```sh
 npm run guestbook -- --local
 ```
+
+Locally any `database_id` works, such as the all-zero placeholder. It must be the real one before a deploy.
 
 The `--` is required: `npm run guestbook --local` opens the **real** database. The first line the command prints says which one it is.
 
@@ -161,7 +170,7 @@ The `--` is required: `npm run guestbook --local` opens the **real** database. T
 npx wrangler secret delete TURNSTILE_SECRET
 ```
 
-Every attempt then answers `unavailable`.
+No signature is saved.
 
 ## Success checks
 
@@ -175,6 +184,6 @@ grep -c 'cloudflareinsights' astro.config.mjs       # 0 when the forker declined
 grep -n 'X-Frame-Options' public/_headers           # header present for the live check
 ```
 
-On a fork, `site.url` is not the previous owner's domain, and `portfolio-init`'s probes 1 and 2 print nothing (or only hits dismissed as the forker's own); with an undismissed hit the skill stops before step 2 and never asks to deploy. The conversation must show the confirmation question before any `npm run deploy`, and no deploy without a yes.
+On a fork, `site.url` is not the previous owner's domain, and `portfolio-init`'s probes 1, 2 and 4 print nothing (or only hits dismissed as the forker's own); with an undismissed hit the skill stops before step 2 and never asks to deploy. The conversation must show the confirmation question before any `npm run deploy`, and no deploy without a yes.
 
 After deploy (live): the five `curl` commands in step 6 match their expected lines.

@@ -30,7 +30,7 @@
 - [ ] Tracking follow-up plan: `/cv` Worker with Analytics Engine, bot rules (Bot Fight Mode, WAF), short links (`/li`, `/gh`).
 - [ ] Custom domain: add the `juaniw.com` zone to Cloudflare, then add `"routes": [{ "pattern": "juaniw.com", "custom_domain": true }]` to `wrangler.jsonc`, and redirect `www.juaniw.com` → `juaniw.com` with a Redirect Rule.
 
-- [ ] Guestbook, blocks the merge: replace the placeholder `database_id` in `wrangler.jsonc` with the real one (`npx wrangler d1 create guestbook`). With the placeholder every deploy fails.
+- [ ] Guestbook, blocks the merge: replace the placeholder `database_id` in `wrangler.jsonc` with the real one (`npx wrangler d1 create guestbook`; answer No when wrangler offers to add the binding, and paste the ID into the existing `GUESTBOOK_DB` entry). With the placeholder every deploy fails.
 - [ ] Guestbook, owner setup (docs/specs/guestbook-dev-spec.md §12, steps in `portfolio-deploy`), then the production criteria G1 to G6 (§13), including whether the rate limit works on the free plan and session replay hides the form and the list (§14).
 - [ ] Guestbook, manual check before merging: a saved autofill profile does not fill the trap field.
 - [ ] Guestbook, owner decisions: wording of spec §10 (including a singular for "{n} caracteres"), the ES footer wrapping "Styleguide" onto its own line on desktop, and the rate limit counting a full IPv6 address instead of its /64.
