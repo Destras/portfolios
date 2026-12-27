@@ -1,24 +1,30 @@
 // `npm run guestbook`: connects the review in src/lib/guestbook/review.ts to the terminal, wrangler and the deploy hook.
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { parseOptions, requestRebuild, runGuestbook, USAGE, wranglerArgs, wranglerFailure } from '../src/lib/guestbook/review.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const wrangler = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
 
-async function runSql(sql, local) {
-	try {
-		const { stdout } = await promisify(execFile)(process.execPath, [wrangler, ...wranglerArgs(sql, local)], {
+/**
+ * Runs wrangler with a list of arguments, never through a shell. `detached` puts it in its own process group,
+ * so the terminal's Ctrl+C does not reach it. That is why this is `spawn`: `execFile` ignores the option.
+ */
+function runSql(sql, { local, detached }) {
+	return new Promise((resolve, reject) => {
+		const child = spawn(process.execPath, [wrangler, ...wranglerArgs(sql, local)], {
 			cwd: root,
-			// The default of 1 MB is too small for a long list.
-			maxBuffer: 64 * 1024 * 1024,
+			detached,
+			stdio: ['ignore', 'pipe', 'pipe'],
 		});
-		return stdout;
-	} catch (error) {
-		throw wranglerFailure(error.stdout ?? '', error.stderr ?? '');
-	}
+		let stdout = '';
+		let stderr = '';
+		child.stdout.setEncoding('utf8').on('data', (text) => (stdout += text));
+		child.stderr.setEncoding('utf8').on('data', (text) => (stderr += text));
+		child.on('error', () => reject(wranglerFailure(stdout, stderr)));
+		child.on('close', (code) => (code === 0 ? resolve(stdout) : reject(wranglerFailure(stdout, stderr))));
+	});
 }
 
 /** Asks for lines. Piped lines can arrive before their question, so they wait in a queue. */
@@ -37,11 +43,7 @@ function createPrompt() {
 		lines.push(line);
 		deliver();
 	});
-	terminal.on('SIGINT', () => {
-		// Leaving cancels everything, also lines typed ahead.
-		lines.length = 0;
-		terminal.close();
-	});
+	terminal.on('SIGINT', interrupt);
 	terminal.on('close', () => {
 		closed = true;
 		deliver();
@@ -50,6 +52,7 @@ function createPrompt() {
 	return {
 		ask: (question) =>
 			new Promise((resolve) => {
+				if (stopped) return resolve(null);
 				answer = resolve;
 				if (closed) process.stdout.write(question);
 				else {
@@ -58,29 +61,41 @@ function createPrompt() {
 				}
 				deliver();
 			}),
+		/** Ends the open question, if there is one, as if the owner had left. */
+		cancel: () => {
+			answer?.(null);
+			answer = null;
+		},
 		close: () => terminal.close(),
 	};
 }
 
-/** Ctrl+C while the list loads. Once the prompt is open, the prompt handles it. */
-function leave() {
-	console.log('\nNothing changed.');
-	process.exit(0);
+let prompt;
+let stopped = false;
+
+/**
+ * Ctrl+C, from the terminal in raw mode (readline) or as a signal. It never ends the process once the questions
+ * have started: they get "left" as an answer, and a change being saved finishes.
+ */
+function interrupt() {
+	if (!prompt) {
+		console.log('\nNothing changed.');
+		process.exit(0);
+	}
+	stopped = true;
+	prompt.cancel();
 }
 
 const options = parseOptions(process.argv.slice(2));
 if (options) {
-	let prompt;
-	if (options.command !== 'rebuild') process.once('SIGINT', leave);
+	if (options.command !== 'rebuild') process.on('SIGINT', interrupt);
 	process.exitCode = await runGuestbook(options, {
-		ask: (question) => {
-			process.off('SIGINT', leave);
-			prompt ??= createPrompt();
-			return prompt.ask(question);
-		},
+		ask: (question) => (prompt ??= createPrompt()).ask(question),
 		print: (text) => console.log(text),
-		query: (sql) => runSql(sql, options.local),
+		// The first query is the list, before any question: Ctrl+C may end that one.
+		query: (sql) => runSql(sql, { local: options.local, detached: Boolean(prompt) }),
 		rebuild: () => requestRebuild(process.env.GUESTBOOK_DEPLOY_HOOK, fetch),
+		stopped: () => stopped,
 	});
 	prompt?.close();
 } else {

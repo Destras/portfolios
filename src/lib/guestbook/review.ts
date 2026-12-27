@@ -24,6 +24,8 @@ export interface Deps {
 	query: (sql: string) => Promise<string>;
 	/** Asks for a rebuild. Gives the reason if it failed, or null. */
 	rebuild: () => Promise<string | null>;
+	/** True once the owner pressed Ctrl+C: no other change starts. */
+	stopped: () => boolean;
 }
 
 export const USAGE = `Usage: npm run guestbook [-- options]
@@ -105,17 +107,19 @@ export function parseRows(output: string): SignatureRow[] {
 	return result.results;
 }
 
-/** Applies the decisions in order and stops at the first failure. `run` gives how many rows changed. */
+/** Applies the decisions in order, until a failure or until `stopped` says so. `run` gives how many rows changed. */
 export async function applyAll(
 	decisions: readonly Decision[],
 	run: (sql: string) => Promise<number>,
-): Promise<{ applied: Decision[]; error: Error | null }> {
+	stopped: () => boolean = () => false,
+): Promise<{ applied: Decision[]; error: Error | null; failed?: Decision }> {
 	const applied: Decision[] = [];
 	for (const decision of decisions) {
+		if (stopped()) break;
 		try {
 			if ((await run(actionSql(decision))) > 0) applied.push(decision);
 		} catch (error) {
-			return { applied, error: error as Error };
+			return { applied, error: error as Error, failed: decision };
 		}
 	}
 	return { applied, error: null };
@@ -155,13 +159,13 @@ export async function requestRebuild(hook: string | undefined, fetcher: typeof f
 	}
 }
 
-async function rebuildSite({ print, rebuild }: Deps): Promise<number> {
+async function rebuildSite({ print, rebuild }: Deps, partial = false): Promise<number> {
 	const reason = await rebuild();
 	if (reason) {
 		print(`The site is not rebuilding: ${reason}.\nTo ask again: npm run guestbook -- --rebuild`);
 		return 1;
 	}
-	print('Done. The site is rebuilding, it takes a few minutes.');
+	print(partial ? 'The site is rebuilding with the changes that were applied.' : 'Done. The site is rebuilding, it takes a few minutes.');
 	return 0;
 }
 
@@ -212,15 +216,24 @@ export async function runGuestbook({ command, local }: Options, deps: Deps): Pro
 		return 0;
 	}
 
-	const { applied, error } = await applyAll(decisions, async (sql) => parseRows(await query(sql)).length);
-	if (error) {
-		print(`${error.message}\nStopped: ${applied.length} of ${decisions.length} changes applied. The one that failed may have been saved: run the command again to check.`);
+	print('Applying…');
+	const { applied, error, failed } = await applyAll(decisions, async (sql) => parseRows(await query(sql)).length, deps.stopped);
+	const interrupted = deps.stopped();
+	const rebuilds = needsRebuild(applied, local);
+	const count = `${applied.length} of ${decisions.length} changes applied.`;
+	if (failed) {
+		const advice = !rebuilds && needsRebuild([failed], local) ? ' If it is no longer listed, run `npm run guestbook -- --rebuild`.' : '';
+		print(`${error?.message}\nStopped: ${count} The one that failed may have been saved: run the command again to check.${advice}`);
+	} else if (interrupted) {
+		const rest = decisions.filter((decision) => !applied.includes(decision));
+		print(`Stopped: ${count}\nApplied: ${summarize(applied) || 'nothing'}.\nNot applied: ${summarize(rest) || 'nothing'}.`);
 	} else if (applied.length < decisions.length) {
-		print(`${applied.length} of ${decisions.length} changes applied. The rest had already changed.`);
+		print(`${count} The rest had already changed.`);
 	}
 
+	const partial = Boolean(failed) || interrupted;
 	let code = 0;
-	if (needsRebuild(applied, local)) code = await rebuildSite(deps);
-	else if (!error && applied.length > 0) print(local ? 'Done. --local never rebuilds the site.' : 'Done.');
-	return error ? 1 : code;
+	if (rebuilds) code = await rebuildSite(deps, partial);
+	else if (!partial && applied.length > 0) print(local ? 'Done. --local never rebuilds the site.' : 'Done.');
+	return partial ? 1 : code;
 }

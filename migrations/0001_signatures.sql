@@ -1,5 +1,5 @@
 CREATE TABLE signatures (
-  id            INTEGER PRIMARY KEY,
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
   submission_id TEXT NOT NULL UNIQUE,
   name          TEXT NOT NULL,
   country       TEXT,
