@@ -84,3 +84,39 @@ test('does not retry a rejected token', async () => {
 		assert.equal(calls.length, 1);
 	}
 });
+
+/** The message of the failed read, after checking that nothing from the configuration or the token is in the error. */
+async function failure(...answers) {
+	let message;
+	await assert.rejects(fetchApproved(config, setup(...answers).deps), (e) => {
+		assert.doesNotMatch(inspect(e), /s3cret|cloudflare\.com|secret text/);
+		message = e.message;
+		return true;
+	});
+	return message;
+}
+
+const three = (make) => [make(), make(), make()];
+const refused = (errors, status = 200) => () => Response.json({ success: false, errors }, { status });
+
+test('says the status and the D1 codes, never their message text', async () => {
+	const message = await failure(...three(refused([{ code: 7500, message: 'secret text' }, { code: 7400 }])));
+	assert.match(message, /HTTP 200/);
+	assert.match(message, /7500, 7400/);
+});
+
+test('reads the codes of an error status too', async () => {
+	const message = await failure(...three(refused([{ code: 10000, message: 'secret text' }], 400)));
+	assert.match(message, /HTTP 400.*10000/);
+	assert.match(await failure(refused([{ code: 9109, message: 'secret text' }], 403)()), /GUESTBOOK_READ_TOKEN.*HTTP 403.*9109/);
+});
+
+test('shows only codes that are numbers', async () => {
+	await failure(...three(refused([{ code: 's3cret' }, { message: 'secret text' }, null])));
+	await failure(...three(refused('secret text')));
+});
+
+test('names the network error', async () => {
+	const timeout = () => new DOMException('secret text s3cret', 'TimeoutError');
+	assert.match(await failure(...three(timeout)), /TimeoutError/);
+});
