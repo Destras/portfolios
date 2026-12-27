@@ -25,11 +25,16 @@
 - [x] 404 page (EN only, design/pages/404.md).
 - [x] Sitemap and robots (2026-11-27: `src/pages/robots.txt.ts`, sitemap `filter` from `src/i18n/routeMap.ts`).
 - [x] OG image (`og:image`, the link-preview card on LinkedIn/Slack/WhatsApp). Decided 2026-11-25: one language-neutral `public/og.png` (1200×630, JW mark + name, no role or tagline) for every page, instead of `og-es.png`/`og-en.png` per copy-mvp §4.9. `Layout.astro` emits the `og:*` and `twitter:card` tags.
-- [ ] Tracking (2026-11-30, docs/superpowers/plans/2026-11-30-posthog-tracking.md): owner review of the colophon "Analytics" / "Analítica" row (draft copy). The "Deploy" row still says the Worker "only picks the language on /"; it now also proxies `/relay`.
+- [ ] Tracking (2026-11-30, docs/superpowers/plans/2026-11-30-posthog-tracking.md): owner review of the colophon "Analytics" / "Analítica" row (draft copy).
 - [ ] Tracking, owner steps (plan Task 7): create the PostHog project, set `PUBLIC_POSTHOG_KEY` (`.env` + Workers Builds), deploy, opt out on `/notrack/`, verify in incognito, build the insights and dashboard.
 - [ ] Tracking follow-up plan: `/cv` Worker with Analytics Engine, bot rules (Bot Fight Mode, WAF), short links (`/li`, `/gh`).
 - [ ] Custom domain: add the `juaniw.com` zone to Cloudflare, then add `"routes": [{ "pattern": "juaniw.com", "custom_domain": true }]` to `wrangler.jsonc`, and redirect `www.juaniw.com` → `juaniw.com` with a Redirect Rule.
 
+- [ ] Guestbook, blocks the merge: replace the placeholder `database_id` in `wrangler.jsonc` with the real one (`npx wrangler d1 create guestbook`). With the placeholder every deploy fails.
+- [ ] Guestbook, owner setup (docs/specs/guestbook-dev-spec.md §12, steps in `portfolio-deploy`), then the production criteria G1 to G6 (§13), including whether the rate limit works on the free plan and session replay hides the form and the list (§14).
+- [ ] Guestbook, manual check before merging: a saved autofill profile does not fill the trap field.
+- [ ] Guestbook, owner decisions: wording of spec §10 (including a singular for "{n} caracteres"), the ES footer wrapping "Styleguide" onto its own line on desktop, and the rate limit counting a full IPv6 address instead of its /64.
+- [ ] Guestbook, minor follow-ups: tests for HTML in a name, the empty state, the unit limits at 200 and 2,000 and the Turnstile retry address; `guestbook_sign` is not sent if `turnstile.remove()` throws; A, then B, then A again gets a new id; in `npm run guestbook`, Ctrl+C prints nothing until the current change ends, `wrangler` has no time limit, and a failure after Ctrl+C does not list what was applied.
 
 ## Detail copy TBDs (draft 2026-11-25, design/pages/work-detail.md)
 

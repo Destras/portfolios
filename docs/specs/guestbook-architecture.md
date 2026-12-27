@@ -83,7 +83,7 @@ The Worker checks in this order, cheapest first:
 | 3 | Not too many attempts from this IP | Rejected | "Try again in a minute" |
 | 4 | Every field follows the rules | Rejected, with one code per field | Error next to each field |
 | 5 | The Turnstile token is real | Rejected | General error, can retry |
-| 6 | Fewer than 200 signatures are pending | Rejected | General error |
+| 6 | Fewer than 200 signatures are pending (part of the save) | Rejected, unless it is a retry of a saved one | General error |
 | 7 | Saved in D1 | Error | General error, can retry |
 
 - Check 6 is the safety net: whatever gets past the others, the owner never faces an endless list.

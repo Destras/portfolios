@@ -215,7 +215,7 @@ export const es: Dictionary = {
 			{ layer: 'Tipografía', tech: 'Atkinson Hyperlegible Next y Commit Mono', why: 'Una para leer cómodo y otra como acento técnico. Las dos se sirven desde este sitio.' },
 			{ layer: 'Diseño', tech: 'Claude Design', why: 'Los wireframes y la primera versión visual. Las decisiones finales las tomé yo.' },
 			{ layer: 'Implementación', tech: 'Claude Code', why: 'Escribe el código desde specs y planes; yo decido y reviso cada sección.' },
-			{ layer: 'Deploy', tech: 'Cloudflare Workers', why: 'Archivos estáticos servidos desde el edge; un Worker mínimo solo elige el idioma en /.' },
+			{ layer: 'Deploy', tech: 'Cloudflare Workers', why: 'Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del libro de visitas.' },
 			{
 				layer: 'Analítica',
 				tech: 'PostHog',

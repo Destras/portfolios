@@ -83,7 +83,7 @@ D1, Worker, deploy hook, `wrangler` and Astro adapter are explained in ADR 0004.
 **Decision: A.** The owner already deploys from a terminal, and reviews do not need to be immediate.
 
 - **Notice:** the Worker sends one plain-text email for each signature that passes the spam checks, as soon as it is saved. The owner chose this over a weekly summary and over a daily limit, to keep the logic simple.
-- **Review:** the command uses the owner's existing `wrangler` login to read and update D1. It also lists published signatures, to take one down. When it finishes with changes, it triggers the deploy hook once.
+- **Review:** the command uses the owner's existing `wrangler` login to read and update D1. It also lists published signatures, to take one down. When it has approved or taken down something, it triggers the deploy hook once.
 - **Discarded or taken-down signatures are deleted**, not kept. Copies can remain in the notice email, in D1's 7-day backups and in older deployments.
 
 If reviewing from a phone turns out to matter, B can be added later over the same table.

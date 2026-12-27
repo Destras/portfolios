@@ -48,7 +48,7 @@ Only `astro.config.mjs` changes: the verification line follows the config.
 Then ask yes or no: "Do you want PostHog (visits, clicks on your CV and contact links, session replays)?" It is independent of the question above.
 
 - **Yes**: ask which region their PostHog project is in (US or EU) and set `POSTHOG_REGION` in `src/lib/analytics/config.ts`. The project API key (`phc_…`, public) goes in `PUBLIC_POSTHOG_KEY`: in `.env` for local builds, and in the Cloudflare dashboard's build variables for the Worker (the forker's step, step 4). The CSP needs no change: events go through the Worker's `/relay` proxy.
-- **No**: leave `PUBLIC_POSTHOG_KEY` unset (nothing is sent and `posthog-js` is never downloaded). Delete the "Analytics" row of `colophon.rows` in both dictionaries and one `ColophonRow` from the tuple in `src/i18n/types.ts`.
+- **No**: leave `PUBLIC_POSTHOG_KEY` unset (nothing is sent and `posthog-js` is never downloaded). Delete the "Analytics" row of `colophon.rows` in both dictionaries and one `ColophonRow` from the tuple in `src/i18n/types.ts`. If the "Deploy" row says the Worker relays analytics, remove that part in both.
 
 ## 4. What only the forker can do
 
@@ -60,6 +60,8 @@ Give the forker these as a short checklist, in their language, and wait for them
 4. **Optional, only if they said yes to PostHog in step 3**: create the PostHog project, add `PUBLIC_POSTHOG_KEY` to the Worker's build variables, and after the deploy open `/notrack/` on the live site in each of their browsers to keep their own visits out.
 
 Without a custom domain the site is still reachable at the `*.workers.dev` address that the deploy prints. That is enough to publish and smoke-test.
+
+The guestbook is separate and off unless its four build values are set. Set it up only if they ask for it, or if `wrangler.jsonc` already has `d1_databases` (the "Guestbook" section below); in the second case its `database_id` must be real before any deploy.
 
 ## 5. Verify, then ask before deploying
 
@@ -86,6 +88,80 @@ curl -sI 'https://<host>/es/' | grep -iE '^(HTTP|x-frame-options)'   # 200, x-fr
 Sitemap and `robots.txt` carry `site.url`, which is the host being tested. Report each result in a table of check, expected, and actual. A failure is fixed (config, redeploy with the same confirmation rule) or reported with its output.
 
 Finish by printing the live URL.
+
+## Guestbook (optional)
+
+Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbook-dev-spec.md`, when the repo still has it. The steps below need the owner's Cloudflare account: give them one at a time, never run a `--remote`, `d1 create` or `secret` command yourself, and never ask them to paste a secret into the conversation.
+
+**Before merging to the production branch**: `wrangler.jsonc` must hold the real `database_id`. The all-zero placeholder (`00000000-0000-0000-0000-000000000000`) makes **every deploy fail**, of the whole site, guestbook on or off.
+
+**Entries in `wrangler.jsonc`.** A fork that ran `portfolio-init` has none. Put them back, and set `"run_worker_first": ["/", "/relay/*", "/api/guestbook"]` under `assets`:
+
+```jsonc
+"d1_databases": [{ "binding": "GUESTBOOK_DB", "database_name": "guestbook", "database_id": "<id from step 1>", "migrations_dir": "migrations" }],
+"ratelimits": [{ "name": "GUESTBOOK_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+"send_email": [{ "name": "GUESTBOOK_EMAIL" }]
+```
+
+**Setup, in this order:**
+
+1. Create the database, and copy its ID into `database_id`. Keep the names `guestbook` and `GUESTBOOK_DB`.
+
+   ```sh
+   npx wrangler d1 create guestbook
+   ```
+
+2. Create the table:
+
+   ```sh
+   npx wrangler d1 migrations apply guestbook --remote
+   ```
+
+3. In the Cloudflare dashboard, create a Turnstile widget of type **Invisible** for the site's domain. It gives a site key (public) and a secret key.
+4. In Email Service, add a sending domain and verify the address that will receive the notices. **Do not enable Email Routing:** it would replace the domain's current email settings.
+5. Load the three Worker secrets. Each command asks for the value: the Turnstile secret key, the verified address, and a sender address on the sending domain.
+
+   ```sh
+   npx wrangler secret put TURNSTILE_SECRET
+   npx wrangler secret put GUESTBOOK_EMAIL_TO
+   npx wrangler secret put GUESTBOOK_EMAIL_FROM
+   ```
+
+6. In the dashboard, create an API token with only the **D1 Read** permission.
+7. In the Worker's build settings, create a deploy hook for the production branch (`main`). Put its URL in `.env` as `GUESTBOOK_DEPLOY_HOOK`. It is a secret.
+8. Add the four build values to the Worker's build variables (Workers Builds) and to `.env`. All four or none: with only some, the build fails and names the missing ones. `npx wrangler whoami` shows the account ID.
+
+   ```sh
+   GUESTBOOK_ACCOUNT_ID=
+   GUESTBOOK_DATABASE_ID=
+   GUESTBOOK_READ_TOKEN=
+   PUBLIC_TURNSTILE_SITE_KEY=
+   ```
+
+9. Merge the branch, or deploy as in step 5. Then sign on the live site, check that the email arrives, approve with `npm run guestbook`, and see it published in both languages. Take it down with `npm run guestbook -- --published`.
+
+**Privacy line.** The page's copy says what is stored and links Cloudflare's Turnstile Privacy Addendum. Keep that link.
+
+**Trying it locally first** (no Cloudflare account needed). `.dev.vars` is ignored by git; the secret below is Turnstile's public "always passes" test key.
+
+```sh
+npx wrangler d1 migrations apply guestbook --local
+echo 'TURNSTILE_SECRET=1x0000000000000000000000000000000AA' >> .dev.vars
+npm run preview:guestbook
+npm run guestbook -- --local
+```
+
+The `--` is required: `npm run guestbook --local` opens the **real** database. The first line the command prints says which one it is.
+
+**Expected warning.** With the guestbook on and no approved signature yet, the build logs that the `guestbook` collection is empty. It is harmless.
+
+**To turn it off:** remove the four build values (build variables and `.env`) and deploy. The page and link disappear, and the signatures stay in D1. To also stop receiving signatures:
+
+```sh
+npx wrangler secret delete TURNSTILE_SECRET
+```
+
+Every attempt then answers `unavailable`.
 
 ## Success checks
 

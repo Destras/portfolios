@@ -43,6 +43,7 @@ Titles: `src/lib/page-meta.ts` builds them. `meta.title` in dictionaries holds o
 | `site.footer.signoff` | Footer sign-off line | Personal; mentions place. |
 | `projects.meta.description` | Projects page meta description | Names the owner's orgs/projects. |
 | `styleguide.meta.description` | Styleguide meta description | Mentions the domain. |
+| `guestbook.meta.description` | Guestbook meta description | Names the owner. Used only when the guestbook is on. |
 | `now.*` | `/now` page, see `/now` below | |
 | `uses.*` | `/uses` page, see `/uses` below | |
 
@@ -145,6 +146,20 @@ All in `es.ts`, `en.ts` under `uses.*`: `meta.title`, `meta.description`, `title
 | PostHog key | `.env` and the Worker's build variables | `PUBLIC_POSTHOG_KEY`. Unset = no tracking. |
 | PostHog region | `src/lib/analytics/config.ts` | `POSTHOG_REGION` (`us` or `eu`). |
 | PostHog colophon row | `src/i18n/en.ts`, `src/i18n/es.ts` | "Analytics" row of `colophon.rows`; the tuple length is in `src/i18n/types.ts`. Remove it when PostHog is off. |
+
+## Guestbook
+
+Off unless all four build values are set; a fork starts with it off. Setup and how to turn it off: `portfolio-deploy`, "Guestbook".
+
+| Fact | File | Key |
+|---|---|---|
+| Build values (on/off) | `.env` and the Worker's build variables | `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_TOKEN` (secret), `PUBLIC_TURNSTILE_SITE_KEY`. |
+| Owner's bindings and path | `wrangler.jsonc` | `d1_databases`, `ratelimits`, `send_email`, and `/api/guestbook` in `assets.run_worker_first`. All four or none. |
+| Worker secrets | Cloudflare (`wrangler secret put`) | `TURNSTILE_SECRET`, `GUESTBOOK_EMAIL_TO`, `GUESTBOOK_EMAIL_FROM`. |
+| Rebuild after a review | `.env` | `GUESTBOOK_DEPLOY_HOOK` (secret). |
+| Removal requests | `src/data/site.ts` | `email`. |
+
+Signatures live in the owner's D1 database, never in the repo.
 
 ## Verification (run before saying done)
 

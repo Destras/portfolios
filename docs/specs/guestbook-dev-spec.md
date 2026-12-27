@@ -40,29 +40,35 @@ Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_T
 
 `GUESTBOOK_SAMPLE` is read from `process.env` only. Astro does not copy `.env` there, so it cannot be left on by accident in that file.
 
+"`astro dev`" means the Astro command, not `import.meta.env.DEV`: that follows `NODE_ENV`, so a build with `NODE_ENV=development` would publish the made-up signatures. An integration in `astro.config.mjs` (`command.ts`) hands the command to `mode.ts` as `__ASTRO_COMMAND__`, and a missing value does not count as dev. `mode.ts` gathers the values, calls `config.ts`, and exports the result and `hasGuestbook`.
+
 ## 2. Files
 
 | File | Kind | Holds |
 |---|---|---|
 | `migrations/0001_signatures.sql` | Data | The table |
 | `src/lib/guestbook/config.ts` | **Logic** | Section 1 |
+| `src/lib/guestbook/command.ts` | **Logic** | Whether the Astro command is `dev`, and the integration that passes it on |
+| `src/lib/guestbook/mode.ts` | Glue | Section 1 for the site: calls `config.ts`. `hasGuestbook` |
 | `src/lib/guestbook/rules.ts` | **Logic** | Cleaning and validating fields |
 | `src/lib/guestbook/countries.ts` | **Logic** | Codes and translated names |
 | `src/lib/guestbook/d1.ts` | **Logic** | Reading approved rows over HTTP |
-| `src/lib/guestbook/loader.ts` | Glue | Astro loader: calls `config.ts` and `d1.ts` |
+| `src/lib/guestbook/loader.ts` | Glue | Astro loader: asks `mode.ts`, then `d1.ts` or `samples.ts` |
 | `src/lib/guestbook/samples.ts` | Data | Made-up signatures |
 | `src/lib/guestbook/list.ts` | **Logic** | Order and counts per country |
 | `src/lib/guestbook/filter.ts` | **Logic** | URL parameter to filter, and back |
 | `src/lib/guestbook/submission.ts` | **Logic** | Browser side: repeated notes, UUID, answer to message |
 | `src/lib/guestbook/review.ts` | **Logic** | Approve, discard, take down, rebuild or not |
-| `src/lib/guestbook/entries.ts` | Glue | Reads the collection for the pages. `hasGuestbook` |
+| `src/lib/guestbook/entries.ts` | Glue | Reads the collection for the pages |
 | `src/worker/guestbook.ts` | **Logic** | Receives a signature |
 | `src/worker/notify.ts` | **Logic** | Builds and sends the email |
 | `src/components/pages/GuestbookPage.astro` | View | The page |
 | `src/components/guestbook/GuestbookForm.astro` | View | `<guestbook-form>` |
 | `src/components/guestbook/CountryFilter.astro` | View | `<country-filter>` |
 | `src/components/guestbook/SignatureList.astro` | View | The list |
-| `src/components/guestbook/Field.astro` | View | Label, hint and error around a control |
+| `src/components/guestbook/Field.astro` | View | Label and error around a control |
+| `src/components/guestbook/Select.astro` | View | A native `<select>` with the site's chevron, for the form and the filter |
+| `src/styles/control.css` | View | The box of a form control, shared by `Field.astro` and `Select.astro` |
 | `src/components/Button.astro` | View | A real `<button>` with the look of `ButtonLink` |
 | `scripts/guestbook.mjs` | Glue | Terminal questions, calls `review.ts` |
 
@@ -83,6 +89,8 @@ CREATE TABLE signatures (
 );
 ```
 
+`AUTOINCREMENT` means a deleted `id` is never given to a new row. `npm run guestbook` changes rows by `id`: without it, a signature that arrives during a review could take the `id` of one just deleted, and receive the decision made about the other.
+
 `created_at` is written by the Worker with `new Date().toISOString()`, never taken from the visitor.
 
 ## 4. Field rules (`rules.ts`)
@@ -92,10 +100,12 @@ CREATE TABLE signatures (
 **Cleaning, before validating:**
 
 1. Anything that is not text counts as empty.
-2. Normalize to Unicode NFC, so the same letter is always stored the same way.
+2. Remove control characters (except line breaks, tabs and other spacing), the invisible ones that set or reverse text direction, and halves of a broken emoji. Keep the joiner that builds emoji.
 3. Line breaks and tabs become spaces, and repeated spaces become one.
-4. Remove control characters, and the invisible ones that reverse text direction. Keep the joiner that builds emoji.
+4. Normalize to Unicode NFC, so the same letter is always stored the same way. It goes after the removal, so a removed character cannot keep a letter and its accent apart.
 5. Trim both ends.
+
+A **visible character** is a letter, number, punctuation mark or symbol. Characters that draw nothing do not count, even when Unicode calls them letters or symbols.
 
 | Field | Rule | Error code |
 |---|---|---|
@@ -108,7 +118,7 @@ CREATE TABLE signatures (
 
 The limit in units stops someone from hiding thousands of marks inside one "character".
 
-**Website:** without `http://` or `https://`, add `https://` in front, so `juan.com` works. Then it must parse as a URL, have a dot in its host, carry no user or password, and measure up to 300 characters.
+**Website:** without `http://` or `https://`, add `https://` in front, so `juan.com` works. Then it must parse as a URL, have a dot in its host with something on both sides (so `localhost.` is not enough), carry no user or password, and measure up to 300 characters.
 
 ### Tests
 
@@ -145,14 +155,15 @@ The limit in units stops someone from hiding thousands of marks inside one "char
 | 5 | Up to 5 attempts per minute per IP | 429 | `{"error":"rate_limited"}` |
 | 6 | `validateSignature()` passes | 422 | `{"error":"invalid","fields":{"note":"too_long"}}` |
 | 7 | Turnstile says the token is real | 403 | `{"error":"challenge_failed"}` |
-| 8 | Fewer than 200 are pending | 503 | `{"error":"unavailable"}` |
+| 8 | Fewer than 200 are pending (checked by the insert of step 9) | 503 | `{"error":"unavailable"}` |
 | 9 | Saved in D1 | 503 | `{"error":"unavailable"}` |
 | 10 | Send the email with `ctx.waitUntil()` | Logged only | `{"ok":true}`, 201 |
 
 - If Turnstile or D1 cannot be reached, the answer is 503 `unavailable`.
 - Every answer has `Cache-Control: no-store`.
-- Saving uses a parameterized query with `ON CONFLICT(submission_id) DO NOTHING`. When nothing was inserted, the answer is still 201 and **no email is sent**.
-- If the rate limit binding does not exist, step 5 is skipped. If the D1 binding does not exist (a fork), the path answers 404.
+- Saving uses one parameterized query: the insert only happens while fewer than 200 are pending, so simultaneous requests cannot pass the limit, and it has `ON CONFLICT(submission_id) DO NOTHING`. When nothing was inserted, the Worker looks up the `submissionId`. If it is there, this is a retry: the answer is 201, even with the list full, and **no email is sent**. If it is not, the list is full: 503.
+- A missing `TURNSTILE_SECRET`, or a rate limiter that fails, also answers 503 `unavailable`.
+- If the rate limit binding does not exist, step 5 is skipped. If the D1 binding does not exist (a fork), the path answers 404 `{"error":"unavailable"}`.
 - Logs carry the step that failed, never the content.
 
 `handleGuestbook(request, env, ctx, deps)` receives `fetch` and the clock in `deps`, so tests need no network. The repo has no Workers types: declare small interfaces for the bindings, as `src/worker.ts` does.
@@ -273,12 +284,15 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 | Typing the note | The counter updates. Text over the limit is allowed and flagged, never cut |
 | Send, with errors | Each error appears under its field, and focus goes to the first one |
 | Typing after an error | That field is checked again |
-| Send, all good | The button is disabled and says "Enviando…" |
+| Send, all good | The fields and the button are locked, and the button says "Enviando…" |
 | Saved | The message replaces the form and gets the focus. `track('guestbook_sign')` |
 | Failed | A general message in a `role="alert"`. Everything typed stays |
 
-- Each send asks Turnstile for a new token, because each one works once. If none arrives in 15 seconds, it counts as a failure.
-- **`submission.ts`** keeps the UUID while the content is the same, and makes a new one when it changes. After a success it stores the last note in `localStorage`. The same name and note again shows the `duplicate` message without sending. If storage is blocked, that check is skipped.
+- While sending, nothing can be typed: it would not be part of what is sent.
+- Each send asks Turnstile for a new token, because each one works once. If none arrives in 15 seconds, including the load of the script, it counts as a failure.
+- A script that fails or never loads is dropped, and the next send loads it again with `&retry=n` in its address: a browser can join a request to one for the same address that is still waiting.
+- The request and the reading of its answer have 25 seconds. After that it counts as a failure. The signature may have been saved: a retry with the same content keeps its UUID, so it is not saved twice.
+- **`submission.ts`** keeps the UUID while the content is the same, and makes a new one when it changes. After a success it stores the last note in `localStorage`. The same name and note again shows the "Repeated" message (section 10) without sending. If storage is blocked, that check is skipped.
 - The counter is visual. A live region speaks only from 20 characters left.
 - Each control has a real `<label>`. Errors use `aria-invalid` and `aria-describedby`.
 - The trap field is off-screen, with `aria-hidden="true"`, `tabindex="-1"` and `autocomplete="off"`.
@@ -326,6 +340,7 @@ Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
 ## 8. Reviewing (`npm run guestbook`)
 
 ```text
+Real database
 2 pending
 
 1/2  Ana · Argentina · 2026-12-27
@@ -346,7 +361,9 @@ Done. The site is rebuilding, it takes a few minutes.
 | `npm run guestbook -- --rebuild` | Only asks for a rebuild, if the last request failed |
 | `npm run guestbook -- --local` | Uses the local test database, and never rebuilds |
 
+- **The `--` before an option is required.** Without it npm keeps the option for itself, so `npm run guestbook --local` reviews the **real** database. The first line says which one is open: `Real database` or `Local test database`.
 - **Nothing changes until the final "y".** Leaving halfway has no effect.
+- **Ctrl+C while applying** lets the change being saved finish and starts no other. The command lists what was applied and what was not, asks for the rebuild if what was applied needs one, and ends with an error code. A change that fails also stops the rest.
 - The rebuild is requested once, and only if something was approved or taken down. Discarding pending ones changes nothing on the site.
 - It runs `wrangler d1 execute` with a list of arguments, not a shell line. Only the row number goes into the SQL, after checking that it is a positive integer.
 - Each change also requires the expected status, so approving something already deleted does nothing.
@@ -435,7 +452,9 @@ The email and the terminal command are in English, like the rest of the repo's t
 | `src/components/LangSwitch.astro` | `data-lang-link` |
 | `src/i18n/types.ts`, `es.ts`, `en.ts` | Texts of section 10 |
 | `src/content.config.ts` | The `guestbook` collection |
-| `src/env.d.ts` | The four build values |
+| `src/env.d.ts` | The four build values, and `__ASTRO_COMMAND__` |
+| `astro.config.mjs` | The integration of `command.ts` |
+| `tsconfig.json` | Leave `dist-sample/` out of the type check |
 | `src/worker.ts` | The new path, and `ctx` |
 | `wrangler.jsonc` | Below |
 | `package.json` | Scripts `guestbook`, `build:guestbook-sample`, `test:guestbook-dist` and `preview:guestbook`, and the new `test:dist` command |
