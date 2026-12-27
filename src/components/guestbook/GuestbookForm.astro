@@ -20,7 +20,7 @@ const { locale, siteKey } = Astro.props;
 const t = getDictionary(locale);
 const g = t.guestbook;
 /** Texts the script shows. */
-const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.charactersLeft, thanks: g.thanks, errors: g.errors });
+const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.charactersLeft, errors: g.errors });
 ---
 
 {/* ph-no-capture: PostHog's session replay leaves this container out. */}
@@ -40,6 +40,8 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 				aria-invalid="false"
 				aria-describedby="gb-note-error"></textarea>
 			<span slot="aside" class="guestbook-form__counter" aria-hidden="true"><span data-count>0</span>/{NOTE_LIMIT}</span>
+			{/* The counter, spoken near the limit. */}
+			<span slot="aside" class="visually-hidden" role="status" data-spoken-count></span>
 		</Field>
 		<Field id="gb-country" label={g.fields.country}>
 			<Select id="gb-country" name="country" autocomplete="country" aria-invalid="false" aria-describedby="gb-country-error">
@@ -67,6 +69,9 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		</div>
 		<div>
 			<Button type="submit" disabled>{g.send}</Button>
+			<p class="guestbook-form__alert" role="alert"></p>
+			{/* Turnstile renders here. Its mode is invisible, so it takes no space. */}
+			<div data-turnstile></div>
 			<noscript><p class="guestbook-form__noscript">{g.noScript}</p></noscript>
 		</div>
 		<p class="guestbook-form__privacy">
@@ -75,6 +80,8 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 			>{g.privacy.after}
 		</p>
 	</form>
+	{/* Replaces the form after sending. tabindex: it gets the focus, which is what makes it spoken. */}
+	<p class="guestbook-form__thanks" tabindex="-1" hidden>{g.thanks}</p>
 </guestbook-form>
 
 <style>
@@ -99,6 +106,19 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		font-variant-numeric: tabular-nums;
 	}
 
+	.guestbook-form__alert:not(:empty) {
+		margin-top: var(--space-3);
+		font-size: var(--text-base);
+		font-weight: var(--weight-semibold);
+		line-height: var(--leading-normal);
+	}
+
+	.guestbook-form__thanks {
+		font-size: var(--text-md);
+		line-height: var(--leading-normal);
+		text-wrap: pretty;
+	}
+
 	.guestbook-form__noscript {
 		margin-top: var(--space-2);
 		font-size: var(--text-base);
@@ -111,3 +131,220 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		text-wrap: pretty;
 	}
 </style>
+
+<script>
+	import { track } from '../../lib/analytics';
+	import { cleanText, countGraphemes, type FieldName } from '../../lib/guestbook/rules';
+	import {
+		checkForm,
+		nextAttempt,
+		oneAtATime,
+		readAnswer,
+		recheck,
+		rememberSent,
+		spokenCounter,
+		toMessages,
+		tokenRequests,
+		type Attempt,
+		type FieldMessage,
+		type FieldMessages,
+		type FormInput,
+		type GeneralMessage,
+	} from '../../lib/guestbook/submission';
+
+	/** The part of Turnstile used here: https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/ */
+	interface Turnstile {
+		render(container: HTMLElement, options: Record<string, unknown>): string | undefined;
+		execute(widgetId: string): void;
+		reset(widgetId: string): void;
+		remove(widgetId: string): void;
+	}
+
+	const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+	const TOKEN_TIMEOUT = 15_000;
+	const FIELDS: readonly FieldName[] = ['name', 'note', 'country', 'website'];
+
+	const getTurnstile = () => (window as { turnstile?: Turnstile }).turnstile;
+
+	// Reading `localStorage` itself throws when storage is blocked, so it is read inside the calls.
+	const storage: Pick<Storage, 'getItem' | 'setItem'> = {
+		getItem: (key) => localStorage.getItem(key),
+		setItem: (key, value) => localStorage.setItem(key, value),
+	};
+
+	function loadTurnstile(): Promise<Turnstile> {
+		return new Promise((resolve, reject) => {
+			const script = document.createElement('script');
+			const fail = () => {
+				script.remove();
+				reject(new Error('Turnstile did not load'));
+			};
+			script.src = TURNSTILE_URL;
+			script.addEventListener('load', () => {
+				const turnstile = getTurnstile();
+				if (turnstile) resolve(turnstile);
+				else fail();
+			});
+			script.addEventListener('error', fail);
+			document.head.append(script);
+		});
+	}
+
+	class GuestbookForm extends HTMLElement {
+		#form!: HTMLFormElement;
+		#button!: HTMLButtonElement;
+		#alert!: HTMLElement;
+		#texts!: { sending: string; charactersLeft: string; errors: Record<FieldMessage | GeneralMessage, string> };
+		#shown: FieldMessages = {};
+		#attempt: Attempt | null = null;
+		#tokens = tokenRequests(TOKEN_TIMEOUT);
+		#widget: Promise<{ turnstile: Turnstile; id: string }> | null = null;
+
+		connectedCallback() {
+			this.#form = this.querySelector('form')!;
+			this.#button = this.querySelector('button')!;
+			this.#alert = this.querySelector('[role="alert"]')!;
+			this.#texts = JSON.parse(this.dataset.messages!);
+
+			const send = oneAtATime(() => this.#send());
+			this.#form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				void send();
+			});
+			// If it fails here, the send tries again and tells the visitor.
+			this.#form.addEventListener('focusin', () => void this.#prepare().catch(() => {}), { once: true });
+			this.#form.addEventListener('input', (event) => {
+				const field = FIELDS.find((name) => name === (event.target as HTMLInputElement).name);
+				if (!field) return;
+				if (field === 'note') this.#count(true);
+				this.#showErrors(recheck(this.#shown, field, this.#read(), storage));
+			});
+			// The browser may bring back a typed note after a reload or with the back button.
+			window.addEventListener('pageshow', () => this.#count(false));
+
+			this.#button.disabled = false;
+		}
+
+		async #send() {
+			this.#alert.textContent = '';
+			const result = checkForm(this.#read(), storage);
+			this.#showErrors(result.ok ? {} : result.messages);
+			if (!result.ok) return this.#focusFirstError();
+
+			const { value } = result;
+			this.#attempt = nextAttempt(this.#attempt, value, () => crypto.randomUUID());
+			const label = this.#button.textContent;
+			this.#button.disabled = true;
+			this.#button.textContent = this.#texts.sending;
+
+			const answer = await this.#post({ ...value, submissionId: this.#attempt.id }).catch(() => readAnswer(0, null));
+			if (answer.kind === 'saved') {
+				rememberSent(storage, value);
+				track('guestbook_sign');
+				return this.#thank();
+			}
+
+			this.#button.textContent = label;
+			this.#button.disabled = false;
+			if (answer.kind === 'fields') {
+				this.#showErrors(toMessages(answer.errors));
+				return this.#focusFirstError();
+			}
+			this.#alert.textContent = this.#texts.errors[answer.message];
+			// Disabling the button dropped its focus: without this, the keyboard starts again from the top of the page.
+			if (document.activeElement === document.body) this.#button.focus();
+		}
+
+		async #post(signature: object) {
+			const token = await this.#tokens.request(
+				() => this.#prepare(),
+				({ turnstile, id }) => {
+					turnstile.reset(id);
+					turnstile.execute(id);
+				},
+			);
+			const response = await fetch('/api/guestbook', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ ...signature, token, contact_reason: this.#control('contact_reason').value }),
+			});
+			return readAnswer(response.status, await response.json().catch(() => null));
+		}
+
+		/** Loads Turnstile and renders its widget, once. After a failure, the next call starts again. */
+		#prepare() {
+			this.#widget ??= loadTurnstile()
+				.then((turnstile) => {
+					const id = turnstile.render(this.querySelector<HTMLElement>('[data-turnstile]')!, {
+						sitekey: this.dataset.siteKey,
+						execution: 'execute',
+						// Each send asks for its own token, so Turnstile never gets one by itself.
+						retry: 'never',
+						'refresh-expired': 'never',
+						'response-field': false,
+						callback: this.#tokens.succeed,
+						// true: handled here, so Turnstile does not log it.
+						'error-callback': () => {
+							this.#tokens.fail();
+							return true;
+						},
+						'expired-callback': this.#tokens.fail,
+						'timeout-callback': this.#tokens.fail,
+						'unsupported-callback': this.#tokens.fail,
+					});
+					if (!id) throw new Error('Turnstile did not render');
+					return { turnstile, id };
+				})
+				.catch((error) => {
+					this.#widget = null;
+					throw error;
+				});
+			return this.#widget;
+		}
+
+		#thank() {
+			const thanks = this.querySelector<HTMLElement>('.guestbook-form__thanks')!;
+			void this.#widget?.then(({ turnstile, id }) => turnstile.remove(id));
+			this.#form.remove();
+			thanks.hidden = false;
+			thanks.focus();
+		}
+
+		#control(name: string) {
+			return this.#form.elements.namedItem(name) as HTMLInputElement;
+		}
+
+		#read() {
+			return Object.fromEntries(FIELDS.map((name) => [name, this.#control(name).value])) as FormInput;
+		}
+
+		#showErrors(messages: FieldMessages) {
+			this.#shown = messages;
+			for (const field of FIELDS) {
+				const message = messages[field];
+				const error = this.#form.querySelector<HTMLElement>(`#gb-${field}-error`)!;
+				error.textContent = message ? this.#texts.errors[message] : '';
+				error.hidden = !message;
+				this.#control(field).setAttribute('aria-invalid', String(Boolean(message)));
+			}
+		}
+
+		#focusFirstError() {
+			this.#form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+		}
+
+		#count(speak: boolean) {
+			// Counted as it will be saved, so the counter and the error always agree.
+			const length = countGraphemes(cleanText(this.#control('note').value));
+			this.#form.querySelector('[data-count]')!.textContent = String(length);
+			if (!speak) return;
+			const texts = { charactersLeft: this.#texts.charactersLeft, tooLong: this.#texts.errors.noteTooLong };
+			const spoken = this.#form.querySelector('[data-spoken-count]')!;
+			const text = spokenCounter(length, texts);
+			// Written only when it changes, so the same sentence is not repeated on every key.
+			if (spoken.textContent !== text) spoken.textContent = text;
+		}
+	}
+
+	customElements.define('guestbook-form', GuestbookForm);
+</script>
