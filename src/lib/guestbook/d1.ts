@@ -18,7 +18,10 @@ export async function fetchApproved(
 	const url = `https://api.cloudflare.com/client/v4/accounts/${config.accountId}/d1/database/${config.databaseId}/query`;
 
 	for (let attempt = 0; ; attempt++) {
+		// Only safe facts about a failed try: never message text, the URL or a configured value.
 		let status: number | undefined;
+		let codes: number[] = [];
+		let errorName: string | undefined;
 		try {
 			const response = await deps.fetch(url, {
 				method: 'POST',
@@ -27,21 +30,29 @@ export async function fetchApproved(
 				signal: AbortSignal.timeout(TIMEOUT),
 			});
 			status = response.status;
-			if (response.ok) {
-				const body = await response.json();
-				const result = body.result?.[0];
-				if (body.success && result?.success && Array.isArray(result.results)) return result.results;
+			const body = await response.json();
+			const result = body.result?.[0];
+			if (response.ok && body.success && result?.success && Array.isArray(result.results)) return result.results;
+			if (Array.isArray(body.errors)) {
+				codes = body.errors.map((error: { code?: unknown } | null) => error?.code).filter(Number.isInteger);
 			}
-		} catch {
-			// The error is dropped on purpose: its text can quote the request headers, token included.
+		} catch (error) {
+			// Only the name: the message can quote the request headers, token included.
+			errorName = (error as Error).name;
 		}
 
+		const facts = [
+			status === undefined ? undefined : `HTTP ${status}`,
+			codes.length > 0 ? `code ${codes.join(', ')}` : undefined,
+			errorName,
+		];
+		const reason = facts.filter(Boolean).join(', ');
+
 		if (status === 401 || status === 403) {
-			throw new Error(`D1 rejected GUESTBOOK_READ_TOKEN (HTTP ${status}).`);
+			throw new Error(`D1 rejected GUESTBOOK_READ_TOKEN (${reason}).`);
 		}
 		if (attempt === WAITS.length) {
-			const last = status === undefined ? 'no answer' : `HTTP ${status}`;
-			throw new Error(`D1 read failed after ${attempt + 1} tries (last: ${last}).`);
+			throw new Error(`D1 read failed after ${attempt + 1} tries (last: ${reason}).`);
 		}
 		await deps.wait(WAITS[attempt]);
 	}

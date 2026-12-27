@@ -12,3 +12,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
 	readonly env: ImportMetaEnv;
 }
+
+/** The running Astro command, defined by src/lib/guestbook/command.ts. */
+declare const __ASTRO_COMMAND__: string | undefined;
