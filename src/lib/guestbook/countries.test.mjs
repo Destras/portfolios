@@ -16,4 +16,7 @@ test('options are sorted by name, accents included', () => {
 	const names = countryOptions('es').map((o) => o.name);
 	assert.ok(names.indexOf('Eslovenia') < names.indexOf('España'));
 	assert.ok(names.indexOf('España') < names.indexOf('Estados Unidos'));
+	// A plain .sort() would put Å after Z.
+	const english = countryOptions('en').map((o) => o.name);
+	assert.ok(english.indexOf('Åland Islands') < english.indexOf('Albania'));
 });

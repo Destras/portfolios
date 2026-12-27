@@ -51,3 +51,18 @@ test('reports every bad field, and never throws', () => {
 		{ name: 'required', note: 'required', country: 'invalid', website: 'invalid' });
 	for (const input of [null, undefined, 5, [], { name: 5, note: null }]) assert.equal(validateSignature(input).ok, false);
 });
+test('characters that show nothing are required', () => {
+	for (const blank of ['\u3164', '\uFFA0', '\u115F', '\u1160', '\u2800'])
+		assert.deepEqual(check({ name: blank, note: blank }).errors, { name: 'required', note: 'required' }, escape(blank));
+});
+test('website needs a name on both sides of a dot', () => {
+	for (const website of ['.', '..', 'a.', 'localhost.', '\u3164.com'])
+		assert.deepEqual(check({ website }).errors, { website: 'invalid' }, website);
+});
+test('removed characters leave nothing behind, and cleaning twice changes nothing', () => {
+	for (const [dirty, clean] of [['a \u200E b', 'a b'], ['a \u0007 b', 'a b'], ['e\u0001\u0301', '\u00e9'], ['a\u061Cb', 'ab']]) {
+		assert.equal(cleanText(dirty), clean, escape(dirty));
+		assert.equal(cleanText(cleanText(dirty)), cleanText(dirty), escape(dirty));
+	}
+	assert.equal(cleanText('a\nb\tc\u000Bd\u000Ce\rf'), 'a b c d e f');
+});
