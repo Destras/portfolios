@@ -177,3 +177,10 @@ test('the language link can be found by the filter', () => {
 		assert.deepEqual(marked.map((a) => attr(a, 'href')), [`/${files[l === 'es' ? 'en' : 'es'].replace('index.html', '')}`], l);
 	}
 });
+
+test('the form announces a signature with the event analytics listens to', () => {
+	// The name is written on both sides: a shared module would add a request to every page.
+	const scripts = tags(read(files.es), 'script').map((tag) => attr(tag, 'src')).filter(Boolean);
+	const code = (name) => readFileSync(join(dist, scripts.find((src) => src.includes(name))), 'utf8');
+	for (const name of ['GuestbookForm.astro', 'Analytics.astro']) assert.match(code(name), /["'`]guestbook:signed["'`]/, name);
+});
