@@ -1,0 +1,153 @@
+// Checks of the guestbook page with sample data, over dist-sample/. Run: npm run test:guestbook-dist.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { site } from '../src/data/site.ts';
+import { en } from '../src/i18n/en.ts';
+import { es } from '../src/i18n/es.ts';
+import { samples } from '../src/lib/guestbook/samples.ts';
+import { countryName } from '../src/lib/guestbook/countries.ts';
+import { formatMonth } from '../src/lib/writing.ts';
+
+const dist = new URL('../dist-sample/', import.meta.url).pathname;
+const files = { es: 'es/libro-de-visitas/index.html', en: 'en/guestbook/index.html' };
+const dicts = { es, en };
+const locales = ['es', 'en'];
+const CONTROLS = ['gb-name', 'gb-note', 'gb-country', 'gb-website'];
+
+const read = (file) => readFileSync(join(dist, file), 'utf8');
+const mainOf = (l) => read(files[l]).match(/<main[\s\S]*<\/main>/)[0];
+const formOf = (l) => mainOf(l).match(/<guestbook-form[\s\S]*<\/guestbook-form>/)[0];
+const rowsOf = (l) => [...mainOf(l).matchAll(/<li\b[^>]*data-country="([^"]*)"[^>]*>[\s\S]*?<\/li>/g)].map(([html, country]) => ({ html, country }));
+/** Opening tags of an element, e.g. every `<a …>`. */
+const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
+const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+// Written by hand, newest first: ids 3 and 4 share a date, so the highest goes first.
+const expected = [6, 5, 4, 3, 2, 1].map((id) => samples.find((s) => s.id === id));
+
+test('both pages list the same signatures, newest first', () => {
+	assert.equal(expected.length, samples.length);
+	for (const l of locales) {
+		const rows = rowsOf(l);
+		assert.deepEqual(rows.map((r) => r.country), expected.map((s) => s.country?.toLowerCase() ?? 'none'), l);
+		expected.forEach((s, i) => {
+			assert.ok(rows[i].html.includes(s.name), `${l}: ${s.name}`);
+			if (s.country) assert.ok(rows[i].html.includes(countryName(s.country, l)), `${l}: country of ${s.name}`);
+		});
+	}
+});
+
+test('months are translated and the exact day is absent', () => {
+	for (const l of locales) {
+		rowsOf(l).forEach(({ html }, i) => {
+			const { created_at } = expected[i];
+			const [, datetime, text] = html.match(/<time\b[^>]*\sdatetime="([^"]*)"[^>]*>([^<]*)<\/time>/);
+			assert.equal(datetime, created_at.slice(0, 7), l);
+			assert.equal(text.trim(), formatMonth(new Date(created_at), l), l);
+		});
+		for (const { created_at } of samples) assert.ok(!read(files[l]).includes(created_at.slice(0, 10)), `${l}: ${created_at}`);
+	}
+	assert.ok(rowsOf('es')[0].html.includes('dic 2026') && rowsOf('en')[0].html.includes('Dec 2026'));
+});
+
+test('HTML in a note is text', () => {
+	for (const l of locales) {
+		assert.ok(mainOf(l).includes('&lt;b&gt;hi&lt;/b&gt;'), l);
+		assert.ok(!/<b\b/.test(mainOf(l)), l);
+	}
+});
+
+test('a signer link is safe and private', () => {
+	for (const l of locales) {
+		rowsOf(l).forEach(({ html }, i) => {
+			const links = tags(html, 'a');
+			assert.deepEqual(links.map((a) => attr(a, 'href')), expected[i].website ? [expected[i].website] : [], l);
+			for (const a of links) {
+				assert.equal(attr(a, 'rel'), 'nofollow ugc noopener');
+				assert.equal(attr(a, 'target'), '_blank');
+				assert.equal(attr(a, 'data-track'), 'guestbook_link_click');
+				// Every other data-* is sent with the event, so there is none (Astro's own is skipped by the tracker).
+				assert.deepEqual(a.match(/\sdata-(?!astro-cid)[\w-]+/g), [' data-track']);
+				assert.ok(html.includes(dicts[l].site.footer.newTab.trim()), `${l}: new tab notice`);
+			}
+		});
+	}
+});
+
+test('form and list are left out of session replay', () => {
+	for (const l of locales) {
+		const main = mainOf(l);
+		assert.match(tags(main, 'guestbook-form')[0], /class="[^"]*\bph-no-capture\b/, `${l} form`);
+		const list = main.match(/<(\w+)\b[^>]*class="[^"]*\bph-no-capture\b[^"]*"[^>]*>(?:(?!<\/\1>)[\s\S])*<li\b[^>]*data-country/);
+		assert.ok(list, `${l} list`);
+	}
+});
+
+test('only the guestbook pages allow Turnstile', () => {
+	const pages = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'));
+	assert.ok(pages.length > 2);
+	assert.deepEqual(pages.filter((f) => read(f).includes('challenges.cloudflare.com')).sort(), Object.values(files).sort());
+	for (const l of locales) {
+		const csp = read(files[l]).match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)[1];
+		const directive = (name) => csp.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === name) ?? [];
+		assert.ok(directive('script-src').includes('https://challenges.cloudflare.com'), `${l} script-src`);
+		assert.ok(directive('script-src').includes("'self'"), `${l} script-src keeps the site's own scripts`);
+		assert.deepEqual(directive('frame-src'), ['frame-src', 'https://challenges.cloudflare.com'], `${l} frame-src`);
+	}
+});
+
+test('every control has a label', () => {
+	for (const l of locales) {
+		const form = formOf(l);
+		const { fields } = dicts[l].guestbook;
+		const texts = [fields.name, fields.note, fields.country, fields.website];
+		CONTROLS.forEach((id, i) => {
+			assert.equal(form.match(new RegExp(`<(?:input|textarea|select)\\b[^>]*\\sid="${id}"`, 'g'))?.length, 1, `${l}: ${id}`);
+			const label = form.match(new RegExp(`<label\\b[^>]*\\sfor="${id}"[^>]*>([^<]*)</label>`));
+			assert.equal(label?.[1].trim(), texts[i], `${l}: label of ${id}`);
+			assert.match(form, new RegExp(`\\sid="${id}-error"`), `${l}: error of ${id}`);
+		});
+	}
+});
+
+test('autofill cannot fill the trap field', () => {
+	for (const l of locales) {
+		const [, input] = formOf(l).match(/<div\b[^>]*\saria-hidden="true"[^>]*>\s*(<input\b[^>]*>)\s*<\/div>/);
+		assert.equal(attr(input, 'name'), 'contact_reason');
+		assert.equal(attr(input, 'autocomplete'), 'off');
+		assert.equal(attr(input, 'tabindex'), '-1');
+	}
+});
+
+test('the button is disabled until the script runs', () => {
+	for (const l of locales) {
+		const buttons = [...formOf(l).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+		assert.equal(buttons.length, 1, l);
+		assert.match(buttons[0][1], /\sdisabled(?=[\s=>]|$)/, l);
+		assert.match(buttons[0][1], /\stype="submit"/, l);
+		assert.equal(buttons[0][2].trim(), dicts[l].guestbook.send);
+		assert.ok(formOf(l).match(/<noscript>[\s\S]*?<\/noscript>/)[0].includes(dicts[l].guestbook.noScript), `${l} noscript`);
+	}
+});
+
+test('the removal link is not a contact conversion', () => {
+	for (const l of locales) {
+		const mails = tags(mainOf(l), 'a').filter((a) => attr(a, 'href')?.startsWith('mailto:'));
+		assert.equal(mails.length, 1, l);
+		assert.equal(attr(mails[0], 'href'), `mailto:${site.email}`);
+		assert.equal(attr(mails[0], 'data-track'), 'guestbook_removal_click');
+	}
+});
+
+test('the privacy line links the Turnstile addendum', () => {
+	for (const l of locales) {
+		const { before, link } = dicts[l].guestbook.privacy;
+		const form = formOf(l);
+		assert.ok(form.includes(before), `${l} text`);
+		const anchor = form.match(/<a\b[^>]*href="https:\/\/www\.cloudflare\.com\/turnstile-privacy-policy\/"[^>]*>([^<]*)/);
+		assert.equal(anchor?.[1].trim(), link, l);
+	}
+});

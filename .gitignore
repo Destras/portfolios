@@ -1,5 +1,7 @@
 # build output
 dist/
+# made-up guestbook signatures (npm run build:guestbook-sample)
+dist-sample/
 
 # generated types
 .astro/
@@ -16,6 +18,8 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+# wrangler dev secrets
+.dev.vars
 
 # macOS-specific files
 .DS_Store

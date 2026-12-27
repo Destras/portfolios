@@ -15,7 +15,10 @@
     "preview:cf": "astro build && wrangler dev",
     "deploy": "astro build && wrangler deploy",
     "test": "node --test \"src/**/*.test.mjs\" \".claude/skills/**/*.test.mjs\"",
-    "test:dist": "node --test tests/dist.test.mjs"
+    "test:dist": "node --env-file-if-exists=.env --test tests/dist.test.mjs",
+    "build:guestbook-sample": "GUESTBOOK_SAMPLE=1 astro build --outDir dist-sample",
+    "test:guestbook-dist": "npm run build:guestbook-sample && node --test tests/guestbook-dist.test.mjs",
+    "preview:guestbook": "npm run build:guestbook-sample && wrangler dev --assets dist-sample"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
