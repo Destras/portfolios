@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import {
 	checkForm,
 	isRepeated,
+	keepLoaded,
 	nextAttempt,
 	oneAtATime,
+	orFailed,
 	readAnswer,
 	recheck,
 	rememberSent,
 	spokenCounter,
 	toMessages,
 	tokenRequests,
+	withLimit,
 } from './submission.ts';
 
 const value = { name: 'Ana', country: 'AR', note: 'Hola', website: null };
@@ -171,4 +174,89 @@ test('a challenge error, a failed load and a failed start end the request', asyn
 	await assert.rejects(challenge);
 	await assert.rejects(tokens.request(async () => { throw new Error('blocked'); }, () => {}));
 	await assert.rejects(tokens.request(async () => {}, () => { throw new Error('widget'); }));
+});
+
+/** A load that the test ends by hand. */
+function manualLoads() {
+	const loads = [];
+	const load = () => new Promise((resolve, reject) => loads.push({ resolve, reject }));
+	return { loads, load };
+}
+
+test('after a load that never ends, the next request loads again', async (t) => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	const { loads, load } = manualLoads();
+	const script = keepLoaded(load);
+	const tokens = tokenRequests(15_000);
+	const asked = [];
+	const request = () => tokens.request(script.get, (ready) => asked.push(ready), script.dropPending);
+
+	const first = request();
+	t.mock.timers.tick(15_000);
+	await assert.rejects(first);
+	const second = request();
+	assert.equal(loads.length, 2);
+	loads[1].resolve('new');
+	await settle();
+	tokens.succeed('t');
+	assert.equal(await second, 't');
+	assert.deepEqual(asked, ['new']);
+});
+
+test('an old load that ends late does not touch the newer one', async () => {
+	for (const end of ['resolve', 'reject']) {
+		const { loads, load } = manualLoads();
+		const script = keepLoaded(load);
+		script.get().catch(() => {});
+		script.dropPending();
+		const newer = script.get();
+		loads[0][end](end === 'resolve' ? 'old' : new Error('old'));
+		await settle();
+		assert.equal(script.get(), newer, end);
+		loads[1].resolve('new');
+		assert.equal(await script.get(), 'new', end);
+		assert.equal(loads.length, 2, end);
+	}
+});
+
+test('a finished load is kept after a failed challenge, a failed load is not', async () => {
+	const { loads, load } = manualLoads();
+	const script = keepLoaded(load);
+	const failed = script.get();
+	assert.equal(script.get(), failed, 'a load in progress is shared');
+	loads[0].reject(new Error('blocked'));
+	await assert.rejects(failed);
+	script.get();
+	loads[1].resolve('ready');
+	await settle();
+	script.dropPending();
+	assert.equal(await script.get(), 'ready');
+	assert.equal(loads.length, 2);
+});
+
+test('a request that hangs is aborted at the limit, and the rest is left alone', async (t) => {
+	t.mock.timers.enable({ apis: ['setTimeout'] });
+	let signal;
+	let ended = false;
+	const hung = withLimit(25_000, (s) => { signal = s; return new Promise(() => {}); });
+	hung.catch(() => (ended = true));
+	t.mock.timers.tick(24_999);
+	await settle();
+	assert.equal(ended, false);
+	assert.equal(signal.aborted, false);
+	t.mock.timers.tick(1);
+	await assert.rejects(hung);
+	assert.equal(signal.aborted, true);
+
+	assert.equal(await withLimit(25_000, async (s) => { signal = s; return 'answer'; }), 'answer');
+	t.mock.timers.tick(25_000);
+	assert.equal(signal.aborted, false, 'the timer is cleared');
+	await assert.rejects(withLimit(25_000, async () => { throw new Error('net'); }), /net/);
+});
+
+test('an unexpected exception is a general failure', async () => {
+	const failed = { kind: 'general', message: 'failed' };
+	assert.deepEqual(await orFailed(() => { throw new Error('before the request'); }), failed);
+	assert.deepEqual(await orFailed(async () => { throw new Error('later'); }), failed);
+	assert.deepEqual(await orFailed(async () => ({ kind: 'saved' })), { kind: 'saved' });
 });
