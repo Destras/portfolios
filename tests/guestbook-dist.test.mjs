@@ -151,3 +151,29 @@ test('the privacy line links the Turnstile addendum', () => {
 		assert.equal(anchor?.[1].trim(), link, l);
 	}
 });
+
+test('the filter lists only countries with signatures, with their count', () => {
+	for (const l of locales) {
+		const [filter] = mainOf(l).match(/<country-filter\b[\s\S]*<\/country-filter>/);
+		// Hidden until the script runs.
+		assert.match(tags(filter, 'country-filter')[0], /\shidden(?=[\s=>])/, l);
+		const id = attr(tags(filter, 'select')[0], 'id');
+		const { label, all, none } = dicts[l].guestbook.filter;
+		assert.equal(filter.match(new RegExp(`<label\\b[^>]*\\sfor="${id}"[^>]*>([^<]*)</label>`))?.[1].trim(), label, l);
+
+		const counts = new Map();
+		for (const { country } of rowsOf(l)) counts.set(country, (counts.get(country) ?? 0) + 1);
+		const options = [...filter.matchAll(/<option\b[^>]*\svalue="([^"]*)"[^>]*>([^<]*)<\/option>/g)].map(([, value, text]) => [value, text.trim()]);
+		assert.deepEqual(options[0], ['all', all], l);
+		const groups = [...counts].map(([value, count]) => [value, `${value === 'none' ? none : countryName(value.toUpperCase(), l)} (${count})`]);
+		assert.deepEqual(options.slice(1).sort(), groups.sort(), l);
+		assert.equal(options.at(-1)[0], 'none', `${l}: no country goes last`);
+	}
+});
+
+test('the language link can be found by the filter', () => {
+	for (const l of locales) {
+		const marked = tags(read(files[l]), 'a').filter((a) => /\sdata-lang-link(?=[\s=>])/.test(a));
+		assert.deepEqual(marked.map((a) => attr(a, 'href')), [`/${files[l === 'es' ? 'en' : 'es'].replace('index.html', '')}`], l);
+	}
+});
