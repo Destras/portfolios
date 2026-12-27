@@ -1,0 +1,53 @@
+---
+/** A native <select> with the site's chevron: the browser's own sits against the border. Options go in the default slot. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'select'>, 'class'>;
+---
+
+<span class="select">
+	<select class="select__control" {...Astro.props}>
+		<slot />
+	</select>
+	<!-- Same chevron as AppearanceMenu. -->
+	<svg
+		class="select__caret"
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 16 16"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.5"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+		focusable="false"
+	>
+		<path d="M4 6l4 4 4-4"></path>
+	</svg>
+</span>
+
+<style>
+	.select {
+		position: relative;
+		display: block;
+	}
+
+	/* Two classes, to win over the padding that Field sets. */
+	.select .select__control {
+		appearance: none;
+		padding-inline-end: var(--space-8);
+		text-overflow: ellipsis;
+	}
+
+	/* Clicks go through to the select. */
+	.select__caret {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: var(--space-3);
+		width: var(--icon-size);
+		height: var(--icon-size);
+		margin-block: auto;
+		color: var(--color-text-muted);
+		pointer-events: none;
+	}
+</style>

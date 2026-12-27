@@ -1,0 +1,45 @@
+---
+/** A real <button> with the look of ButtonLink's primary variant. Label goes in the default slot. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'button'>, 'class'>;
+
+const { type = 'button', ...attrs } = Astro.props;
+---
+
+<button class="button" type={type} {...attrs}>
+	<slot />
+</button>
+
+<style>
+	/* Focus comes from the global :focus-visible in base.css. */
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		min-height: var(--tap-min);
+		padding-block: 0;
+		padding-inline: var(--space-5);
+		border: 0;
+		border-radius: var(--radius-full);
+		background: var(--color-text);
+		color: var(--color-bg);
+		font-family: var(--font-accent);
+		font-size: var(--text-sm);
+		line-height: var(--leading-tight);
+		cursor: pointer;
+	}
+
+	/* No text on an accent background (design-tokens rule): the pill turns into an accent outline. */
+	.button:hover:not(:disabled) {
+		background: var(--color-bg);
+		color: var(--color-accent);
+		box-shadow: inset 0 0 0 var(--border-width) var(--color-accent);
+	}
+
+	.button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+</style>

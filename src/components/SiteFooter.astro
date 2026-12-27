@@ -5,6 +5,7 @@ import { localizedPath } from '../i18n/routes';
 import { site } from '../data/site';
 import { socialClickEvent } from '../lib/analytics/rules';
 import { hasChangelog } from '../lib/changelog-entries';
+import { hasGuestbook } from '../lib/guestbook/mode';
 import ArrowIcon from './ArrowIcon.astro';
 
 interface Props {
@@ -24,6 +25,7 @@ const external = [
 const secondary = [
 	{ label: t.now, href: localizedPath('now', locale) },
 	{ label: t.uses, href: localizedPath('uses', locale) },
+	...(hasGuestbook ? [{ label: t.guestbook, href: localizedPath('guestbook', locale) }] : []),
 	{ label: t.colophon, href: localizedPath('colophon', locale) },
 	...(hasChangelog ? [{ label: t.changelog, href: localizedPath('changelog', locale) }] : []),
 	{ label: t.styleguide, href: localizedPath('styleguide', locale) },

@@ -1,0 +1,49 @@
+---
+/** Guestbook (/es/libro-de-visitas/, /en/guestbook/): the form and the approved signatures (docs/specs/guestbook-dev-spec.md §7). */
+import type { Locale } from '../../i18n/locales';
+import { getDictionary } from '../../i18n/dictionaries';
+import { site } from '../../data/site';
+import { getSignatures } from '../../lib/guestbook/entries';
+import { guestbook } from '../../lib/guestbook/mode';
+import PageTitle from '../PageTitle.astro';
+import SectionTitle from '../SectionTitle.astro';
+import GuestbookForm from '../guestbook/GuestbookForm.astro';
+import SignatureList from '../guestbook/SignatureList.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const g = getDictionary(locale).guestbook;
+const signatures = await getSignatures();
+const siteKey = guestbook.mode === 'off' ? undefined : guestbook.siteKey;
+
+// Turnstile, on this page only.
+Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
+Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
+---
+
+<main id="contenido" class="page">
+	<PageTitle title={g.title} lead={g.lead} />
+	<div class="page__section">
+		<GuestbookForm locale={locale} siteKey={siteKey} />
+	</div>
+	<section class="page__section" aria-labelledby="signatures-title">
+		<SectionTitle id="signatures-title" text={g.listHeading} />
+		{signatures.length > 0 ? <SignatureList signatures={signatures} locale={locale} /> : <p>{g.empty}</p>}
+		<p class="guestbook-removal">
+			{g.removal.text}{' '}<a href={`mailto:${site.email}`} data-track="guestbook_removal_click">{g.removal.link}</a>
+		</p>
+	</section>
+</main>
+
+<style>
+	/* Color, underline, hover and focus come from the global `a`. */
+	.guestbook-removal {
+		margin-top: var(--space-6);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+		color: var(--color-text-muted);
+	}
+</style>

@@ -12,6 +12,8 @@ export const routes = {
 	writing: { es: 'escritos', en: 'writing' },
 	now: { es: 'now', en: 'now' },
 	uses: { es: 'uses', en: 'uses' },
+	/** Built and linked only when it is configured: hasGuestbook in src/lib/guestbook/mode.ts. */
+	guestbook: { es: 'libro-de-visitas', en: 'guestbook' },
 	colophon: { es: 'colofon', en: 'colophon' },
 	/** Built and linked only when it has entries: hasChangelog in src/lib/changelog-entries.ts. */
 	changelog: { es: 'changelog', en: 'changelog' },

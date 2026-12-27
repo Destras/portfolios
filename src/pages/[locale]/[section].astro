@@ -11,15 +11,17 @@ import { site } from '../../data/site';
 import { pageTitle } from '../../lib/page-meta';
 import { profilePageJsonLd } from '../../lib/structured-data';
 import { hasChangelog } from '../../lib/changelog-entries';
+import { hasGuestbook } from '../../lib/guestbook/mode';
 import { hasWriting } from '../../lib/writing-entries';
 
 // One route per (section × locale), straight from the route map: /es/proyectos/, /en/projects/, …
 // Each route gets its internal key as a prop, so the page never parses the slug.
-// Writing and Changelog are left out while they have nothing to show (every piece is a draft, or a fork with no versions).
+// Writing and Changelog are left out while they have nothing to show (every piece is a draft, or a fork with no versions),
+// and Guestbook while it is not configured.
 export const getStaticPaths = (async () => {
 	const showWriting = await hasWriting();
 	return sectionKeys
-		.filter((key) => (key !== 'writing' || showWriting) && (key !== 'changelog' || hasChangelog))
+		.filter((key) => (key !== 'writing' || showWriting) && (key !== 'changelog' || hasChangelog) && (key !== 'guestbook' || hasGuestbook))
 		.flatMap((key) =>
 			locales.map((locale) => ({
 				params: { locale, section: routes[key][locale] },

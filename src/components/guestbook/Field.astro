@@ -1,0 +1,75 @@
+---
+/**
+ * Label and error around one form control, which goes in the default slot and must have this `id`
+ * and `aria-describedby="{id}-error"`. The `aside` slot sits below the control, on the right (the note's counter).
+ */
+interface Props {
+	/** Id of the control. */
+	id: string;
+	label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<div class="field">
+	<label class="field__label" for={id}>{label}</label>
+	<slot />
+	<div class="field__foot">
+		<p class="field__error" id={`${id}-error`} hidden></p>
+		<slot name="aside" />
+	</div>
+</div>
+
+<style>
+	.field__label {
+		display: block;
+		margin-bottom: var(--space-2);
+		font-size: var(--text-base);
+		font-weight: var(--weight-semibold);
+		line-height: var(--leading-normal);
+	}
+
+	/* The control is slotted, so it carries the parent's scope. --text-md is never under 16px: iOS zooms in below that. */
+	.field :global(:is(input, textarea, select)) {
+		display: block;
+		width: 100%;
+		min-height: var(--tap-min);
+		margin: 0;
+		padding: var(--space-2) var(--space-3);
+		border: var(--border-width) solid var(--color-border);
+		border-radius: var(--radius-md);
+		background-color: var(--color-surface);
+		color: var(--color-text);
+		font-family: inherit;
+		font-size: var(--text-md);
+		line-height: var(--leading-normal);
+	}
+
+	.field :global(textarea) {
+		resize: vertical;
+	}
+
+	.field :global(::placeholder) {
+		color: var(--color-text-muted);
+		opacity: 1;
+	}
+
+	/* The site has no error color: the border and the semibold text carry it. */
+	.field :global([aria-invalid='true']) {
+		border-color: var(--color-text);
+	}
+
+	.field__foot {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-4);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+	}
+
+	.field__error {
+		margin-top: var(--space-1);
+		font-weight: var(--weight-semibold);
+	}
+</style>
