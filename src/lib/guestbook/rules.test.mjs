@@ -66,3 +66,13 @@ test('removed characters leave nothing behind, and cleaning twice changes nothin
 	}
 	assert.equal(cleanText('a\nb\tc\u000Bd\u000Ce\rf'), 'a b c d e f');
 });
+test('half of an emoji pair is removed, and whole emoji survive', () => {
+	const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+	const cases = [['A\ud83d', 'A'], ['\ude00A', 'A'], ['a \ud83d b', 'a b'], ['e\ud83d\u0301', '\u00e9'], ['\ud83d\u202E\ude00', ''],
+		['\ud83d\u{1F600}', '\u{1F600}'], ['\u{1F600}', '\u{1F600}'], [family, family]];
+	for (const [dirty, clean] of cases) {
+		assert.equal(cleanText(dirty), clean, JSON.stringify(dirty));
+		assert.equal(cleanText(cleanText(dirty)), clean, JSON.stringify(dirty));
+	}
+	for (const half of ['\ud83d', '\ude00']) assert.deepEqual(check({ name: half, note: half }).errors, { name: 'required', note: 'required' });
+});

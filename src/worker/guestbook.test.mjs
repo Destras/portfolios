@@ -24,20 +24,29 @@ const signature = {
 	token: 'tok3n',
 };
 
-/** The part of D1 that the Worker uses, over a real SQLite database. */
-function d1(db) {
+/**
+ * The part of D1 that the Worker uses, over a real SQLite database. `slow` lets other requests in before each query,
+ * and queries matching `failing` reject with an error that quotes their values.
+ */
+function d1(db, { slow = false, failing } = {}) {
 	return {
 		prepare(sql) {
 			let values = [];
+			const start = async () => {
+				if (slow) await new Promise((resolve) => setImmediate(resolve));
+				if (failing?.test(sql)) throw new Error(`D1_ERROR: ${values}`);
+			};
 			return {
 				bind(...args) {
 					values = args;
 					return this;
 				},
 				async first() {
+					await start();
 					return db.prepare(sql).get(...values) ?? null;
 				},
 				async run() {
+					await start();
 					return { success: true, meta: { changes: Number(db.prepare(sql).run(...values).changes) } };
 				},
 			};
@@ -46,14 +55,14 @@ function d1(db) {
 }
 
 /** A site with an empty table. `env` replaces bindings, and `turnstile` answers the siteverify call. */
-function site({ env = {}, turnstile = () => Response.json({ success: true }) } = {}) {
+function site({ env = {}, turnstile = () => Response.json({ success: true }), slow, failing } = {}) {
 	const db = new DatabaseSync(':memory:');
 	db.exec(migration);
 	const emails = [];
 	const calls = [];
 	const keys = [];
 	const bindings = {
-		GUESTBOOK_DB: d1(db),
+		GUESTBOOK_DB: d1(db, { slow, failing }),
 		GUESTBOOK_LIMIT: {
 			limit: async ({ key }) => {
 				keys.push(key);
@@ -330,24 +339,16 @@ test('503 without the Turnstile secret, whatever the token', async () => {
 	}
 });
 
-test('503 when D1 fails, in the count or in the insert', async () => {
-	for (const failing of [/SELECT/, /INSERT/]) {
-		const { db, send } = site({
-			env: {
-				get GUESTBOOK_DB() {
-					return {
-						prepare(sql) {
-							if (failing.test(sql)) throw new Error('D1_ERROR');
-							return d1(db).prepare(sql);
-						},
-					};
-				},
-			},
-		});
-		const result = await send();
-		assertRefused(result, 503, unavailable, String(failing));
-		assert.equal(result.logs.length, 1);
-	}
+/** Fills the table with made-up rows. */
+function fill(db, count, status) {
+	const insert = db.prepare("INSERT INTO signatures (submission_id, name, note, status, created_at) VALUES (?, 'x', 'x', ?, 'x')");
+	for (let i = 0; i < count; i++) insert.run(`${status}${i}`, status);
+}
+
+test('503 when D1 fails in the insert', async () => {
+	const result = await send({}, {}, { failing: /INSERT/ });
+	assertRefused(result, 503, unavailable);
+	assert.equal(result.logs.length, 1);
 });
 
 test('503 when the rate limiter fails', async () => {
@@ -359,19 +360,55 @@ test('503 when the rate limiter fails', async () => {
 
 test('503 with 200 pending, and approved rows do not count', async () => {
 	const { db, send } = site();
-	const insert = db.prepare("INSERT INTO signatures (submission_id, name, note, status, created_at) VALUES (?, 'x', 'x', ?, 'x')");
-	for (let i = 0; i < 199; i++) insert.run(`p${i}`, 'pending');
-	for (let i = 0; i < 50; i++) insert.run(`a${i}`, 'approved');
+	fill(db, 199, 'pending');
+	fill(db, 250, 'approved');
 
 	const last = await send();
 	assert.equal(last.res.status, 201);
-	assert.equal(last.rows.length, 250);
+	assert.equal(last.rows.length, 450);
 
 	const over = await send({ submissionId: crypto.randomUUID() });
 	assert.equal(over.res.status, 503);
 	assert.deepEqual(over.body, unavailable);
-	assert.equal(over.rows.length, 250);
+	assert.equal(over.rows.length, 450);
 	assert.equal(over.emails.length, 1);
+});
+
+test('with 200 pending, repeating a saved signature answers 201 with no new row or email', async () => {
+	const { db, send } = site();
+	await send();
+	fill(db, 199, 'pending');
+	const { res, body, rows, emails, logs } = await send({ submissionId: signature.submissionId.toUpperCase() });
+	assert.equal(res.status, 201);
+	assert.deepEqual(body, { ok: true });
+	assert.equal(rows.length, 200);
+	assert.equal(emails.length, 1);
+	assert.deepEqual(logs, []);
+});
+
+test('50 simultaneous signatures cannot pass the limit of 200', async () => {
+	const { db, send } = site({ slow: true });
+	fill(db, 199, 'pending');
+	const { error } = console;
+	const results = await Promise.all(Array.from({ length: 50 }, () => send({ submissionId: crypto.randomUUID() })));
+	// Overlapping sends restore each other's console.error.
+	console.error = error;
+	const statuses = results.map(({ res }) => res.status);
+	assert.equal(db.prepare("SELECT COUNT(*) AS n FROM signatures WHERE status = 'pending'").get().n, 200);
+	assert.equal(statuses.filter((status) => status === 201).length, 1);
+	assert.equal(statuses.filter((status) => status === 503).length, 49);
+	assert.equal(results[0].emails.length, 1);
+});
+
+test('503 when D1 fails while looking for a saved signature, and the log has no content', async () => {
+	const { db, send } = site({ failing: /^SELECT.*submission_id/ });
+	fill(db, 200, 'pending');
+	const { res, body, rows, emails, logs } = await send({ name: 'Zoe', note: 'private words' });
+	assert.equal(res.status, 503);
+	assert.deepEqual(body, unavailable);
+	assert.equal(rows.length, 200);
+	assert.equal(emails.length, 0);
+	assert.deepEqual(logs, [['Guestbook: database failed']]);
 });
 
 test('404 without the D1 binding', async () => {
@@ -388,6 +425,13 @@ test('a failed email still answers 201 and keeps the row', async () => {
 		assert.equal(emails.length, 0);
 		assert.equal(logs.length, 1);
 	}
+});
+
+test('half of an emoji never reaches the database or the email', async () => {
+	const { rows, emails } = await send({ name: 'A\ud83d', note: '\ude00Hola' });
+	assert.equal(rows[0].name, 'A');
+	assert.equal(rows[0].note, 'Hola');
+	assert.equal(emails[0].subject, 'Guestbook: A');
 });
 
 test('quotes and SQL in a note are stored as text', async () => {
