@@ -54,6 +54,17 @@ function d1(db, { slow = false, failing } = {}) {
 	};
 }
 
+test('the number of a deleted signature is never used again', () => {
+	const db = new DatabaseSync(':memory:');
+	db.exec(migration);
+	const insert = (submissionId) =>
+		db.prepare("INSERT INTO signatures (submission_id, name, note, created_at) VALUES (?, 'n', 'n', ?) RETURNING id").get(submissionId, NOW.toISOString()).id;
+	insert('a');
+	const last = insert('b');
+	db.prepare('DELETE FROM signatures WHERE id = ?').run(last);
+	assert.notEqual(insert('c'), last);
+});
+
 /** A site with an empty table. `env` replaces bindings, and `turnstile` answers the siteverify call. */
 function site({ env = {}, turnstile = () => Response.json({ success: true }), slow, failing } = {}) {
 	const db = new DatabaseSync(':memory:');

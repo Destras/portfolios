@@ -144,6 +144,25 @@ test('stops at the first failure and reports what was applied', async () => {
 	assert.equal(tried.length, 3);
 });
 
+test('a stop lets the change in progress finish and starts no other', async () => {
+	const tried = [];
+	let stop = false;
+	const decisions = [1, 2, 3].map((id) => ({ id, action: 'approve' }));
+	const { applied, error } = await applyAll(
+		decisions,
+		async (sql) => {
+			tried.push(sql);
+			stop = true;
+			return 1;
+		},
+		() => stop,
+	);
+	assert.deepEqual(applied.map((d) => d.id), [1]);
+	assert.equal(error, null);
+	assert.equal(tried.length, 1);
+	assert.deepEqual((await applyAll(decisions, () => assert.fail('no change expected'), () => true)).applied, []);
+});
+
 test('a row that no longer matches is not counted as applied', async () => {
 	assert.deepEqual(await applyAll([{ id: 1, action: 'approve' }], async () => 0), { applied: [], error: null });
 });
@@ -208,7 +227,7 @@ test('a missing hook is explained without a request', async () => {
 // --- the whole dialog ---
 
 /** Runs the command on made-up rows. When the answers run out, input has ended. */
-async function run({ command = 'pending', local = false, rows = [], answers = [], query, rebuild = null }) {
+async function run({ command = 'pending', local = false, rows = [], answers = [], query, rebuild = null, stopped = () => false }) {
 	const changes = [];
 	const printed = [];
 	const questions = [];
@@ -231,6 +250,7 @@ async function run({ command = 'pending', local = false, rows = [], answers = []
 			rebuilds++;
 			return rebuild;
 		},
+		stopped,
 	});
 	return { code, changes, questions, rebuilds, output: printed.join('\n') };
 }
@@ -316,7 +336,74 @@ test('a failure halfway still rebuilds for what was applied, and ends with an er
 	assert.equal(result.rebuilds, 1);
 	assert.match(result.output, /wrangler failed: net/);
 	assert.match(result.output, /2 of 5/);
+	assert.doesNotMatch(result.output, /Done/);
+	assert.doesNotMatch(result.output, /no longer listed/);
+	assert.match(result.output, /The site is rebuilding with the changes that were applied\.$/);
 	assert.equal(result.code, 1);
+});
+
+const fails = () => { throw new Error('wrangler failed: net'); };
+const REBUILD_ADVICE = 'If it is no longer listed, run `npm run guestbook -- --rebuild`.';
+
+test('a failed change that may have been saved says how to rebuild later', async () => {
+	const approve = await run({ rows: rowsOf(1), answers: ['a', 'y'], query: fails });
+	const takedown = await run({ command: 'published', rows: rowsOf(1), answers: ['t', 'y'], query: fails });
+	for (const result of [approve, takedown]) {
+		assert.ok(result.output.includes(REBUILD_ADVICE));
+		assert.equal(result.rebuilds, 0);
+		assert.equal(result.code, 1);
+	}
+});
+
+test('no rebuild advice when the failed change does not touch the site', async () => {
+	const discard = await run({ rows: rowsOf(1), answers: ['d', 'y'], query: fails });
+	const local = await run({ local: true, rows: rowsOf(1), answers: ['a', 'y'], query: fails });
+	for (const result of [discard, local]) {
+		assert.match(result.output, /wrangler failed: net/);
+		assert.doesNotMatch(result.output, /--rebuild/);
+		assert.equal(result.code, 1);
+	}
+});
+
+test('a failed change and a failed rebuild are both reported', async () => {
+	const result = await run({
+		rows: rowsOf(2),
+		answers: ['a', 'a', 'y'],
+		query: (sql) => (sql.includes('id = 2') ? fails() : answer([{ id: 1 }])),
+		rebuild: 'HTTP 500',
+	});
+	assert.match(result.output, /wrangler failed: net/);
+	assert.match(result.output, /HTTP 500/);
+	assert.equal(result.code, 1);
+});
+
+test('Ctrl+C while applying rebuilds for what was applied and says what was not', async () => {
+	let stop = false;
+	const result = await run({
+		rows: rowsOf(3),
+		answers: ['a', 'd', 'a', 'y'],
+		query: () => { stop = true; return answer([{ id: 1 }]); },
+		stopped: () => stop,
+	});
+	assert.equal(result.changes.length, 1);
+	assert.equal(result.rebuilds, 1);
+	assert.match(result.output, /Stopped: 1 of 3 changes applied\.\nApplied: Approve 1\.\nNot applied: Approve 1, discard 1\./);
+	assert.doesNotMatch(result.output, /Done/);
+	assert.match(result.output, /The site is rebuilding with the changes that were applied\.$/);
+	assert.equal(result.code, 1);
+});
+
+test('Ctrl+C before the first change applies nothing', async () => {
+	const result = await run({ rows: rowsOf(1), answers: ['a', 'y'], stopped: () => true });
+	assert.deepEqual(result.changes, []);
+	assert.equal(result.rebuilds, 0);
+	assert.match(result.output, /Applied: nothing\.\nNot applied: Approve 1\./);
+	assert.equal(result.code, 1);
+});
+
+test('says it is applying right after the y, and only then', async () => {
+	assert.match((await run({ rows: rowsOf(1), answers: ['a', 'y'] })).output, /Applying…\nDone/);
+	assert.doesNotMatch((await run({ rows: rowsOf(1), answers: ['a', 'n'] })).output, /Applying/);
 });
 
 test('a signature that changed in the meantime is reported and does not rebuild', async () => {
