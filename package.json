@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
+    "guestbook": "node --env-file-if-exists=.env scripts/guestbook.mjs",
     "preview:cf": "astro build && wrangler dev",
     "deploy": "astro build && wrangler deploy",
     "test": "node --test \"src/**/*.test.mjs\" \".claude/skills/**/*.test.mjs\"",
