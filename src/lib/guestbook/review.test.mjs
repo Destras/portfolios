@@ -7,6 +7,7 @@ import {
 	listSql,
 	needsRebuild,
 	parseChoice,
+	parseConfirmation,
 	parseOptions,
 	parseRows,
 	requestRebuild,
@@ -117,8 +118,15 @@ test('only the offered letters are answers', () => {
 	assert.equal(parseChoice('s', 'pending'), 'skip');
 	assert.equal(parseChoice('t', 'published'), 'takedown');
 	assert.equal(parseChoice('s', 'published'), 'skip');
+	for (const kind of ['pending', 'published']) assert.equal(parseChoice('q', kind), 'quit');
 	for (const other of ['', 'y', 't', 'ad', 'approve', 'constructor']) assert.equal(parseChoice(other, 'pending'), null, other);
 	for (const other of ['', 'a', 'd', 'y']) assert.equal(parseChoice(other, 'published'), null, other);
+});
+
+test('the confirmation is yes, no, or not an answer', () => {
+	for (const yes of ['y', 'Y', 'yes', 'YES', 'Yes']) assert.equal(parseConfirmation(yes), true, yes);
+	for (const no of ['', 'n', 'N', 'no', 'No']) assert.equal(parseConfirmation(no), false, no);
+	for (const other of ['yy', 'ye', ' y', 'a', 'q', 'sí', 'yes please']) assert.equal(parseConfirmation(other), null, other);
 });
 
 // --- what to apply ---
@@ -298,11 +306,45 @@ test('input that ends anywhere before the confirmation changes nothing', async (
 	}
 });
 
-test('any confirmation other than y or Y changes nothing', async () => {
-	for (const last of ['', 'n', 'yes', 'yy', ' y', 'a', 'sí']) {
+test('empty, n and no at the confirmation change nothing', async () => {
+	for (const last of ['', 'n', 'NO']) {
 		const result = await run({ rows: rowsOf(1), answers: ['a', last] });
 		assert.deepEqual(result.changes, [], JSON.stringify(last));
+		assert.equal(result.questions.length, 2);
 		assert.equal(result.rebuilds, 0);
+		assert.equal(result.code, 0);
+	}
+});
+
+test('a typo at the confirmation asks again and keeps the choices', async () => {
+	const result = await run({ rows: rowsOf(1), answers: ['a', 'yy', 'sí', 'yes'] });
+	assert.deepEqual(result.changes, [actionSql({ id: 1, action: 'approve' })]);
+	assert.deepEqual(result.questions.slice(1), Array(3).fill('Approve 1. Apply? [y/N]: '));
+
+	const left = await run({ rows: rowsOf(1), answers: ['a', 'yy'] });
+	assert.deepEqual(left.changes, []);
+	assert.match(left.output, /Nothing changed/);
+	assert.equal(left.code, 0);
+});
+
+test('quit stops asking and confirms the choices made so far', async () => {
+	const published = await run({ command: 'published', rows: rowsOf(5), answers: ['s', 't', 'q', 'y'] });
+	assert.deepEqual(published.changes, [actionSql({ id: 2, action: 'takedown' })]);
+	assert.equal(published.questions.at(-1), 'Take down 1. Apply? [y/N]: ');
+	assert.equal(published.questions.length, 4);
+
+	const pending = await run({ rows: rowsOf(3), answers: ['a', 'q', 'n'] });
+	assert.deepEqual(pending.changes, []);
+	assert.equal(pending.questions.length, 3);
+	for (const { questions } of [published, pending]) assert.match(questions[0], /\[q\]uit: $/);
+});
+
+test('quit with nothing chosen changes nothing and asks no confirmation', async () => {
+	for (const answers of [['q'], ['s', 'q']]) {
+		const result = await run({ rows: rowsOf(3), answers: [...answers] });
+		assert.deepEqual(result.changes, []);
+		assert.equal(result.questions.length, answers.length);
+		assert.match(result.output, /Nothing changed/);
 		assert.equal(result.code, 0);
 	}
 });
