@@ -133,7 +133,6 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 </style>
 
 <script>
-	import { track } from '../../lib/analytics';
 	import { cleanText, countGraphemes, type FieldName } from '../../lib/guestbook/rules';
 	import {
 		checkForm,
@@ -245,7 +244,10 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 			const result = await orFailed(() => this.#submit());
 			if (result.kind === 'saved') {
 				this.#thank();
-				track('guestbook_sign');
+				// Heard by analytics (autotrack.ts). Importing it here would add a request to every page of the site.
+				document.dispatchEvent(new CustomEvent('guestbook:signed'));
+				// Last: if Turnstile throws, the visitor has the answer and the event is out.
+				this.#widget?.turnstile.remove(this.#widget.id);
 				return;
 			}
 
@@ -335,8 +337,6 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 			this.#form.remove();
 			thanks.hidden = false;
 			thanks.focus();
-			// Last: if Turnstile throws, the visitor already has the answer.
-			this.#widget?.turnstile.remove(this.#widget.id);
 		}
 
 		#control(name: string) {

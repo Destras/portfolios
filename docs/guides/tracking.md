@@ -695,7 +695,7 @@ if (res.ok) track('contact_form_submit', { location: 'contact_section' });
 | `scroll_depth` | scroll | `percent` |
 | `engaged_time` | visibilitychange | `seconds` (se suman por sesión) |
 | `outbound_click` | fallback de links externos | `domain`, `label` |
-| `guestbook_sign` | `track()`, only after a signature is saved | none |
+| `guestbook_sign` | `guestbook:signed` DOM event from the form, only after a signature is saved | none |
 | `guestbook_link_click` | `data-track` on a signer's website link | none |
 | `guestbook_removal_click` | `data-track` on the "remove my signature" mail link | none |
 | `cv_download` | **Worker `/cv`** (no PostHog) | ver guía de Cloudflare |
