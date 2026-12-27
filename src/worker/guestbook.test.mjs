@@ -317,7 +317,7 @@ test('503 when Turnstile takes more than 10 seconds', async (t) => {
 		limits.push(ms);
 		return AbortSignal.abort(new DOMException('late', 'TimeoutError'));
 	});
-	const turnstile = (url, { signal }) => (signal?.aborted ? Promise.reject(signal.reason) : Response.json({ success: true }));
+	const turnstile = (_url, { signal }) => (signal?.aborted ? Promise.reject(signal.reason) : Response.json({ success: true }));
 	assertRefused(await send({}, {}, { turnstile }), 503, unavailable);
 	assert.deepEqual(limits, [10_000]);
 });

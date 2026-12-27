@@ -1,18 +1,21 @@
 /**
- * Cloudflare Worker that answers `/` and `/relay/*` (wrangler.jsonc: `assets.run_worker_first`). Every other URL is
- * served straight from the static assets in dist/ and never reaches this code.
+ * Cloudflare Worker that answers `/`, `/relay/*` and `/api/guestbook` (wrangler.jsonc: `assets.run_worker_first`).
+ * Every other URL is served straight from the static assets in dist/ and never reaches this code.
  *
  * `/` redirects to /es/ or /en/ by Accept-Language (design/diseno-juaniw.md:66). It's a 307 with
  * `Cache-Control: no-store` and `Vary: Accept-Language`, so no browser or cache keeps one visitor's language for
  * another. The query string is kept, so campaign params on shared links survive the redirect.
  *
  * `/relay/*` is a reverse proxy to PostHog, so analytics requests stay on this domain (ad blockers block posthog.com).
+ *
+ * `/api/guestbook` receives the guestbook's signatures (worker/guestbook.ts).
  */
 import { preferredLocale } from './i18n/acceptLanguage.ts';
 import { INGEST_PATH, POSTHOG_API_HOST, POSTHOG_ASSET_HOST } from './lib/analytics/config.ts';
+import { GUESTBOOK_PATH, handleGuestbook, type GuestbookEnv } from './worker/guestbook.ts';
 
 /** The static assets binding (wrangler.jsonc). Declared here: the repo has no Workers types. */
-interface Env {
+interface Env extends GuestbookEnv {
 	ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
@@ -64,9 +67,10 @@ export function proxyPostHog(request: Request): Promise<Response> {
 }
 
 export default {
-	fetch(request: Request, env: Env): Response | Promise<Response> {
+	fetch(request: Request, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }): Response | Promise<Response> {
 		const { pathname } = new URL(request.url);
 		if (isIngestPath(pathname)) return proxyPostHog(request);
+		if (pathname === GUESTBOOK_PATH) return handleGuestbook(request, env, ctx);
 		if (pathname === '/') return redirectToPreferredLocale(request);
 		return env.ASSETS.fetch(request);
 	},
