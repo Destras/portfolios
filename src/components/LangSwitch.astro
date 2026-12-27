@@ -30,7 +30,7 @@ const t = getDictionary(locale).site;
 					</span>
 				) : (
 					// Same page in the other language: the route map translates the slug (/es/proyectos/ → /en/projects/).
-					<a class="lang-switch__link" href={paths[l]} lang={l} hreflang={l}>
+					<a class="lang-switch__link" href={paths[l]} lang={l} hreflang={l} data-lang-link>
 						{l.toUpperCase()}
 					</a>
 				)}

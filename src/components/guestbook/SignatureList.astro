@@ -59,6 +59,11 @@ const { newTab } = getDictionary(locale).site.footer;
 		overflow-wrap: anywhere;
 	}
 
+	/* The filter's rows must go, whatever display a row gets. */
+	.signature[hidden] {
+		display: none;
+	}
+
 	/* The country and month drop to their own line when they don't fit next to the name. */
 	.signature__head {
 		display: flex;

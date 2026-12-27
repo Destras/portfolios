@@ -7,6 +7,7 @@ import { getSignatures } from '../../lib/guestbook/entries';
 import { guestbook } from '../../lib/guestbook/mode';
 import PageTitle from '../PageTitle.astro';
 import SectionTitle from '../SectionTitle.astro';
+import CountryFilter from '../guestbook/CountryFilter.astro';
 import GuestbookForm from '../guestbook/GuestbookForm.astro';
 import SignatureList from '../guestbook/SignatureList.astro';
 
@@ -31,6 +32,8 @@ Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
 	</div>
 	<section class="page__section" aria-labelledby="signatures-title">
 		<SectionTitle id="signatures-title" text={g.listHeading} />
+		{/* Rendered with no signatures too: it still removes a filter from the address. */}
+		<CountryFilter signatures={signatures} locale={locale} />
 		{signatures.length > 0 ? <SignatureList signatures={signatures} locale={locale} /> : <p>{g.empty}</p>}
 		<p class="guestbook-removal">
 			{g.removal.text}{' '}<a href={`mailto:${site.email}`} data-track="guestbook_removal_click">{g.removal.link}</a>

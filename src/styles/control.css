@@ -1,0 +1,15 @@
+/* The box of a form control, shared by Field.astro and Select.astro. --text-md is never under 16px: iOS zooms in below that. */
+:is(.field input, .field textarea, .select__control) {
+	display: block;
+	width: 100%;
+	min-height: var(--tap-min);
+	margin: 0;
+	padding: var(--space-2) var(--space-3);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-md);
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	font-family: inherit;
+	font-size: var(--text-md);
+	line-height: var(--leading-normal);
+}

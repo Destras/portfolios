@@ -1,6 +1,7 @@
 ---
 /** A native <select> with the site's chevron: the browser's own sits against the border. Options go in the default slot. */
 import type { HTMLAttributes } from 'astro/types';
+import '../../styles/control.css';
 
 type Props = Omit<HTMLAttributes<'select'>, 'class'>;
 ---
@@ -32,7 +33,7 @@ type Props = Omit<HTMLAttributes<'select'>, 'class'>;
 		display: block;
 	}
 
-	/* Two classes, to win over the padding that Field sets. */
+	/* Two classes, to win over the padding of control.css. */
 	.select .select__control {
 		appearance: none;
 		padding-inline-end: var(--space-8);
