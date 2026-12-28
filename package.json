@@ -19,7 +19,8 @@
     "test:dist": "node --env-file-if-exists=.env --test tests/dist.test.mjs",
     "build:guestbook-sample": "GUESTBOOK_SAMPLE=1 astro build --outDir dist-sample",
     "test:guestbook-dist": "npm run build:guestbook-sample && node --test tests/guestbook-dist.test.mjs",
-    "preview:guestbook": "npm run build:guestbook-sample && wrangler dev --assets dist-sample"
+    "preview:guestbook": "npm run build:guestbook-sample && wrangler dev --assets dist-sample",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
     "@resvg/resvg-js": "^2.6.2",
     "typescript": "^6.0.3",
     "wrangler": "^4.168.0"

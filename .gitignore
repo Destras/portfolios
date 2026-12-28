@@ -29,3 +29,6 @@ pnpm-debug.log*
 
 # wrangler local state
 .wrangler/
+
+# end-to-end test failures (npm run test:e2e)
+test-results/
