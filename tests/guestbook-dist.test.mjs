@@ -12,7 +12,7 @@ import { countryName } from '../src/lib/guestbook/countries.ts';
 import { formatMonth } from '../src/lib/writing.ts';
 
 const dist = new URL('../dist-sample/', import.meta.url).pathname;
-const files = { es: 'es/libro-de-visitas/index.html', en: 'en/guestbook/index.html' };
+const files = { es: 'es/guestbook/index.html', en: 'en/guestbook/index.html' };
 const dicts = { es, en };
 const locales = ['es', 'en'];
 const CONTROLS = ['gb-name', 'gb-note', 'gb-country', 'gb-website'];

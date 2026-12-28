@@ -109,9 +109,10 @@ test('changing the name or the note removes the repeated message', () => {
 });
 
 test('the counter speaks from 20 characters left', () => {
-	const texts = { charactersLeft: '{n} left', tooLong: 'too long' };
+	const texts = { charactersLeft: '{n} left', characterLeft: 'one left', tooLong: 'too long' };
 	assert.equal(spokenCounter(259, texts), '');
 	assert.equal(spokenCounter(260, texts), '20 left');
+	assert.equal(spokenCounter(279, texts), 'one left');
 	assert.equal(spokenCounter(280, texts), '0 left');
 	assert.equal(spokenCounter(281, texts), 'too long');
 });
