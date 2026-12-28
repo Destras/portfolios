@@ -64,6 +64,7 @@ All commands are run from the root of the project, from a terminal:
 | `npm run build:guestbook-sample` | Build with made-up signatures into `dist-sample/` |
 | `npm run test:guestbook-dist` | Build the sample site and test it            |
 | `npm run preview:guestbook` | Build the sample site and run it with the Worker |
+| `npm run test:e2e`        | Run the guestbook's user flows in a browser and the terminal, isolated from production. The first time: `npx playwright install chromium` |
 | `npm run deploy`          | Build and publish to Cloudflare Workers          |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
