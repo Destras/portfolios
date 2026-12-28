@@ -13,8 +13,8 @@
     {
       "binding": "GUESTBOOK_DB",
       "database_name": "guestbook",
-      // Placeholder: replace it before merging with the ID from `npx wrangler d1 create guestbook`. A deploy fails without it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Not a secret: it only names the database. Access needs the account.
+      "database_id": "92bf15a5-af19-48b1-b2e0-a09a8e110e0d",
       "migrations_dir": "migrations"
     }
   ],
