@@ -14,12 +14,25 @@ test('only the dev command counts as dev', () => {
 	}
 });
 
-test('the integration hands the Astro command to the site code', () => {
-	for (const command of ['dev', 'build', 'sync', 'preview']) {
+test('the integration hands the Astro command and the sample flag to the site code', () => {
+	const defined = (command, env) => {
 		const updates = [];
-		commandIntegration().hooks['astro:config:setup']({ command, updateConfig: (update) => updates.push(update) });
-		assert.deepEqual(updates, [{ vite: { define: { __ASTRO_COMMAND__: JSON.stringify(command) } } }]);
+		commandIntegration(env).hooks['astro:config:setup']({ command, updateConfig: (update) => updates.push(update) });
+		return updates;
+	};
+	for (const command of ['dev', 'build', 'sync', 'preview']) {
+		assert.deepEqual(defined(command, {}), [{ vite: { define: { __ASTRO_COMMAND__: JSON.stringify(command), __GUESTBOOK_SAMPLE__: 'false' } } }]);
 	}
+	assert.equal(defined('build', { GUESTBOOK_SAMPLE: '1' })[0].vite.define.__GUESTBOOK_SAMPLE__, 'true');
+	for (const other of ['', '0', 'true']) assert.equal(defined('build', { GUESTBOOK_SAMPLE: other })[0].vite.define.__GUESTBOOK_SAMPLE__, 'false', other);
+});
+
+test('a flag that appears after the setup, as Astro does with .env, changes nothing', () => {
+	const env = {};
+	const { hooks } = commandIntegration(env);
+	hooks['astro:config:setup']({ command: 'build', updateConfig: () => {} });
+	env.GUESTBOOK_SAMPLE = '1';
+	hooks['astro:config:done']({ config: { outDir: dist, root } });
 });
 
 test('a sample build stops unless it goes to dist-sample/', () => {
