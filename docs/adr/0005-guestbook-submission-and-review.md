@@ -104,6 +104,16 @@ If reviewing from a phone turns out to matter, B can be added later over the sam
 - **Checked:** Astro can allow Turnstile in the CSP of the guestbook page alone, with `Astro.csp` (tested on a throwaway copy of this site, Astro 7.4.13).
 - **Open:** whether the rate limit binding is available on the free plan. Its page does not say. If it is not, the other protections remain, plus a cap on pending signatures. It allows windows of 10 or 60 seconds only and counts per Cloudflare location, so it slows abuse but is not a strict quota.
 
+## Note (2026-12-28): signing has its own page
+
+The text above is left as decided. Since this date:
+
+- The form is at `/{locale}/guestbook/sign/`. The guestbook page keeps the signatures, with a button to it.
+- After a save, a thank-you view takes the place of the form page, at the same URL.
+- The CSP allows Turnstile on the two sign pages only. The privacy line moved with the form. The removal line stays with the list.
+
+The endpoint, the spam checks, the notice and the review are unchanged.
+
 ## Docs consulted
 
 - https://docs.astro.build/en/guides/actions/#call-actions-from-an-html-form-action

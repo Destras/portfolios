@@ -20,12 +20,13 @@ test('a signature is sent, approved, published, taken down and gone', async ({ p
 
 	await page.goto(url);
 	await expect(page.getByText(empty)).toBeVisible();
+	await page.goto(`${url}sign/`);
 	await page.getByLabel(fields.name).fill('Ana');
 	await page.getByLabel(fields.note, { exact: true }).fill('Nice <b>work</b>');
 	await page.getByLabel(fields.country).selectOption('AR');
 	await page.getByLabel(fields.website).fill('example.com');
 	await page.getByRole('button', { name: send }).click();
-	await expect(page.getByText(thanks)).toBeVisible();
+	await expect(page.getByText(thanks.message)).toBeVisible();
 
 	await review([], '[q]uit: ', 'a', 1);
 	await expect(signature).toHaveCount(1);

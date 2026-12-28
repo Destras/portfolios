@@ -3,8 +3,8 @@ import { locales, type Locale } from './locales';
 
 // The route map itself lives in routeMap.ts (no astro:* imports, so the config and Node tests can use it).
 // This file is the single source of translated URLs: generated pages, nav, footer, language switch, canonical and hreflang.
-export { routes, detailBases, unindexedSections, unindexedPaths, type SectionKey } from './routeMap.ts';
-import { routes, detailBases, type SectionKey } from './routeMap.ts';
+export { routes, detailBases, unindexedSections, unindexedPaths, GUESTBOOK_SIGN_SLUG, type SectionKey } from './routeMap.ts';
+import { routes, detailBases, GUESTBOOK_SIGN_SLUG, type SectionKey } from './routeMap.ts';
 
 export type WorkKind = keyof typeof detailBases;
 export type RouteKey = 'home' | SectionKey;
@@ -47,6 +47,13 @@ export function detailPaths(kind: WorkKind, slugs: Record<Locale, string>): Loca
 export function writingPaths(slugs: Record<Locale, string>): LocalePaths {
 	return Object.fromEntries(
 		locales.map((locale) => [locale, getRelativeLocaleUrl(locale, `${routes.writing[locale]}/${slugs[locale]}`)]),
+	) as LocalePaths;
+}
+
+/** guestbookSignPaths() → { es: '/es/guestbook/sign/', en: '/en/guestbook/sign/' } */
+export function guestbookSignPaths(): LocalePaths {
+	return Object.fromEntries(
+		locales.map((locale) => [locale, getRelativeLocaleUrl(locale, `${routes.guestbook[locale]}/${GUESTBOOK_SIGN_SLUG}`)]),
 	) as LocalePaths;
 }
 

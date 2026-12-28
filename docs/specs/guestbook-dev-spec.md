@@ -33,12 +33,12 @@ One module, `config.ts`, decides this for the whole site.
 | `astro dev` | `sample` | Made-up signatures and Turnstile's public test key |
 | `GUESTBOOK_SAMPLE=1` in the shell | `sample` | Same, in a build that goes to its own folder, `dist-sample/`. Only for the local preview and its test (section 9) |
 | All four build values present | `on` | Real signatures |
-| None present | `off` | No page, no footer link |
+| None present | `off` | No guestbook pages, no footer link |
 | Some present | Error | The build fails and names the missing ones |
 
 Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_TOKEN`, `PUBLIC_TURNSTILE_SITE_KEY`.
 
-`GUESTBOOK_SAMPLE` is read from `process.env` only. Astro does not copy `.env` there, so it cannot be left on by accident in that file.
+`GUESTBOOK_SAMPLE` counts only when it is set in the shell. `command.ts` reads it once, before Astro copies `.env` into `process.env`, and hands it to `mode.ts` as `__GUESTBOOK_SAMPLE__`, so it cannot be left on by accident in that file. If it is left on in the shell, a build that does not go to `dist-sample/` stops with an error before writing anything (`command.ts`).
 
 "`astro dev`" means the Astro command, not `import.meta.env.DEV`: that follows `NODE_ENV`, so a build with `NODE_ENV=development` would publish the made-up signatures. An integration in `astro.config.mjs` (`command.ts`) hands the command to `mode.ts` as `__ASTRO_COMMAND__`, and a missing value does not count as dev. `mode.ts` gathers the values, calls `config.ts`, and exports the result and `hasGuestbook`.
 
@@ -48,12 +48,12 @@ Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_T
 |---|---|---|
 | `migrations/0001_signatures.sql` | Data | The table |
 | `src/lib/guestbook/config.ts` | **Logic** | Section 1 |
-| `src/lib/guestbook/command.ts` | **Logic** | Whether the Astro command is `dev`, and the integration that passes it on |
+| `src/lib/guestbook/command.ts` | **Logic** | Whether the Astro command is `dev`, where a sample build may go, and the integration that applies both |
 | `src/lib/guestbook/mode.ts` | Glue | Section 1 for the site: calls `config.ts`. `hasGuestbook` |
 | `src/lib/guestbook/rules.ts` | **Logic** | Cleaning and validating fields |
 | `src/lib/guestbook/countries.ts` | **Logic** | Codes and translated names |
 | `src/lib/guestbook/d1.ts` | **Logic** | Reading approved rows over HTTP |
-| `src/lib/guestbook/loader.ts` | Glue | Astro loader: asks `mode.ts`, then `d1.ts` or `samples.ts` |
+| `src/lib/guestbook/loader.ts` | **Logic** | Astro loader: takes the mode and the reader of approved rows, and fills the collection from it or from `samples.ts` |
 | `src/lib/guestbook/samples.ts` | Data | Made-up signatures |
 | `src/lib/guestbook/list.ts` | **Logic** | Order and counts per country |
 | `src/lib/guestbook/filter.ts` | **Logic** | URL parameter to filter, and back |
@@ -62,8 +62,10 @@ Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_T
 | `src/lib/guestbook/entries.ts` | Glue | Reads the collection for the pages |
 | `src/worker/guestbook.ts` | **Logic** | Receives a signature |
 | `src/worker/notify.ts` | **Logic** | Builds and sends the email |
-| `src/components/pages/GuestbookPage.astro` | View | The page |
-| `src/components/guestbook/GuestbookForm.astro` | View | `<guestbook-form>` |
+| `src/components/pages/GuestbookPage.astro` | View | The list page: the button to sign, the filter and the list |
+| `src/components/pages/GuestbookSignPage.astro` | View | The sign page |
+| `src/pages/[locale]/[section]/sign.astro` | Glue | The sign page's route in both languages, none with the guestbook off |
+| `src/components/guestbook/GuestbookForm.astro` | View | `<guestbook-form>`, with the thank-you view |
 | `src/components/guestbook/CountryFilter.astro` | View | `<country-filter>` |
 | `src/components/guestbook/SignatureList.astro` | View | The list |
 | `src/components/guestbook/Field.astro` | View | Label and error around a control |
@@ -216,7 +218,7 @@ FROM signatures WHERE status = 'approved'
 - An authorization error (401 or 403) is not retried.
 - The error message never includes the token.
 
-The loader calls it **before** `store.clear()`, then stores each row through `parseData()` with a Zod schema. The collection is `guestbook` in `src/content.config.ts`. In mode `off` it stores nothing.
+The loader calls it **before** `store.clear()`, then stores each row through `parseData()` with a Zod schema. The collection is `guestbook` in `src/content.config.ts`, which gives the loader the mode of `mode.ts` and `fetchApproved`. In mode `off` it stores nothing.
 
 `npm run check` also runs the loader, so with the values in `.env` it reads D1 too. It never writes.
 
@@ -239,17 +241,41 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 ### Tests
 
 - `config.ts`: each row of section 1. The error names the missing values and never shows the ones present.
+- `command.ts`: only `dev` counts as dev. A sample build into any folder but `dist-sample/` throws; other builds and commands do not.
+- `loader.ts`: `off` and `sample` never read D1, approved rows replace the old entries, and a failed read throws and leaves the entries as they were.
 - `d1.ts`: a good answer, zero rows, success on the third try, three failures, `success: false`, 401 without retries, and no token in the message.
 - `countries.ts`: 249 unique codes, a name for each in both languages, and `España` sorted among the E.
 - `list.ts`: order with equal dates, counts, "No country" last, and an empty list.
 - `filter.ts`: `es`, `ES`, `none`, missing, unknown, and a real country with no signatures. `withFilter` keeps `utm_source`.
 
-## 7. The page
+## 7. The pages
+
+The list, `/{locale}/guestbook/`:
 
 ```text
 ┌──────────────────────────────────────────────┐
 │ Guestbook                                    │
 │ Pasaste por acá: dejá tu firma.              │
+│ ( Firmar el guestbook )                      │
+│                                              │
+│ Firmas                                       │
+│ Ver firmas de  [ Todos                   ▾ ] │
+│ ──────────────────────────────────────────── │
+│ Ana                    Argentina · dic 2026  │
+│ Llegué por tu nota sobre la UI vieja.        │
+│ ──────────────────────────────────────────── │
+│ ¿Querés que saque tu firma? Escribime.       │
+└──────────────────────────────────────────────┘
+```
+
+The sign page, `/{locale}/guestbook/sign/`:
+
+```text
+┌──────────────────────────────────────────────┐
+│ ← Guestbook                                  │
+│ Firmá el guestbook                           │
+│ Una nota corta alcanza. La leo antes de      │
+│ publicarla.                                  │
 │                                              │
 │ Nombre                                       │
 │ [                                          ] │
@@ -263,17 +289,24 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 │ [                                          ] │
 │ ( Firmar )                                   │
 │ Privacidad: guardo lo que escribís y la      │
-│ fecha. Contra los bots uso Turnstile…        │
-│                                              │
-│ Firmas                                       │
-│ Ver firmas de  [ Todos                   ▾ ] │
-│ ──────────────────────────────────────────── │
-│ Ana                    Argentina · dic 2026  │
-│ Llegué por tu nota sobre la UI vieja.        │
-│ ──────────────────────────────────────────── │
-│ ¿Querés que saque tu firma? Escribime.       │
+│ fecha. Contra los bots uso Cloudflare…       │
 └──────────────────────────────────────────────┘
 ```
+
+The same page after sending:
+
+```text
+┌──────────────────────────────────────────────┐
+│ ¡Gracias por firmar!                         │
+│ Tu firma está en revisión: la leo antes de   │
+│ publicarla.                                  │
+│                                              │
+│ ( Volver al guestbook )                      │
+└──────────────────────────────────────────────┘
+```
+
+- The list's button is a plain link, so it works without JavaScript.
+- The sign page hangs from the guestbook with the slug `sign` in both languages. It is `noindex` and out of the sitemap, and the language switch goes to the other language's sign page. With the guestbook off it is not built.
 
 ### The form
 
@@ -285,7 +318,8 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 | Send, with errors | Each error appears under its field, and focus goes to the first one |
 | Typing after an error | That field is checked again |
 | Send, all good | The fields and the button are locked, and the button says "Enviando…" |
-| Saved | The message replaces the form and gets the focus. `track('guestbook_sign')` |
+| Saved | The thank-you view replaces the back link, title and form, and gets the focus, so it is spoken. `track('guestbook_sign')` |
+| Reload after saving | The URL has not changed: the form comes back, with no thank-you view |
 | Failed | A general message in a `role="alert"`. Everything typed stays |
 
 - While sending, nothing can be typed: it would not be part of what is sent.
@@ -323,10 +357,10 @@ Only existing tokens. **No new color for errors:** the site has none, and the de
 
 Fields use `--color-surface`, `--color-border`, `--radius-md`, `--tap-min` as minimum height, and `--text-md`, which avoids the automatic zoom on iPhone.
 
-### Privacy and permissions of the page
+### Privacy and permissions of the pages
 
 - The form and list containers carry the class `ph-no-capture`, which PostHog's recorder leaves out.
-- `GuestbookPage.astro` allows Turnstile on this page only:
+- `GuestbookSignPage.astro` allows Turnstile on the sign pages only. The list does not:
 
 ```ts
 Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
@@ -382,14 +416,14 @@ Done. The site is rebuilding, it takes a few minutes.
 
 `tests/dist.test.mjs` already checks `dist/`. Add:
 
-- Mode `off`: no guestbook page, no footer link, nothing in the sitemap.
-- Mode `on`: both pages exist, are linked after Uses, are in the sitemap, and point to each other.
+- Mode `off`: no guestbook pages, no footer link, nothing in the sitemap.
+- Mode `on`: both list pages exist, are linked after Uses, are in the sitemap, and point to each other. Both sign pages exist and are not in the sitemap.
 - `dist/` never contains the sample signatures.
-- Only the guestbook pages allow `challenges.cloudflare.com`.
+- Only the two sign pages allow `challenges.cloudflare.com`.
 
 `test:dist` has to know which mode the build used. Its command becomes `node --env-file-if-exists=.env --test tests/dist.test.mjs`, and it asks `config.ts`, so test and build decide the same way.
 
-Three new scripts show and check the full page without real data. They build in `dist-sample/` (ignored by git), so a deploy can never pick it up:
+Three new scripts show and check the full pages without real data. They build in `dist-sample/` (ignored by git), and a sample build into any other folder fails, so a deploy can never pick it up:
 
 | Script | Runs |
 |---|---|
@@ -399,7 +433,7 @@ Three new scripts show and check the full page without real data. They build in 
 
 `preview:guestbook` runs the real Worker with a local D1. It needs the table (`npx wrangler d1 migrations apply guestbook --local`) and a `.dev.vars` file with Turnstile's test secret.
 
-`test:guestbook-dist` checks: the order, the months in both languages, that `<b>` appears as text, the link attributes, `ph-no-capture`, and the counts in the filter.
+`test:guestbook-dist` checks: the order, the months in both languages, that `<b>` appears as text, the link attributes, `ph-no-capture`, and the counts in the filter. Also that the list has the button and no form, that the sign page is `noindex` with its own canonical, language link and back link, and that the thank-you view starts hidden.
 
 **By hand, before publishing:**
 
@@ -438,7 +472,9 @@ Draft. The owner sets the final wording. The copy already in the product spec (�
 | List heading | Firmas | Signatures |
 | Filter label | Ver firmas de | Show signatures from |
 | Filter, spoken | {n} firmas / 1 firma | {n} signatures / 1 signature |
-| Meta description | Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
+| Meta title, sign page | Firmá el guestbook | Sign the guestbook |
+| Meta description, sign page | Dejá una nota corta en el guestbook. La leo antes de publicarla. | Leave a short note in the guestbook. I read it before it goes up. |
+| Meta description, list | Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
 | Colophon, Deploy row | Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del guestbook. | Static files served from the edge; a tiny Worker picks the language on /, relays analytics and receives guestbook signatures. |
 
 The email and the terminal command are in English, like the rest of the repo's tools.
@@ -447,20 +483,22 @@ The email and the terminal command are in English, like the rest of the repo's t
 
 | File | Change |
 |---|---|
-| `src/i18n/routeMap.ts` | `guestbook: { es: 'guestbook', en: 'guestbook' }` |
+| `src/i18n/routeMap.ts` | `guestbook: { es: 'guestbook', en: 'guestbook' }`, the `sign` slug, and the sign pages in `unindexedPaths()` |
+| `src/i18n/routes.ts` | `guestbookSignPaths()` |
 | `src/components/pages/sectionPages.ts` | Add the page |
 | `src/pages/[locale]/[section].astro` | Skip it when `hasGuestbook` is false, like Changelog |
 | `src/components/SiteFooter.astro` | Link after Uses, when `hasGuestbook`. The second row spans both columns, so it fits on one line |
 | `src/components/LangSwitch.astro` | `data-lang-link` |
 | `src/i18n/types.ts`, `es.ts`, `en.ts` | Texts of section 10 |
 | `src/content.config.ts` | The `guestbook` collection |
-| `src/env.d.ts` | The four build values, and `__ASTRO_COMMAND__` |
+| `src/env.d.ts` | The four build values, `__ASTRO_COMMAND__` and `__GUESTBOOK_SAMPLE__` |
 | `astro.config.mjs` | The integration of `command.ts` |
 | `tsconfig.json` | Leave `dist-sample/` out of the type check |
 | `src/worker.ts` | The new path, and `ctx` |
 | `wrangler.jsonc` | Below |
-| `package.json` | Scripts `guestbook`, `build:guestbook-sample`, `test:guestbook-dist` and `preview:guestbook`, and the new `test:dist` command |
-| `.gitignore` | `dist-sample/`, `.dev.vars` |
+| `package.json` | Scripts `guestbook`, `build:guestbook-sample`, `test:guestbook-dist`, `preview:guestbook` and `test:e2e`, the new `test:dist` command, and `@playwright/test` |
+| `playwright.config.mjs`, `tests/e2e/` | New: the end-to-end tests |
+| `.gitignore` | `dist-sample/`, `.dev.vars`, `test-results/` |
 | `docs/guides/tracking.md` | The three new events |
 | Skills `portfolio-init`, `portfolio-deploy` and the data map | Remove the owner's `wrangler.jsonc` entries in a fork, and explain how to turn the guestbook on |
 
@@ -492,7 +530,7 @@ Worker secrets: `TURNSTILE_SECRET`, `GUESTBOOK_EMAIL_TO`, `GUESTBOOK_EMAIL_FROM`
 
 These need the owner's Cloudflare account:
 
-1. Create the database: `npx wrangler d1 create guestbook`. When wrangler offers to add the binding (yes by default), answer **No**: it would add a second entry. Paste the ID into the existing `GUESTBOOK_DB` entry of `wrangler.jsonc`, replacing the zeros.
+1. Create the database: `npx wrangler d1 create guestbook`. When wrangler offers to add the binding (yes by default), answer **No**: it would add a second entry. Set the ID as the `database_id` of the `GUESTBOOK_DB` entry of `wrangler.jsonc`.
 2. Create the table: `npx wrangler d1 migrations apply guestbook --remote`.
 3. Create a Turnstile widget of type **Invisible**, listing the hostname where the site is really live: the `workers.dev` one until the custom domain is attached. A new hostname has to be added to the widget.
 4. **Prerequisite: a domain on Cloudflare DNS, in the same account.** In Email Service, add it as the sending domain and verify the destination address. Without the domain, skip this item and the two email secrets: signatures are still saved and can be reviewed, and only the notice fails, in the Worker's logs. If the domain has no DMARC record, Cloudflare adds one with `p=reject`: when other services send email from the domain, review it first. **Do not enable Email Routing:** it would replace the domain's current email settings.
@@ -502,7 +540,7 @@ These need the owner's Cloudflare account:
 8. Add the four build values to Workers Builds and to `.env`.
 9. Merge the branch, which deploys. Then sign, check the email, approve, and see it published in both languages.
 
-**To turn it off:** remove the four build values and deploy. The page and link disappear, and the signatures stay in D1. To also stop receiving signatures, remove `TURNSTILE_SECRET`: no signature is saved.
+**To turn it off:** remove the four build values and deploy. The pages and link disappear, and the signatures stay in D1. To also stop receiving signatures, remove `TURNSTILE_SECRET`: no signature is saved.
 
 ## 13. Success criteria
 
@@ -536,12 +574,12 @@ Checked with `npm run preview:guestbook`.
 
 | # | Must be true |
 |---|---|
-| B1 | A valid signature is saved once, as `pending`, with clean values, and the thank-you message replaces the form |
+| B1 | A valid signature is saved once, as `pending`, with clean values, and the thank-you view replaces the form page |
 | B2 | The new signature does not appear in the list, not even for its author |
 | B3 | Each invalid field shows its own error next to it, and nothing typed is lost |
 | B4 | With the Worker stopped, or with Turnstile's "always fails" test key, there is an error, the text stays, and a retry is possible |
 | B5 | A double click, or a retry of the same attempt, leaves one row and sends one email |
-| B6 | The same note twice in a row is not sent again |
+| B6 | The same name and note twice in a row are not sent again |
 | B7 | A filled trap field, a false token, or the sixth attempt in a minute saves nothing and sends nothing |
 | B8 | Exactly one email per saved signature, with its content |
 
@@ -572,11 +610,11 @@ Checked with `npm run guestbook -- --local`. The rebuild request is covered by t
 | # | Must be true |
 |---|---|
 | E1 | HTML in a name or note appears as text. A link or email inside a note is not clickable |
-| E2 | Only the two guestbook pages allow `challenges.cloudflare.com`, and its script loads only after touching the form |
+| E2 | Only the two sign pages allow `challenges.cloudflare.com`, and its script loads only after touching the form |
 | E3 | The three analytics events carry nothing a signer wrote: no name, note, country or website. The page's URL may include the chosen filter |
 | E4 | No key, token, private address or real signature is in the repo or in `dist/` |
 | E5 | If D1 does not answer, the build fails and says why, without showing the token |
-| E6 | With no build values, as in a fork, there is no page, no link, and nothing in the sitemap |
+| E6 | With no build values, as in a fork, there are no pages, no link, and nothing in the sitemap |
 
 ### F. Quality of the page
 

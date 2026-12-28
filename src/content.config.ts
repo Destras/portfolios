@@ -1,7 +1,9 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { fetchApproved } from './lib/guestbook/d1.ts';
 import { guestbookLoader } from './lib/guestbook/loader.ts';
+import { guestbook as guestbookMode } from './lib/guestbook/mode.ts';
 
 /**
  * Work rows of the projects page (design/pages/projects.md, D-P8).
@@ -119,9 +121,11 @@ const notes = defineCollection({
 		.strict(),
 });
 
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 /** Approved signatures of the guestbook (ADR 0004), read at build time. Empty when the guestbook is off. */
 const guestbook = defineCollection({
-	loader: guestbookLoader,
+	loader: guestbookLoader(guestbookMode, (config) => fetchApproved(config, { fetch, wait })),
 	schema: z.object({
 		id: z.number().int(),
 		name: z.string().min(1),

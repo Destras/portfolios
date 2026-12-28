@@ -32,10 +32,15 @@ export const detailBases = {
 	experiences: { es: 'experiencia', en: 'experience' },
 } as const satisfies Record<string, Record<Locale, string>>;
 
+/** The signing page hangs from the guestbook with the same slug in both languages: /es/guestbook/sign/. Kept out of search. */
+export const GUESTBOOK_SIGN_SLUG = 'sign';
+
 /** Sections that are built and linked but kept out of search: `noindex` and left out of the sitemap. */
 export const unindexedSections: readonly SectionKey[] = ['styleguide'];
 
-/** Paths of the unindexed sections in every locale, as the sitemap sees them: ['/es/styleguide/', '/en/styleguide/']. */
+/** Paths of the unindexed pages in every locale, as the sitemap sees them: the sections above and the guestbook sign page. */
 export function unindexedPaths(): string[] {
-	return unindexedSections.flatMap((key) => locales.map((locale) => `/${locale}/${routes[key][locale]}/`));
+	const sections = unindexedSections.flatMap((key) => locales.map((locale) => `/${locale}/${routes[key][locale]}/`));
+	const signPages = locales.map((locale) => `/${locale}/${routes.guestbook[locale]}/${GUESTBOOK_SIGN_SLUG}/`);
+	return [...sections, ...signPages];
 }

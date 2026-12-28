@@ -1,0 +1,30 @@
+---
+/** Sign page (/es/guestbook/sign/, /en/guestbook/sign/): the signing form and its thank-you view (docs/specs/guestbook-dev-spec.md §7). */
+import type { Locale } from '../../i18n/locales';
+import { getDictionary } from '../../i18n/dictionaries';
+import { localizedPath } from '../../i18n/routes';
+import { guestbook } from '../../lib/guestbook/mode';
+import BackLink from '../BackLink.astro';
+import PageTitle from '../PageTitle.astro';
+import GuestbookForm from '../guestbook/GuestbookForm.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { sign } = getDictionary(locale).guestbook;
+const listPath = localizedPath('guestbook', locale);
+const siteKey = guestbook.mode === 'off' ? undefined : guestbook.siteKey;
+
+// Turnstile, on this page only.
+Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
+Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
+---
+
+<main id="contenido" class="page">
+	<GuestbookForm locale={locale} siteKey={siteKey}>
+		<BackLink href={listPath} label={sign.back} />
+		<PageTitle title={sign.title} lead={sign.lead} />
+	</GuestbookForm>
+</main>

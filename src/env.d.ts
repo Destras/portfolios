@@ -15,3 +15,6 @@ interface ImportMeta {
 
 /** The running Astro command, defined by src/lib/guestbook/command.ts. */
 declare const __ASTRO_COMMAND__: string | undefined;
+
+/** GUESTBOOK_SAMPLE=1 in the shell, defined by src/lib/guestbook/command.ts. */
+declare const __GUESTBOOK_SAMPLE__: boolean | undefined;

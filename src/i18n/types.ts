@@ -272,6 +272,17 @@ export interface Dictionary {
 		/** The page's h1. */
 		title: string;
 		lead: string;
+		/** The button on the list that leads to the sign page. */
+		cta: string;
+		/** The sign page, under the guestbook: {guestbook}/sign/. */
+		sign: {
+			meta: PageMeta;
+			/** The link back to the list. */
+			back: string;
+			/** The page's h1. */
+			title: string;
+			lead: string;
+		};
 		fields: { name: string; note: string; notePlaceholder: string; country: string; noCountryOption: string; website: string };
 		send: string;
 		sending: string;
@@ -290,8 +301,13 @@ export interface Dictionary {
 			rateLimited: string;
 			failed: string;
 		};
-		/** Replaces the form after sending. */
-		thanks: string;
+		/** Replaces the whole sign page after sending. */
+		thanks: {
+			title: string;
+			message: string;
+			/** The button that leads back to the list. */
+			back: string;
+		};
 		noScript: string;
 		/** The link goes to Cloudflare's Turnstile Privacy Addendum (external, new tab). */
 		privacy: InlineLink;

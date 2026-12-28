@@ -1,10 +1,16 @@
 ---
-/** The signing form (docs/specs/guestbook-dev-spec.md §7). The button stays disabled until a script enables it. */
+/**
+ * The signing form (docs/specs/guestbook-dev-spec.md §7). The button stays disabled until a script enables it.
+ * The default slot goes above the form and leaves with it: after sending, the thank-you view replaces both.
+ */
 import type { Locale } from '../../i18n/locales';
 import { getDictionary } from '../../i18n/dictionaries';
+import { localizedPath } from '../../i18n/routes';
 import { countryOptions } from '../../lib/guestbook/countries';
 import { NOTE_LIMIT } from '../../lib/guestbook/rules';
 import Button from '../Button.astro';
+import ButtonLink from '../ButtonLink.astro';
+import PageTitle from '../PageTitle.astro';
 import Field from './Field.astro';
 import Select from './Select.astro';
 
@@ -19,69 +25,78 @@ const TURNSTILE_PRIVACY_URL = 'https://www.cloudflare.com/turnstile-privacy-poli
 const { locale, siteKey } = Astro.props;
 const t = getDictionary(locale);
 const g = t.guestbook;
+const listPath = localizedPath('guestbook', locale);
+/** The thank-you view's name: what is spoken when it gets the focus. */
+const thanksLabel = `${g.thanks.title} ${g.thanks.message}`;
 /** Texts the script shows. */
 const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.charactersLeft, characterLeft: g.characterLeft, errors: g.errors });
 ---
 
 {/* ph-no-capture: PostHog's session replay leaves this container out. */}
 <guestbook-form class="guestbook-form ph-no-capture" data-site-key={siteKey} data-messages={messages}>
-	{/* novalidate: the errors are ours. post: if anything ever submits it natively, the note stays out of the URL. */}
-	<form class="guestbook-form__form" method="post" novalidate>
-		<Field id="gb-name" label={g.fields.name}>
-			<input id="gb-name" name="name" type="text" required autocomplete="name" aria-invalid="false" aria-describedby="gb-name-error" />
-		</Field>
-		<Field id="gb-note" label={g.fields.note}>
-			<textarea
-				id="gb-note"
-				name="note"
-				rows="3"
-				required
-				placeholder={g.fields.notePlaceholder}
-				aria-invalid="false"
-				aria-describedby="gb-note-error"></textarea>
-			<span slot="aside" class="guestbook-form__counter" aria-hidden="true"><span data-count>0</span>/{NOTE_LIMIT}</span>
-			{/* The counter, spoken near the limit. */}
-			<span slot="aside" class="visually-hidden" role="status" data-spoken-count></span>
-		</Field>
-		<Field id="gb-country" label={g.fields.country}>
-			<Select id="gb-country" name="country" autocomplete="country" aria-invalid="false" aria-describedby="gb-country-error">
-				<option value="">{g.fields.noCountryOption}</option>
-				{countryOptions(locale).map(({ code, name }) => <option value={code}>{name}</option>)}
-			</Select>
-		</Field>
-		<Field id="gb-website" label={g.fields.website}>
-			{/* Text, not url: an address without https:// is accepted. */}
-			<input
-				id="gb-website"
-				name="website"
-				type="text"
-				inputmode="url"
-				autocomplete="url"
-				autocapitalize="none"
-				spellcheck="false"
-				aria-invalid="false"
-				aria-describedby="gb-website-error"
-			/>
-		</Field>
-		{/* Trap for bots: people never see it or reach it. */}
-		<div class="visually-hidden" aria-hidden="true">
-			<input type="text" name="contact_reason" autocomplete="off" tabindex="-1" />
-		</div>
-		<div>
-			<Button type="submit" disabled>{g.send}</Button>
-			<p class="guestbook-form__alert" role="alert"></p>
-			{/* Turnstile renders here. Its mode is invisible, so it takes no space. */}
-			<div data-turnstile></div>
-			<noscript><p class="guestbook-form__noscript">{g.noScript}</p></noscript>
-		</div>
-		<p class="guestbook-form__privacy">
-			{g.privacy.before}<a href={TURNSTILE_PRIVACY_URL} target="_blank" rel="noopener"
-				>{g.privacy.link}<span class="visually-hidden">{t.site.footer.newTab}</span></a
-			>{g.privacy.after}
-		</p>
-	</form>
-	{/* Replaces the form after sending. tabindex: it gets the focus, which is what makes it spoken. */}
-	<p class="guestbook-form__thanks" tabindex="-1" hidden>{g.thanks}</p>
+	<div data-sign>
+		<slot />
+		{/* novalidate: the errors are ours. post: if anything ever submits it natively, the note stays out of the URL. */}
+		<form class="guestbook-form__form" method="post" novalidate>
+			<Field id="gb-name" label={g.fields.name}>
+				<input id="gb-name" name="name" type="text" required autocomplete="name" aria-invalid="false" aria-describedby="gb-name-error" />
+			</Field>
+			<Field id="gb-note" label={g.fields.note}>
+				<textarea
+					id="gb-note"
+					name="note"
+					rows="3"
+					required
+					placeholder={g.fields.notePlaceholder}
+					aria-invalid="false"
+					aria-describedby="gb-note-error"></textarea>
+				<span slot="aside" class="guestbook-form__counter" aria-hidden="true"><span data-count>0</span>/{NOTE_LIMIT}</span>
+				{/* The counter, spoken near the limit. */}
+				<span slot="aside" class="visually-hidden" role="status" data-spoken-count></span>
+			</Field>
+			<Field id="gb-country" label={g.fields.country}>
+				<Select id="gb-country" name="country" autocomplete="country" aria-invalid="false" aria-describedby="gb-country-error">
+					<option value="">{g.fields.noCountryOption}</option>
+					{countryOptions(locale).map(({ code, name }) => <option value={code}>{name}</option>)}
+				</Select>
+			</Field>
+			<Field id="gb-website" label={g.fields.website}>
+				{/* Text, not url: an address without https:// is accepted. */}
+				<input
+					id="gb-website"
+					name="website"
+					type="text"
+					inputmode="url"
+					autocomplete="url"
+					autocapitalize="none"
+					spellcheck="false"
+					aria-invalid="false"
+					aria-describedby="gb-website-error"
+				/>
+			</Field>
+			{/* Trap for bots: people never see it or reach it. */}
+			<div class="visually-hidden" aria-hidden="true">
+				<input type="text" name="contact_reason" autocomplete="off" tabindex="-1" />
+			</div>
+			<div>
+				<Button type="submit" disabled>{g.send}</Button>
+				<p class="guestbook-form__alert" role="alert"></p>
+				{/* Turnstile renders here. Its mode is invisible, so it takes no space. */}
+				<div data-turnstile></div>
+				<noscript><p class="guestbook-form__noscript">{g.noScript}</p></noscript>
+			</div>
+			<p class="guestbook-form__privacy">
+				{g.privacy.before}<a href={TURNSTILE_PRIVACY_URL} target="_blank" rel="noopener"
+					>{g.privacy.link}<span class="visually-hidden">{t.site.footer.newTab}</span></a
+				>{g.privacy.after}
+			</p>
+		</form>
+	</div>
+	{/* Replaces everything above after sending. tabindex: it gets the focus, which is what makes it spoken. */}
+	<div data-thanks role="group" aria-label={thanksLabel} tabindex="-1" hidden>
+		<PageTitle title={g.thanks.title} lead={g.thanks.message} />
+		<ButtonLink href={listPath} variant="primary">{g.thanks.back}</ButtonLink>
+	</div>
 </guestbook-form>
 
 <style>
@@ -111,12 +126,6 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		font-size: var(--text-base);
 		font-weight: var(--weight-semibold);
 		line-height: var(--leading-normal);
-	}
-
-	.guestbook-form__thanks {
-		font-size: var(--text-md);
-		line-height: var(--leading-normal);
-		text-wrap: pretty;
 	}
 
 	.guestbook-form__noscript {
@@ -333,8 +342,8 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		}
 
 		#thank() {
-			const thanks = this.querySelector<HTMLElement>('.guestbook-form__thanks')!;
-			this.#form.remove();
+			const thanks = this.querySelector<HTMLElement>('[data-thanks]')!;
+			this.querySelector('[data-sign]')!.remove();
 			thanks.hidden = false;
 			thanks.focus();
 		}
