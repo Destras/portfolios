@@ -117,7 +117,7 @@ The Worker checks in this order, cheapest first:
 ## 5. Showing and filtering
 
 ```text
-D1 ──approved only──► loader ──► sorted, newest first ──► /es/libro-de-visitas/
+D1 ──approved only──► loader ──► sorted, newest first ──► /es/guestbook/
                                                      └──► /en/guestbook/
 ```
 

@@ -97,10 +97,11 @@ export function recheck(
 }
 
 /** What the counter's live region says for a note of this length. */
-export function spokenCounter(length: number, texts: { charactersLeft: string; tooLong: string }): string {
+export function spokenCounter(length: number, texts: { charactersLeft: string; characterLeft: string; tooLong: string }): string {
 	const left = NOTE_LIMIT - length;
 	if (left > SPOKEN_FROM) return '';
-	return left < 0 ? texts.tooLong : texts.charactersLeft.replace('{n}', String(left));
+	if (left < 0) return texts.tooLong;
+	return left === 1 ? texts.characterLeft : texts.charactersLeft.replace('{n}', String(left));
 }
 
 export function readAnswer(status: number, body: unknown): Answer {

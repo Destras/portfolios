@@ -1,4 +1,4 @@
-# Product spec: Guestbook (Libro de visitas)
+# Product spec: Guestbook
 
 Date: 2026-12-27 · Status: product decisions closed, ready for an implementation plan · Owner: Juan
 
@@ -81,7 +81,7 @@ Starting point; Juan sets the final wording.
 
 | Place | ES | EN |
 |---|---|---|
-| Title and footer link | Libro de visitas | Guestbook |
+| Title and footer link | Guestbook | Guestbook |
 | Lead | Pasaste por acá: dejá tu firma. | You stopped by: leave your mark. |
 | Note placeholder | ¿Qué te trajo por acá? | What brought you here? |
 | Default country option | Prefiero no decir | Prefer not to say |
@@ -94,7 +94,7 @@ Still to write: field labels, send button, error messages, and the page's meta d
 
 ## 6. Fit with the existing site
 
-- **URLs:** `/es/libro-de-visitas/` and `/en/guestbook/`, through the existing route map, which also provides the language switch and hreflang.
+- **URLs:** `/es/guestbook/` and `/en/guestbook/`, through the existing route map, which also provides the language switch and hreflang.
 - **Design:** the site has no text fields, selects, field errors or character counter yet. They are new pieces, built from the existing tokens, and must work in every theme in both day and night modes.
 - **Analytics:**
   - A successful signature sends its own event, with no name, note or website. It is not a contact conversion and does not reuse `contact_form_submit`.

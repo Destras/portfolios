@@ -248,7 +248,7 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 
 ```text
 ┌──────────────────────────────────────────────┐
-│ Libro de visitas                             │
+│ Guestbook                                    │
 │ Pasaste por acá: dejá tu firma.              │
 │                                              │
 │ Nombre                                       │
@@ -423,7 +423,7 @@ Draft. The owner sets the final wording. The copy already in the product spec (�
 | Website | Tu web (opcional) | Your website (optional) |
 | Button | Firmar | Sign |
 | Sending | Enviando… | Sending… |
-| Counter, spoken | Te quedan {n} caracteres | {n} characters left |
+| Counter, spoken | Te quedan {n} caracteres / Te queda 1 carácter | {n} characters left / 1 character left |
 | Name missing | Decime tu nombre o un apodo. | Tell me your name or a nickname. |
 | Name too long | El nombre puede tener hasta 40 caracteres. | Your name can have up to 40 characters. |
 | Note missing | Escribí una nota. | Write a note. |
@@ -438,8 +438,8 @@ Draft. The owner sets the final wording. The copy already in the product spec (�
 | List heading | Firmas | Signatures |
 | Filter label | Ver firmas de | Show signatures from |
 | Filter, spoken | {n} firmas / 1 firma | {n} signatures / 1 signature |
-| Meta description | Libro de visitas de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
-| Colophon, Deploy row | Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del libro de visitas. | Static files served from the edge; a tiny Worker picks the language on /, relays analytics and receives guestbook signatures. |
+| Meta description | Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
+| Colophon, Deploy row | Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del guestbook. | Static files served from the edge; a tiny Worker picks the language on /, relays analytics and receives guestbook signatures. |
 
 The email and the terminal command are in English, like the rest of the repo's tools.
 
@@ -447,10 +447,10 @@ The email and the terminal command are in English, like the rest of the repo's t
 
 | File | Change |
 |---|---|
-| `src/i18n/routeMap.ts` | `guestbook: { es: 'libro-de-visitas', en: 'guestbook' }` |
+| `src/i18n/routeMap.ts` | `guestbook: { es: 'guestbook', en: 'guestbook' }` |
 | `src/components/pages/sectionPages.ts` | Add the page |
 | `src/pages/[locale]/[section].astro` | Skip it when `hasGuestbook` is false, like Changelog |
-| `src/components/SiteFooter.astro` | Link after Uses, when `hasGuestbook` |
+| `src/components/SiteFooter.astro` | Link after Uses, when `hasGuestbook`. The second row spans both columns, so it fits on one line |
 | `src/components/LangSwitch.astro` | `data-lang-link` |
 | `src/i18n/types.ts`, `es.ts`, `en.ts` | Texts of section 10 |
 | `src/content.config.ts` | The `guestbook` collection |

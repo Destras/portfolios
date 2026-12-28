@@ -277,6 +277,8 @@ export interface Dictionary {
 		sending: string;
 		/** Spoken by screen readers near the limit. Has {n}. */
 		charactersLeft: string;
+		/** Used when exactly one is left. */
+		characterLeft: string;
 		errors: {
 			nameRequired: string;
 			nameTooLong: string;

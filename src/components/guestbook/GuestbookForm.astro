@@ -20,7 +20,7 @@ const { locale, siteKey } = Astro.props;
 const t = getDictionary(locale);
 const g = t.guestbook;
 /** Texts the script shows. */
-const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.charactersLeft, errors: g.errors });
+const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.charactersLeft, characterLeft: g.characterLeft, errors: g.errors });
 ---
 
 {/* ph-no-capture: PostHog's session replay leaves this container out. */}
@@ -204,7 +204,7 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 		#form!: HTMLFormElement;
 		#button!: HTMLButtonElement;
 		#alert!: HTMLElement;
-		#texts!: { sending: string; charactersLeft: string; errors: Record<FieldMessage | GeneralMessage, string> };
+		#texts!: { sending: string; charactersLeft: string; characterLeft: string; errors: Record<FieldMessage | GeneralMessage, string> };
 		#shown: FieldMessages = {};
 		#attempt: Attempt | null = null;
 		#tokens = tokenRequests(TOKEN_TIMEOUT);
@@ -363,7 +363,7 @@ const messages = JSON.stringify({ sending: g.sending, charactersLeft: g.characte
 			const length = countGraphemes(cleanText(this.#control('note').value));
 			this.#form.querySelector('[data-count]')!.textContent = String(length);
 			if (!speak) return;
-			const texts = { charactersLeft: this.#texts.charactersLeft, tooLong: this.#texts.errors.noteTooLong };
+			const texts = { ...this.#texts, tooLong: this.#texts.errors.noteTooLong };
 			const spoken = this.#form.querySelector('[data-spoken-count]')!;
 			const text = spokenCounter(length, texts);
 			// Written only when it changes, so the same sentence is not repeated on every key.

@@ -105,7 +105,7 @@ Topics, one per message:
 - `site.footer.signoff`: their line, or, when skipped, a neutral one from the city (`Hecho en <city>.` / `Made in <city>.`). It cannot be empty: the footer prints `<updated> · <signoff>`.
 - `projects.meta.description`: an opening with their name and job title only (`Proyectos y experiencia de <name>, <job title>.`); `portfolio-work` extends it once entries exist.
 - `styleguide.meta.description`: `Los tokens y estilos base de este sitio.` / `The tokens and base styles of this site.`
-- `guestbook.meta.description`: `Libro de visitas de <name>: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país.` / `<name>'s guestbook: leave a short note and read the ones left by people who stopped by, filtered by country.` (in the forker's register).
+- `guestbook.meta.description`: `Guestbook de <name>: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país.` / `<name>'s guestbook: leave a short note and read the ones left by people who stopped by, filtered by country.` (in the forker's register).
 - Colophon: the rows and lead that claim the previous owner's own choices, rewritten so nothing claims work the forker didn't do (drafts in [cleanup.md](cleanup.md), "Colophon").
 
 **Write** after approval: `site.ts` (also replace the `cvHref` doc comment with `Path of the CV in public/, or null = no CV: links are not rendered.`) and the dictionary keys above, in both locales. `cvHref` itself changes in steps 3 and 6; leave `themeColor` to `portfolio-theme`.

@@ -249,6 +249,7 @@ export const en: Dictionary = {
 		send: 'Sign',
 		sending: 'Sending…',
 		charactersLeft: '{n} characters left',
+		characterLeft: '1 character left',
 		errors: {
 			nameRequired: 'Tell me your name or a nickname.',
 			nameTooLong: 'Your name can have up to 40 characters.',

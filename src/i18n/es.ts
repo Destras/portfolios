@@ -15,7 +15,7 @@ export const es: Dictionary = {
 			cv: 'CV',
 			now: 'Now',
 			uses: 'Uses',
-			guestbook: 'Libro de visitas',
+			guestbook: 'Guestbook',
 			colophon: 'Colofón',
 			changelog: 'Changelog',
 			styleguide: 'Styleguide',
@@ -215,7 +215,7 @@ export const es: Dictionary = {
 			{ layer: 'Tipografía', tech: 'Atkinson Hyperlegible Next y Commit Mono', why: 'Una para leer cómodo y otra como acento técnico. Las dos se sirven desde este sitio.' },
 			{ layer: 'Diseño', tech: 'Claude Design', why: 'Los wireframes y la primera versión visual. Las decisiones finales las tomé yo.' },
 			{ layer: 'Implementación', tech: 'Claude Code', why: 'Escribe el código desde specs y planes; yo decido y reviso cada sección.' },
-			{ layer: 'Deploy', tech: 'Cloudflare Workers', why: 'Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del libro de visitas.' },
+			{ layer: 'Deploy', tech: 'Cloudflare Workers', why: 'Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del guestbook.' },
 			{
 				layer: 'Analítica',
 				tech: 'PostHog',
@@ -235,10 +235,10 @@ export const es: Dictionary = {
 	},
 	guestbook: {
 		meta: {
-			title: 'Libro de visitas',
-			description: 'Libro de visitas de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país.',
+			title: 'Guestbook',
+			description: 'Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país.',
 		},
-		title: 'Libro de visitas',
+		title: 'Guestbook',
 		lead: 'Pasaste por acá: dejá tu firma.',
 		fields: {
 			name: 'Nombre',
@@ -251,6 +251,7 @@ export const es: Dictionary = {
 		send: 'Firmar',
 		sending: 'Enviando…',
 		charactersLeft: 'Te quedan {n} caracteres',
+		characterLeft: 'Te queda 1 carácter',
 		errors: {
 			nameRequired: 'Decime tu nombre o un apodo.',
 			nameTooLong: 'El nombre puede tener hasta 40 caracteres.',
