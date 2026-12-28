@@ -9,10 +9,10 @@ export const guestbook = guestbookMode(
 		GUESTBOOK_READ_TOKEN: import.meta.env.GUESTBOOK_READ_TOKEN,
 		PUBLIC_TURNSTILE_SITE_KEY: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
 	},
-	// process.env only: a .env file cannot turn the samples on by accident.
+	// Both come from command.ts. A missing value counts as a normal build.
 	{
 		dev: isDevCommand(typeof __ASTRO_COMMAND__ === 'string' ? __ASTRO_COMMAND__ : undefined),
-		sample: process.env.GUESTBOOK_SAMPLE === '1',
+		sample: typeof __GUESTBOOK_SAMPLE__ === 'boolean' && __GUESTBOOK_SAMPLE__,
 	},
 );
 

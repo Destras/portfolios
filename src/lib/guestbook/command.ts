@@ -10,20 +10,23 @@ export function checkSampleBuild({ command, sample, outDir, root }: { command: u
 }
 
 /**
- * Hands the Astro command to mode.ts as `__ASTRO_COMMAND__`, and checks where a sample build goes.
+ * Hands the Astro command and the sample flag to mode.ts, and checks where a sample build goes.
  * Not `import.meta.env.DEV`: that follows NODE_ENV, so it can be true during a build.
+ * The flag is read once, here: later in a build Astro copies .env into process.env, and only the shell may turn it on.
  */
 export function commandIntegration(env: Record<string, string | undefined> = process.env): AstroIntegration {
 	let astroCommand: string | undefined;
+	let sample = false;
 	return {
 		name: 'guestbook-command',
 		hooks: {
 			'astro:config:setup': ({ command, updateConfig }) => {
 				astroCommand = command;
-				updateConfig({ vite: { define: { __ASTRO_COMMAND__: JSON.stringify(command) } } });
+				sample = env.GUESTBOOK_SAMPLE === '1';
+				updateConfig({ vite: { define: { __ASTRO_COMMAND__: JSON.stringify(command), __GUESTBOOK_SAMPLE__: JSON.stringify(sample) } } });
 			},
 			'astro:config:done': ({ config }) => {
-				checkSampleBuild({ command: astroCommand, sample: env.GUESTBOOK_SAMPLE === '1', outDir: config.outDir, root: config.root });
+				checkSampleBuild({ command: astroCommand, sample, outDir: config.outDir, root: config.root });
 			},
 		},
 	};

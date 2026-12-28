@@ -90,7 +90,7 @@ The Worker checks in this order, cheapest first:
 - **On any error the form keeps what was typed.** The thank-you view appears only after step 7.
 - Each attempt carries a UUID made by the browser. If the answer is lost and the visitor retries, the same UUID is ignored the second time, so there is no duplicate.
 - The email goes out after the visitor has their answer, so a slow or failed email never affects them. A repeated UUID does not send a second one.
-- The browser also remembers the last note sent and does not send the same one twice in a row.
+- The browser also remembers the last name and note sent, and does not send the same two twice in a row.
 - The Worker answers with codes (`too_long`), not sentences. The page holds the ES and EN texts.
 
 ## 4. Reviewing

@@ -38,7 +38,7 @@ One module, `config.ts`, decides this for the whole site.
 
 Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_TOKEN`, `PUBLIC_TURNSTILE_SITE_KEY`.
 
-`GUESTBOOK_SAMPLE` is read from `process.env` only. Astro does not copy `.env` there, so it cannot be left on by accident in that file. If it is left on in the shell, a build that does not go to `dist-sample/` stops with an error before writing anything (`command.ts`).
+`GUESTBOOK_SAMPLE` counts only when it is set in the shell. `command.ts` reads it once, before Astro copies `.env` into `process.env`, and hands it to `mode.ts` as `__GUESTBOOK_SAMPLE__`, so it cannot be left on by accident in that file. If it is left on in the shell, a build that does not go to `dist-sample/` stops with an error before writing anything (`command.ts`).
 
 "`astro dev`" means the Astro command, not `import.meta.env.DEV`: that follows `NODE_ENV`, so a build with `NODE_ENV=development` would publish the made-up signatures. An integration in `astro.config.mjs` (`command.ts`) hands the command to `mode.ts` as `__ASTRO_COMMAND__`, and a missing value does not count as dev. `mode.ts` gathers the values, calls `config.ts`, and exports the result and `hasGuestbook`.
 
@@ -491,7 +491,7 @@ The email and the terminal command are in English, like the rest of the repo's t
 | `src/components/LangSwitch.astro` | `data-lang-link` |
 | `src/i18n/types.ts`, `es.ts`, `en.ts` | Texts of section 10 |
 | `src/content.config.ts` | The `guestbook` collection |
-| `src/env.d.ts` | The four build values, and `__ASTRO_COMMAND__` |
+| `src/env.d.ts` | The four build values, `__ASTRO_COMMAND__` and `__GUESTBOOK_SAMPLE__` |
 | `astro.config.mjs` | The integration of `command.ts` |
 | `tsconfig.json` | Leave `dist-sample/` out of the type check |
 | `src/worker.ts` | The new path, and `ctx` |

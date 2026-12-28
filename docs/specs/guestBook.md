@@ -2,7 +2,7 @@
 
 Date: 2026-12-27 · Status: product decisions closed, ready for an implementation plan · Owner: Juan
 
-This spec says what the feature does and why. How it is built (storage, rendering, moderation channel) is left open in §10.
+This spec says what the feature does and why. How it is built (storage, rendering, moderation channel) is in the documents listed in §10.
 
 ## 1. What it is and why
 
