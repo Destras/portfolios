@@ -58,7 +58,7 @@ for (const [device, use] of Object.entries({
 
 			const thanksTitle = page.getByRole('heading', { name: thanks.title });
 			await expect(thanksTitle).toBeVisible();
-			await expect(thanksTitle).toBeInViewport();
+			await expect(thanksTitle).toBeInViewport({ ratio: 1 });
 			await expect(page.getByText(thanks.message)).toBeVisible();
 			await expect(page.getByRole('heading', { name: signPage.title })).toHaveCount(0);
 			await expect(page.getByRole('link', { name: signPage.back })).toHaveCount(0);

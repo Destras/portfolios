@@ -470,7 +470,6 @@ Draft. The owner sets the final wording. The copy already in the product spec (�
 | List heading | Firmas | Signatures |
 | Filter label | Ver firmas de | Show signatures from |
 | Filter, spoken | {n} firmas / 1 firma | {n} signatures / 1 signature |
-| Back link, sign page | ← Guestbook | ← Guestbook |
 | Meta title, sign page | Firmá el guestbook | Sign the guestbook |
 | Meta description, sign page | Dejá una nota corta en el guestbook. La leo antes de publicarla. | Leave a short note in the guestbook. I read it before it goes up. |
 | Meta description, list | Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
@@ -538,7 +537,7 @@ These need the owner's Cloudflare account:
 8. Add the four build values to Workers Builds and to `.env`.
 9. Merge the branch, which deploys. Then sign, check the email, approve, and see it published in both languages.
 
-**To turn it off:** remove the four build values and deploy. The page and link disappear, and the signatures stay in D1. To also stop receiving signatures, remove `TURNSTILE_SECRET`: no signature is saved.
+**To turn it off:** remove the four build values and deploy. The pages and link disappear, and the signatures stay in D1. To also stop receiving signatures, remove `TURNSTILE_SECRET`: no signature is saved.
 
 ## 13. Success criteria
 
@@ -612,7 +611,7 @@ Checked with `npm run guestbook -- --local`. The rebuild request is covered by t
 | E3 | The three analytics events carry nothing a signer wrote: no name, note, country or website. The page's URL may include the chosen filter |
 | E4 | No key, token, private address or real signature is in the repo or in `dist/` |
 | E5 | If D1 does not answer, the build fails and says why, without showing the token |
-| E6 | With no build values, as in a fork, there is no page, no link, and nothing in the sitemap |
+| E6 | With no build values, as in a fork, there are no pages, no link, and nothing in the sitemap |
 
 ### F. Quality of the page
 

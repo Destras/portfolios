@@ -10,7 +10,7 @@ This document shows the pieces, how they connect, and what each one is responsib
  VISITOR                          CLOUDFLARE                              OWNER
 
 ┌──────────────────┐  1. sends   ┌──────────────────┐  3. emails right away
-│ Sign page        ├────────────►│ Worker           ├───────────────────────┐
+│ Guestbook pages  ├────────────►│ Worker           ├───────────────────────┐
 │ (static HTML)    │             │ checks and saves │                       │
 └──────────────────┘             └────────┬─────────┘                       │
          ▲                                │ 2. saves as "pending"           │
@@ -121,7 +121,7 @@ D1 ──approved only──► loader ──► sorted, newest first ──► 
                                                      └──► /en/guestbook/
 ```
 
-- Both pages come from the same list. Only the interface, country names and months are translated.
+- Both list pages come from the same list. Only the interface, country names and months are translated.
 - **The full list is in the HTML**, so it reads without JavaScript. The form and filter need it.
 - Filtering hides and shows items already on the page. It makes no requests.
 

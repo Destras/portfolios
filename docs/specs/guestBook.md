@@ -98,7 +98,7 @@ Starting point; Juan sets the final wording.
 | Removals | ¿Querés que saque tu firma? Escribime. | Want your note removed? Write to me. |
 | Filter | Todos · Sin país | All · No country |
 
-Still to write: field labels, send button, error messages, and the page's meta description.
+The rest of the copy is in section 10 of `guestbook-dev-spec.md`.
 
 ## 6. Fit with the existing site
 
