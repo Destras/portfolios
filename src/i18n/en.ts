@@ -271,7 +271,11 @@ export const en: Dictionary = {
 			rateLimited: 'Too many attempts in a row. Try again in a minute.',
 			failed: "It couldn't be sent. Your note is still here: try again in a while.",
 		},
-		thanks: 'Thanks! Your note is under review: I read it before it goes up.',
+		thanks: {
+			title: 'Thanks for signing!',
+			message: 'Your note is under review: I read it before it goes up.',
+			back: 'Back to the guestbook',
+		},
 		noScript: 'You need JavaScript turned on to sign.',
 		privacy: {
 			before: 'Privacy: I store what you write and the date. Against bots I use Cloudflare Turnstile, which looks at your browser and IP (',

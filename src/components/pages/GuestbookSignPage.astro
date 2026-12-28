@@ -1,5 +1,5 @@
 ---
-/** Sign page (/es/guestbook/sign/, /en/guestbook/sign/): the signing form (docs/specs/guestbook-dev-spec.md §7). */
+/** Sign page (/es/guestbook/sign/, /en/guestbook/sign/): the signing form and its thank-you view (docs/specs/guestbook-dev-spec.md §7). */
 import type { Locale } from '../../i18n/locales';
 import { getDictionary } from '../../i18n/dictionaries';
 import { localizedPath } from '../../i18n/routes';
@@ -23,9 +23,8 @@ Astro.csp?.insertDirective('frame-src https://challenges.cloudflare.com');
 ---
 
 <main id="contenido" class="page">
-	<BackLink href={listPath} label={sign.back} />
-	<PageTitle title={sign.title} lead={sign.lead} />
-	<div class="page__section">
-		<GuestbookForm locale={locale} siteKey={siteKey} />
-	</div>
+	<GuestbookForm locale={locale} siteKey={siteKey}>
+		<BackLink href={listPath} label={sign.back} />
+		<PageTitle title={sign.title} lead={sign.lead} />
+	</GuestbookForm>
 </main>

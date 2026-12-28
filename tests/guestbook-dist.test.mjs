@@ -213,3 +213,14 @@ test('the sign page is a noindex subpage', () => {
 		assert.equal(main.match(/<h1\b[^>]*>([^<]*)<\/h1>/)?.[1].trim(), dicts[l].guestbook.sign.title, l);
 	}
 });
+
+test('the thank-you view starts hidden', () => {
+	for (const l of locales) {
+		const [view] = formOf(l).match(/<div\b[^>]*\sdata-thanks[\s\S]*<\/guestbook-form>/) ?? [''];
+		assert.match(tags(view, 'div')[0] ?? '', /\shidden(?=[\s=>])/, `${l}: hidden`);
+		const { title, message } = dicts[l].guestbook.thanks;
+		assert.equal(view.match(/<h1\b[^>]*>([^<]*)<\/h1>/)?.[1].trim(), title, l);
+		assert.equal(view.match(/<p\b[^>]*>([^<]*)<\/p>/)?.[1].trim(), message, l);
+		assert.deepEqual(tags(view, 'a').map((a) => attr(a, 'href')), [`/${l}/guestbook/`], l);
+	}
+});

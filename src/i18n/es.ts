@@ -273,7 +273,11 @@ export const es: Dictionary = {
 			rateLimited: 'Demasiados intentos seguidos. Probá de nuevo en un minuto.',
 			failed: 'No se pudo enviar. Tu nota sigue acá: probá de nuevo en un rato.',
 		},
-		thanks: '¡Gracias! Tu firma está en revisión: la leo antes de publicarla.',
+		thanks: {
+			title: '¡Gracias por firmar!',
+			message: 'Tu firma está en revisión: la leo antes de publicarla.',
+			back: 'Volver al guestbook',
+		},
 		noScript: 'Para firmar necesitás tener JavaScript activado.',
 		privacy: {
 			before: 'Privacidad: guardo lo que escribís y la fecha. Contra los bots uso Cloudflare Turnstile, que analiza tu navegador y tu IP (',

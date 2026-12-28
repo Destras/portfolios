@@ -2,7 +2,7 @@ import { es } from '../../src/i18n/es.ts';
 import { en } from '../../src/i18n/en.ts';
 import { expect, test } from './support/fixtures.mjs';
 
-const { fields, errors, send, thanks } = es.guestbook;
+const { fields, errors, send, sign: signPage, thanks, cta } = es.guestbook;
 const rows = (page) => page.locator('li[data-country]:visible');
 
 async function openSite(project, page, path) {
@@ -38,6 +38,8 @@ for (const [device, use] of Object.entries({
 			await openSite(project, page, '/es/');
 			await page.locator('footer').getByRole('link', { name: es.guestbook.title }).click();
 			await expect(page.getByText(es.guestbook.empty)).toBeVisible();
+			await page.getByRole('link', { name: cta }).click();
+			await expect(page).toHaveURL(/\/es\/guestbook\/sign\/$/);
 
 			await page.getByLabel(fields.website).fill('not a site');
 			await page.getByRole('button', { name: send }).click();
@@ -53,16 +55,37 @@ for (const [device, use] of Object.entries({
 			await page.getByLabel(fields.website).fill('example.com');
 			await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
 			await page.getByRole('button', { name: send }).click();
-			await expect(page.getByText(thanks)).toBeVisible();
 
-			expect(await project.query('SELECT name, country, note, website, status FROM signatures')).toEqual([
-				{ name: 'Ana', country: 'AR', note: "Hola, it's <b>me</b> 👋", website: 'https://example.com/', status: 'pending' },
-			]);
-			await expect.poll(project.emails).toEqual(['Guestbook: Ana']);
+			const thanksTitle = page.getByRole('heading', { name: thanks.title });
+			await expect(thanksTitle).toBeVisible();
+			await expect(thanksTitle).toBeInViewport();
+			await expect(page.getByText(thanks.message)).toBeVisible();
+			await expect(page.getByRole('heading', { name: signPage.title })).toHaveCount(0);
+			await expect(page.getByRole('link', { name: signPage.back })).toHaveCount(0);
+			await expect(page.locator('guestbook-form form')).toHaveCount(0);
+			// Focused, which is what makes it spoken.
+			await expect(page.getByRole('group', { name: `${thanks.title} ${thanks.message}` })).toBeFocused();
 
-			// Not public until the owner approves it.
+			// The same address: a reload brings back an empty form.
 			await page.reload();
+			await expect(page.getByRole('heading', { name: signPage.title })).toBeVisible();
+			await expect(page.getByLabel(fields.name)).toHaveValue('');
+			await expect(page.getByLabel(fields.note, { exact: true })).toHaveValue('');
+			await expect(thanksTitle).toBeHidden();
+
+			await page.getByLabel(fields.name).fill('Ana');
+			await page.getByLabel(fields.note, { exact: true }).fill('Another note');
+			await page.getByRole('button', { name: send }).click();
+			await page.getByRole('link', { name: thanks.back }).click();
+			await expect(page).toHaveURL(/\/es\/guestbook\/$/);
+			// Not public until the owner approves it.
 			await expect(page.getByText(es.guestbook.empty)).toBeVisible();
+
+			expect(await project.query('SELECT name, country, note, website, status FROM signatures ORDER BY created_at')).toEqual([
+				{ name: 'Ana', country: 'AR', note: "Hola, it's <b>me</b> 👋", website: 'https://example.com/', status: 'pending' },
+				{ name: 'Ana', country: null, note: 'Another note', website: null, status: 'pending' },
+			]);
+			await expect.poll(project.emails).toEqual(['Guestbook: Ana', 'Guestbook: Ana']);
 		});
 	});
 }
@@ -78,13 +101,13 @@ async function retry(project, page) {
 	await expect(page.getByLabel(fields.note, { exact: true })).toHaveValue('Hola');
 	project.cloud.turnstileUp = true;
 	await page.getByRole('button', { name: send }).click();
-	await expect(page.getByText(thanks)).toBeVisible();
+	await expect(page.getByText(thanks.message)).toBeVisible();
 	expect(await project.query('SELECT name, status FROM signatures')).toEqual([{ name: 'Ana', status: 'pending' }]);
 	await expect.poll(project.emails).toEqual(['Guestbook: Ana']);
 }
 
 test('signs while Turnstile is down, keeps the note and retries', async ({ project, page }) => {
-	await openSite(project, page, '/es/guestbook/');
+	await openSite(project, page, '/es/guestbook/sign/');
 	project.cloud.turnstileUp = false;
 	await sign(page);
 	await expect(page.getByRole('alert')).toHaveText(errors.failed);
@@ -93,7 +116,7 @@ test('signs while Turnstile is down, keeps the note and retries', async ({ proje
 });
 
 test('a retry after losing the answer leaves one signature', async ({ project, page }) => {
-	await openSite(project, page, '/es/guestbook/');
+	await openSite(project, page, '/es/guestbook/sign/');
 	await page.route('**/api/guestbook', async (route) => {
 		// Saved by the Worker, but the visitor never hears back.
 		expect((await route.fetch()).status()).toBe(201);

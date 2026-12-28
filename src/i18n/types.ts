@@ -301,8 +301,13 @@ export interface Dictionary {
 			rateLimited: string;
 			failed: string;
 		};
-		/** Replaces the form after sending. */
-		thanks: string;
+		/** Replaces the whole sign page after sending. */
+		thanks: {
+			title: string;
+			message: string;
+			/** The button that leads back to the list. */
+			back: string;
+		};
 		noScript: string;
 		/** The link goes to Cloudflare's Turnstile Privacy Addendum (external, new tab). */
 		privacy: InlineLink;
