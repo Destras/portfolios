@@ -407,6 +407,17 @@ Detail pages hang off a section but are not sections themselves: `/es/proyectos/
 - `Layout` takes an optional `paths: LocalePaths`. Without it, the page uses `sectionPaths(routeKey)`. With it, canonical, hreflang and the language switch use the detail's paths, and the nav marks `routeKey` with `aria-current="true"` (a subpage) instead of `"page"`.
 - The route is `src/pages/[locale]/[section]/[slug].astro`. Its `getStaticPaths` comes from `getWorkDetails()` (`src/lib/work-details.ts`), which also fails the build when a body is missing a locale (ADR `docs/adr/0001-content-format-for-work-collections.md`).
 
+### Fixed subroute (guestbook sign page, 2026-12-28)
+
+> Written in English, like the section above.
+
+`/es/guestbook/sign/` and `/en/guestbook/sign/` are one page under a section, with a fixed name instead of a slug from content.
+
+- The route is the static file `src/pages/[locale]/[section]/sign.astro`. A static file name has [priority](https://docs.astro.build/en/guides/routing/#route-priority-order) over `[slug].astro`. Its `getStaticPaths` returns one path per locale, only for the guestbook's segment, and none when the guestbook is off.
+- The slug is `GUESTBOOK_SIGN_SLUG` in `src/i18n/routeMap.ts`, the same in both locales. `guestbookSignPaths()` in `src/i18n/routes.ts` gives the page's path in every locale.
+- The page passes those `paths` to `Layout`, as a detail page does.
+- It is `noindex`, and `unindexedPaths()` includes it, which leaves it out of the sitemap.
+
 ---
 
 ## 12. Cuidados y límites

@@ -10,7 +10,7 @@ This document shows the pieces, how they connect, and what each one is responsib
  VISITOR                          CLOUDFLARE                              OWNER
 
 ┌──────────────────┐  1. sends   ┌──────────────────┐  3. emails right away
-│ Guestbook page   ├────────────►│ Worker           ├───────────────────────┐
+│ Sign page        ├────────────►│ Worker           ├───────────────────────┐
 │ (static HTML)    │             │ checks and saves │                       │
 └──────────────────┘             └────────┬─────────┘                       │
          ▲                                │ 2. saves as "pending"           │
@@ -40,7 +40,7 @@ Three ideas hold it together:
 
 | Piece | What it does | Where it runs | New? |
 |---|---|---|---|
-| Guestbook page | Shows the form, the filter and the approved signatures | Visitor's browser | New |
+| Guestbook pages | The list shows the filter and the approved signatures, with a button to the sign page, which has the form and the thank-you view | Visitor's browser | New |
 | Worker | Receives a signature, checks it, saves it, and emails the owner | Cloudflare | Exists, gains two jobs |
 | D1 | Stores pending and approved signatures | Cloudflare | New |
 | Turnstile | Confirms that the sender is probably a person | Browser and Cloudflare | New |
@@ -71,7 +71,7 @@ Browser                                Worker                         Turnstile 
    │                                      ├─ is this token real? ────────►│          │
    │                                      ├─ saves as pending ────────────┼─────────►│
    │◄─ "saved" ───────────────────────────┤                               │          │
-   │ shows the thank-you message          ├─ emails the owner             │          │
+   │ shows the thank-you view             ├─ emails the owner             │          │
 ```
 
 The Worker checks in this order, cheapest first:
@@ -87,7 +87,7 @@ The Worker checks in this order, cheapest first:
 | 7 | Saved in D1 | Error | General error, can retry |
 
 - Check 6 is the safety net: whatever gets past the others, the owner never faces an endless list.
-- **On any error the form keeps what was typed.** The thank-you message appears only after step 7.
+- **On any error the form keeps what was typed.** The thank-you view appears only after step 7.
 - Each attempt carries a UUID made by the browser. If the answer is lost and the visitor retries, the same UUID is ignored the second time, so there is no duplicate.
 - The email goes out after the visitor has their answer, so a slow or failed email never affects them. A repeated UUID does not send a second one.
 - The browser also remembers the last note sent and does not send the same one twice in a row.
@@ -132,7 +132,7 @@ D1 ──approved only──► loader ──► sorted, newest first ──► 
 | `?country=none` | Signatures with no country |
 | Unknown country, or one with no signatures | All |
 
-The filter is a native dropdown, hidden without JavaScript. On this page, a script also adds the current filter to the ES/EN link.
+The filter is a native dropdown, hidden without JavaScript. On the list page, a script also adds the current filter to the ES/EN link.
 
 ## 6. The data
 
@@ -172,7 +172,7 @@ The month shown is taken in UTC by the existing `formatMonth()`, so a signature 
 | The build token leaks | It can only read D1, though that includes pending signatures |
 | The deploy hook URL leaks | It can only trigger builds. Replace it in the dashboard |
 | Signatures reach PostHog | The form and list are excluded from session replay. Links carry their own event with no name or address |
-| Turnstile widens what the site may load | Allowed on the two guestbook pages only |
+| Turnstile widens what the site may load | Allowed on the two sign pages only |
 
 Analytics events, none with visitor content: `guestbook_sign` (saved), `guestbook_link_click` (a signer's website), `guestbook_removal_click` (the removal link).
 
@@ -191,13 +191,13 @@ Analytics events, none with visitor content: `guestbook_sign` (saved), `guestboo
 
 | Build values present | Result |
 |---|---|
-| All | The page and its footer link exist, even with 0 signatures |
-| None | No page and no link. This is what a fork gets |
+| All | The pages and the footer link exist, even with 0 signatures |
+| None | No pages and no link. This is what a fork gets |
 | Some | The build fails and names what is missing |
 
 The D1 and email entries in `wrangler.jsonc` belong to the owner's account, so `portfolio-init` must remove them from a fork.
 
-In `astro dev`, the page uses sample signatures and Turnstile's public test keys. It never touches real data.
+In `astro dev`, the guestbook uses sample signatures and Turnstile's public test keys. It never touches real data.
 
 ## 10. Where the code goes
 
@@ -223,7 +223,7 @@ The full list of files is in `guestbook-dev-spec.md`, sections 2 and 11.
 | Open point | If the answer is no |
 |---|---|
 | Is the Worker's rate limit included in the free plan? The docs do not say | Drop check 3. Turnstile, the trap field and the 200 limit remain |
-| Does PostHog's exclusion class cover the form and list in a real recording? | Turn session replay off on these two pages |
+| Does PostHog's exclusion class cover the form and list in a real recording? | Turn session replay off on the guestbook pages |
 
 ## Sources
 

@@ -20,14 +20,15 @@ A page where any visitor can leave a short signature (name, country, a tweet-len
 |---|---|
 | Identity | Anonymous form. No login, no email. |
 | Moderation | Nobody sees a signature until Juan approves it. |
-| After sending | A message says the signature is under review. The signature itself is not shown, not even to its author. |
+| After sending | A thank-you view takes the place of the back link, title and form: a title, a message that the signature is under review, and a button back to the guestbook. The signature itself is not shown, not even to its author. It has no URL of its own: a reload brings back an empty form. |
 | Publishing delay | An approved or removed signature may take a few minutes to show up or disappear. |
 | Reading pace | Juan reviews signatures once a week. Internal commitment: the page promises no deadline. |
 | Name | Free text. Nicknames are fine. |
 | Country | Pick from a list. Preselected option: "Prefer not to say". |
 | Note | Required, up to 280 characters, no line breaks. |
 | Website | Optional. |
-| Form placement | On the same page, above the signatures, short. |
+| Form placement | On its own page, `/{locale}/guestbook/sign/`, short. The list has a button that leads there, under the lead. |
+| Privacy and removal lines | The privacy line is with the form. The removal line is with the list. |
 | Each signature shows | Name (linked if they left a website), country name, note, and the month it was sent. |
 | Flags | None. The interface is text-first, and Windows usually renders flag emojis as letters. |
 | Date | Month sent, in the site's existing format ("dic 2026" / "Dec 2026"). |
@@ -36,19 +37,20 @@ A page where any visitor can leave a short signature (name, country, a tweet-len
 | Pagination | None in v1: every signature is on the page. Revisit at around 100. |
 | Languages | One shared list on both pages. The interface is translated; notes stay as written. |
 | Voice | First person, like the rest of the site. |
-| How people get there | A link in the footer's second row, after Uses. Not in the main nav. |
+| How people get there | A link in the footer's second row, after Uses, to the list; the list's button to the sign page. Not in the main nav. |
 | Empty page | An invitation to be the first to sign. |
-| Search engines | Indexed, like the other sections. |
-| Removals | A small line at the bottom, linking to Juan's public email. |
+| Search engines | The list is indexed, like the other sections. The sign page is `noindex` and left out of the sitemap. |
+| Removals | A small line at the bottom of the list, linking to Juan's public email. |
+| Analytics for the sign page | No event of its own: its page view and the signature event are enough. |
 
 ## 3. Flows
 
 ### 3.1 Sign
 
-1. The visitor opens the page and sees the form, with the approved signatures below it.
-2. They fill in name and note and, if they want, country and website.
+1. The visitor opens the guestbook, sees the approved signatures, and presses the button to sign.
+2. On the sign page, they fill in name and note and, if they want, country and website.
 3. They send it. If something is invalid, the error appears next to the field and nothing they typed is lost.
-4. If it was sent, the form is replaced by the thank-you message, which says the signature is under review. The list does not change.
+4. If it was sent, the thank-you view takes the page's place, at the same URL. It says the signature is under review and has a button back to the guestbook. The list does not change.
 
 ### 3.2 Moderate (Juan)
 
@@ -83,9 +85,15 @@ Starting point; Juan sets the final wording.
 |---|---|---|
 | Title and footer link | Guestbook | Guestbook |
 | Lead | Pasaste por acá: dejá tu firma. | You stopped by: leave your mark. |
+| Button to the sign page | Firmar el guestbook | Sign the guestbook |
+| Sign page, back link | ← Guestbook | ← Guestbook |
+| Sign page, title | Firmá el guestbook | Sign the guestbook |
+| Sign page, lead | Una nota corta alcanza. La leo antes de publicarla. | A short note is enough. I read it before it goes up. |
 | Note placeholder | ¿Qué te trajo por acá? | What brought you here? |
 | Default country option | Prefiero no decir | Prefer not to say |
-| After sending | ¡Gracias! Tu firma está en revisión: la leo antes de publicarla. | Thanks! Your note is under review: I read it before it goes up. |
+| After sending, title | ¡Gracias por firmar! | Thanks for signing! |
+| After sending, message | Tu firma está en revisión: la leo antes de publicarla. | Your note is under review: I read it before it goes up. |
+| After sending, button | Volver al guestbook | Back to the guestbook |
 | Empty page | Todavía no firmó nadie. Tu firma puede ser la primera. | No one has signed yet. Yours could be the first. |
 | Removals | ¿Querés que saque tu firma? Escribime. | Want your note removed? Write to me. |
 | Filter | Todos · Sin país | All · No country |
@@ -94,14 +102,14 @@ Still to write: field labels, send button, error messages, and the page's meta d
 
 ## 6. Fit with the existing site
 
-- **URLs:** `/es/guestbook/` and `/en/guestbook/`, through the existing route map, which also provides the language switch and hreflang.
+- **URLs:** `/es/guestbook/` and `/en/guestbook/` for the list, and `/es/guestbook/sign/` and `/en/guestbook/sign/` to sign (the same slug in both languages), all through the existing route map, which also provides the language switch and hreflang.
 - **Design:** the site has no text fields, selects, field errors or character counter yet. They are new pieces, built from the existing tokens, and must work in every theme in both day and night modes.
 - **Analytics:**
   - A successful signature sends its own event, with no name, note or website. It is not a contact conversion and does not reuse `contact_form_submit`.
   - The removal link does not count as `email_click`, which is a contact conversion.
   - The content of a signature never reaches analytics. This includes session replay, and clicks on a signer's link: today an outbound click sends the link's text, which here would be the person's name.
 - **Colophon:** its Deploy row says the Worker only picks the language on `/`. Update it, in both languages, to match how the site works once this ships.
-- **Forks:** this repo is also a template. The page and its footer link exist only where the guestbook is configured, and a fork never inherits Juan's signatures. On Juan's site the page is visible even with 0 signatures.
+- **Forks:** this repo is also a template. The pages and the footer link exist only where the guestbook is configured, and a fork never inherits Juan's signatures. On Juan's site the guestbook is visible even with 0 signatures.
 
 ## 7. Edge cases
 

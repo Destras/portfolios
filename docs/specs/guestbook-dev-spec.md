@@ -33,7 +33,7 @@ One module, `config.ts`, decides this for the whole site.
 | `astro dev` | `sample` | Made-up signatures and Turnstile's public test key |
 | `GUESTBOOK_SAMPLE=1` in the shell | `sample` | Same, in a build that goes to its own folder, `dist-sample/`. Only for the local preview and its test (section 9) |
 | All four build values present | `on` | Real signatures |
-| None present | `off` | No page, no footer link |
+| None present | `off` | No guestbook pages, no footer link |
 | Some present | Error | The build fails and names the missing ones |
 
 Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_TOKEN`, `PUBLIC_TURNSTILE_SITE_KEY`.
@@ -62,8 +62,10 @@ Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_T
 | `src/lib/guestbook/entries.ts` | Glue | Reads the collection for the pages |
 | `src/worker/guestbook.ts` | **Logic** | Receives a signature |
 | `src/worker/notify.ts` | **Logic** | Builds and sends the email |
-| `src/components/pages/GuestbookPage.astro` | View | The page |
-| `src/components/guestbook/GuestbookForm.astro` | View | `<guestbook-form>` |
+| `src/components/pages/GuestbookPage.astro` | View | The list page: the button to sign, the filter and the list |
+| `src/components/pages/GuestbookSignPage.astro` | View | The sign page |
+| `src/pages/[locale]/[section]/sign.astro` | Glue | The sign page's route in both languages, none with the guestbook off |
+| `src/components/guestbook/GuestbookForm.astro` | View | `<guestbook-form>`, with the thank-you view |
 | `src/components/guestbook/CountryFilter.astro` | View | `<country-filter>` |
 | `src/components/guestbook/SignatureList.astro` | View | The list |
 | `src/components/guestbook/Field.astro` | View | Label and error around a control |
@@ -244,12 +246,34 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 - `list.ts`: order with equal dates, counts, "No country" last, and an empty list.
 - `filter.ts`: `es`, `ES`, `none`, missing, unknown, and a real country with no signatures. `withFilter` keeps `utm_source`.
 
-## 7. The page
+## 7. The pages
+
+The list, `/{locale}/guestbook/`:
 
 ```text
 ┌──────────────────────────────────────────────┐
 │ Guestbook                                    │
 │ Pasaste por acá: dejá tu firma.              │
+│ ( Firmar el guestbook )                      │
+│                                              │
+│ Firmas                                       │
+│ Ver firmas de  [ Todos                   ▾ ] │
+│ ──────────────────────────────────────────── │
+│ Ana                    Argentina · dic 2026  │
+│ Llegué por tu nota sobre la UI vieja.        │
+│ ──────────────────────────────────────────── │
+│ ¿Querés que saque tu firma? Escribime.       │
+└──────────────────────────────────────────────┘
+```
+
+The sign page, `/{locale}/guestbook/sign/`:
+
+```text
+┌──────────────────────────────────────────────┐
+│ ← Guestbook                                  │
+│ Firmá el guestbook                           │
+│ Una nota corta alcanza. La leo antes de      │
+│ publicarla.                                  │
 │                                              │
 │ Nombre                                       │
 │ [                                          ] │
@@ -263,17 +287,24 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 │ [                                          ] │
 │ ( Firmar )                                   │
 │ Privacidad: guardo lo que escribís y la      │
-│ fecha. Contra los bots uso Turnstile…        │
-│                                              │
-│ Firmas                                       │
-│ Ver firmas de  [ Todos                   ▾ ] │
-│ ──────────────────────────────────────────── │
-│ Ana                    Argentina · dic 2026  │
-│ Llegué por tu nota sobre la UI vieja.        │
-│ ──────────────────────────────────────────── │
-│ ¿Querés que saque tu firma? Escribime.       │
+│ fecha. Contra los bots uso Cloudflare…       │
 └──────────────────────────────────────────────┘
 ```
+
+The same page after sending:
+
+```text
+┌──────────────────────────────────────────────┐
+│ ¡Gracias por firmar!                         │
+│ Tu firma está en revisión: la leo antes de   │
+│ publicarla.                                  │
+│                                              │
+│ ( Volver al guestbook )                      │
+└──────────────────────────────────────────────┘
+```
+
+- The list's button is a plain link, so it works without JavaScript.
+- The sign page hangs from the guestbook with the slug `sign` in both languages. It is `noindex` and out of the sitemap, and the language switch goes to the other language's sign page. With the guestbook off it is not built.
 
 ### The form
 
@@ -285,7 +316,8 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 | Send, with errors | Each error appears under its field, and focus goes to the first one |
 | Typing after an error | That field is checked again |
 | Send, all good | The fields and the button are locked, and the button says "Enviando…" |
-| Saved | The message replaces the form and gets the focus. `track('guestbook_sign')` |
+| Saved | The thank-you view replaces the back link, title and form, and gets the focus, so it is spoken. `track('guestbook_sign')` |
+| Reload after saving | The URL has not changed: the form comes back, with no thank-you view |
 | Failed | A general message in a `role="alert"`. Everything typed stays |
 
 - While sending, nothing can be typed: it would not be part of what is sent.
@@ -323,10 +355,10 @@ Only existing tokens. **No new color for errors:** the site has none, and the de
 
 Fields use `--color-surface`, `--color-border`, `--radius-md`, `--tap-min` as minimum height, and `--text-md`, which avoids the automatic zoom on iPhone.
 
-### Privacy and permissions of the page
+### Privacy and permissions of the pages
 
 - The form and list containers carry the class `ph-no-capture`, which PostHog's recorder leaves out.
-- `GuestbookPage.astro` allows Turnstile on this page only:
+- `GuestbookSignPage.astro` allows Turnstile on the sign pages only. The list does not:
 
 ```ts
 Astro.csp?.insertScriptResource('https://challenges.cloudflare.com');
@@ -382,14 +414,14 @@ Done. The site is rebuilding, it takes a few minutes.
 
 `tests/dist.test.mjs` already checks `dist/`. Add:
 
-- Mode `off`: no guestbook page, no footer link, nothing in the sitemap.
-- Mode `on`: both pages exist, are linked after Uses, are in the sitemap, and point to each other.
+- Mode `off`: no guestbook pages, no footer link, nothing in the sitemap.
+- Mode `on`: both list pages exist, are linked after Uses, are in the sitemap, and point to each other. Both sign pages exist and are not in the sitemap.
 - `dist/` never contains the sample signatures.
-- Only the guestbook pages allow `challenges.cloudflare.com`.
+- Only the two sign pages allow `challenges.cloudflare.com`.
 
 `test:dist` has to know which mode the build used. Its command becomes `node --env-file-if-exists=.env --test tests/dist.test.mjs`, and it asks `config.ts`, so test and build decide the same way.
 
-Three new scripts show and check the full page without real data. They build in `dist-sample/` (ignored by git), so a deploy can never pick it up:
+Three new scripts show and check the full pages without real data. They build in `dist-sample/` (ignored by git), so a deploy can never pick it up:
 
 | Script | Runs |
 |---|---|
@@ -399,7 +431,7 @@ Three new scripts show and check the full page without real data. They build in 
 
 `preview:guestbook` runs the real Worker with a local D1. It needs the table (`npx wrangler d1 migrations apply guestbook --local`) and a `.dev.vars` file with Turnstile's test secret.
 
-`test:guestbook-dist` checks: the order, the months in both languages, that `<b>` appears as text, the link attributes, `ph-no-capture`, and the counts in the filter.
+`test:guestbook-dist` checks: the order, the months in both languages, that `<b>` appears as text, the link attributes, `ph-no-capture`, and the counts in the filter. Also that the list has the button and no form, that the sign page is `noindex` with its own canonical, language link and back link, and that the thank-you view starts hidden.
 
 **By hand, before publishing:**
 
@@ -438,7 +470,10 @@ Draft. The owner sets the final wording. The copy already in the product spec (�
 | List heading | Firmas | Signatures |
 | Filter label | Ver firmas de | Show signatures from |
 | Filter, spoken | {n} firmas / 1 firma | {n} signatures / 1 signature |
-| Meta description | Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
+| Back link, sign page | ← Guestbook | ← Guestbook |
+| Meta title, sign page | Firmá el guestbook | Sign the guestbook |
+| Meta description, sign page | Dejá una nota corta en el guestbook. La leo antes de publicarla. | Leave a short note in the guestbook. I read it before it goes up. |
+| Meta description, list | Guestbook de Juan Ignacio Werkalec: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país. | Juan Ignacio Werkalec's guestbook: leave a short note and read the ones left by people who stopped by, filtered by country. |
 | Colophon, Deploy row | Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /, pasa la analítica y recibe las firmas del guestbook. | Static files served from the edge; a tiny Worker picks the language on /, relays analytics and receives guestbook signatures. |
 
 The email and the terminal command are in English, like the rest of the repo's tools.
@@ -447,7 +482,8 @@ The email and the terminal command are in English, like the rest of the repo's t
 
 | File | Change |
 |---|---|
-| `src/i18n/routeMap.ts` | `guestbook: { es: 'guestbook', en: 'guestbook' }` |
+| `src/i18n/routeMap.ts` | `guestbook: { es: 'guestbook', en: 'guestbook' }`, the `sign` slug, and the sign pages in `unindexedPaths()` |
+| `src/i18n/routes.ts` | `guestbookSignPaths()` |
 | `src/components/pages/sectionPages.ts` | Add the page |
 | `src/pages/[locale]/[section].astro` | Skip it when `hasGuestbook` is false, like Changelog |
 | `src/components/SiteFooter.astro` | Link after Uses, when `hasGuestbook`. The second row spans both columns, so it fits on one line |
@@ -536,7 +572,7 @@ Checked with `npm run preview:guestbook`.
 
 | # | Must be true |
 |---|---|
-| B1 | A valid signature is saved once, as `pending`, with clean values, and the thank-you message replaces the form |
+| B1 | A valid signature is saved once, as `pending`, with clean values, and the thank-you view replaces the form page |
 | B2 | The new signature does not appear in the list, not even for its author |
 | B3 | Each invalid field shows its own error next to it, and nothing typed is lost |
 | B4 | With the Worker stopped, or with Turnstile's "always fails" test key, there is an error, the text stays, and a retry is possible |
@@ -572,7 +608,7 @@ Checked with `npm run guestbook -- --local`. The rebuild request is covered by t
 | # | Must be true |
 |---|---|
 | E1 | HTML in a name or note appears as text. A link or email inside a note is not clickable |
-| E2 | Only the two guestbook pages allow `challenges.cloudflare.com`, and its script loads only after touching the form |
+| E2 | Only the two sign pages allow `challenges.cloudflare.com`, and its script loads only after touching the form |
 | E3 | The three analytics events carry nothing a signer wrote: no name, note, country or website. The page's URL may include the chosen filter |
 | E4 | No key, token, private address or real signature is in the repo or in `dist/` |
 | E5 | If D1 does not answer, the build fails and says why, without showing the token |
