@@ -107,7 +107,7 @@ Visitors sign, the owner approves from the terminal. Design: `docs/specs/guestbo
 
 **Setup, in this order:**
 
-1. Create the database. Wrangler then asks "Would you like Wrangler to add it on your behalf?", with yes as the default: **answer No**. A yes proposes another binding name and adds a second entry, so `GUESTBOOK_DB` keeps the all-zero ID. Paste the new ID into the `database_id` of the existing `GUESTBOOK_DB` entry, replacing the zeros. Keep the names `guestbook` and `GUESTBOOK_DB`.
+1. Create the database. Wrangler then asks "Would you like Wrangler to add it on your behalf?", with yes as the default: **answer No**. A yes proposes another binding name and adds a second entry, so `GUESTBOOK_DB` never gets the new ID. Set the new ID as the `database_id` of the `GUESTBOOK_DB` entry. Keep the names `guestbook` and `GUESTBOOK_DB`.
 
    ```sh
    npx wrangler d1 create guestbook

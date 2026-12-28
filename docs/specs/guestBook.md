@@ -113,7 +113,7 @@ The rest of the copy is in section 10 of `guestbook-dev-spec.md`.
 
 ## 7. Edge cases
 
-- **Double submit:** the button is disabled while sending, and the same browser should not be able to send the same note twice in a row.
+- **Double submit:** the button is disabled while sending, and the same browser should not be able to send the same name and note twice in a row.
 - **Sending fails:** the visitor sees an error, keeps what they wrote and can try again.
 - **Spam and bots:** Juan should not get 200 bot alerts, even if nothing is published without approval. Protection must be invisible to visitors (no annoying captcha).
 - **A link or an email inside the note:** shown as plain text, never turned into a link.
@@ -137,9 +137,7 @@ The rest of the copy is in section 10 of `guestbook-dev-spec.md`.
 - **Few signatures at first:** the page has to work empty or with 2 or 3. No big counts and no "X people signed" in the header.
 - **Slow approvals:** if weekly reviews slip, "I read it before it goes up" starts to work against the site.
 
-## 10. Open, to settle in the implementation plan
+## 10. Settled after this spec
 
-- Where signatures are stored.
-- Whether the page stays static and is regenerated, or is rendered on request. Today every page is static HTML on Cloudflare Workers.
-- How Juan is notified, and how he approves, discards and takes down signatures.
-- How spam protection works.
+- **Where signatures are stored, and whether the page stays static:** `docs/adr/0004-guestbook-storage-and-rendering.md`.
+- **How Juan is notified, how he approves, discards and takes down signatures, and how spam protection works:** `docs/adr/0005-guestbook-submission-and-review.md`.

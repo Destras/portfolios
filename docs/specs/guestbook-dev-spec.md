@@ -38,7 +38,7 @@ One module, `config.ts`, decides this for the whole site.
 
 Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_TOKEN`, `PUBLIC_TURNSTILE_SITE_KEY`.
 
-`GUESTBOOK_SAMPLE` is read from `process.env` only. Astro does not copy `.env` there, so it cannot be left on by accident in that file.
+`GUESTBOOK_SAMPLE` is read from `process.env` only. Astro does not copy `.env` there, so it cannot be left on by accident in that file. If it is left on in the shell, a build that does not go to `dist-sample/` stops with an error before writing anything (`command.ts`).
 
 "`astro dev`" means the Astro command, not `import.meta.env.DEV`: that follows `NODE_ENV`, so a build with `NODE_ENV=development` would publish the made-up signatures. An integration in `astro.config.mjs` (`command.ts`) hands the command to `mode.ts` as `__ASTRO_COMMAND__`, and a missing value does not count as dev. `mode.ts` gathers the values, calls `config.ts`, and exports the result and `hasGuestbook`.
 
@@ -48,12 +48,12 @@ Build values: `GUESTBOOK_ACCOUNT_ID`, `GUESTBOOK_DATABASE_ID`, `GUESTBOOK_READ_T
 |---|---|---|
 | `migrations/0001_signatures.sql` | Data | The table |
 | `src/lib/guestbook/config.ts` | **Logic** | Section 1 |
-| `src/lib/guestbook/command.ts` | **Logic** | Whether the Astro command is `dev`, and the integration that passes it on |
+| `src/lib/guestbook/command.ts` | **Logic** | Whether the Astro command is `dev`, where a sample build may go, and the integration that applies both |
 | `src/lib/guestbook/mode.ts` | Glue | Section 1 for the site: calls `config.ts`. `hasGuestbook` |
 | `src/lib/guestbook/rules.ts` | **Logic** | Cleaning and validating fields |
 | `src/lib/guestbook/countries.ts` | **Logic** | Codes and translated names |
 | `src/lib/guestbook/d1.ts` | **Logic** | Reading approved rows over HTTP |
-| `src/lib/guestbook/loader.ts` | Glue | Astro loader: asks `mode.ts`, then `d1.ts` or `samples.ts` |
+| `src/lib/guestbook/loader.ts` | **Logic** | Astro loader: takes the mode and the reader of approved rows, and fills the collection from it or from `samples.ts` |
 | `src/lib/guestbook/samples.ts` | Data | Made-up signatures |
 | `src/lib/guestbook/list.ts` | **Logic** | Order and counts per country |
 | `src/lib/guestbook/filter.ts` | **Logic** | URL parameter to filter, and back |
@@ -218,7 +218,7 @@ FROM signatures WHERE status = 'approved'
 - An authorization error (401 or 403) is not retried.
 - The error message never includes the token.
 
-The loader calls it **before** `store.clear()`, then stores each row through `parseData()` with a Zod schema. The collection is `guestbook` in `src/content.config.ts`. In mode `off` it stores nothing.
+The loader calls it **before** `store.clear()`, then stores each row through `parseData()` with a Zod schema. The collection is `guestbook` in `src/content.config.ts`, which gives the loader the mode of `mode.ts` and `fetchApproved`. In mode `off` it stores nothing.
 
 `npm run check` also runs the loader, so with the values in `.env` it reads D1 too. It never writes.
 
@@ -241,6 +241,8 @@ The loader calls it **before** `store.clear()`, then stores each row through `pa
 ### Tests
 
 - `config.ts`: each row of section 1. The error names the missing values and never shows the ones present.
+- `command.ts`: only `dev` counts as dev. A sample build into any folder but `dist-sample/` throws; other builds and commands do not.
+- `loader.ts`: `off` and `sample` never read D1, approved rows replace the old entries, and a failed read throws and leaves the entries as they were.
 - `d1.ts`: a good answer, zero rows, success on the third try, three failures, `success: false`, 401 without retries, and no token in the message.
 - `countries.ts`: 249 unique codes, a name for each in both languages, and `España` sorted among the E.
 - `list.ts`: order with equal dates, counts, "No country" last, and an empty list.
@@ -421,7 +423,7 @@ Done. The site is rebuilding, it takes a few minutes.
 
 `test:dist` has to know which mode the build used. Its command becomes `node --env-file-if-exists=.env --test tests/dist.test.mjs`, and it asks `config.ts`, so test and build decide the same way.
 
-Three new scripts show and check the full pages without real data. They build in `dist-sample/` (ignored by git), so a deploy can never pick it up:
+Three new scripts show and check the full pages without real data. They build in `dist-sample/` (ignored by git), and a sample build into any other folder fails, so a deploy can never pick it up:
 
 | Script | Runs |
 |---|---|
@@ -494,8 +496,9 @@ The email and the terminal command are in English, like the rest of the repo's t
 | `tsconfig.json` | Leave `dist-sample/` out of the type check |
 | `src/worker.ts` | The new path, and `ctx` |
 | `wrangler.jsonc` | Below |
-| `package.json` | Scripts `guestbook`, `build:guestbook-sample`, `test:guestbook-dist` and `preview:guestbook`, and the new `test:dist` command |
-| `.gitignore` | `dist-sample/`, `.dev.vars` |
+| `package.json` | Scripts `guestbook`, `build:guestbook-sample`, `test:guestbook-dist`, `preview:guestbook` and `test:e2e`, the new `test:dist` command, and `@playwright/test` |
+| `playwright.config.mjs`, `tests/e2e/` | New: the end-to-end tests |
+| `.gitignore` | `dist-sample/`, `.dev.vars`, `test-results/` |
 | `docs/guides/tracking.md` | The three new events |
 | Skills `portfolio-init`, `portfolio-deploy` and the data map | Remove the owner's `wrangler.jsonc` entries in a fork, and explain how to turn the guestbook on |
 
@@ -527,7 +530,7 @@ Worker secrets: `TURNSTILE_SECRET`, `GUESTBOOK_EMAIL_TO`, `GUESTBOOK_EMAIL_FROM`
 
 These need the owner's Cloudflare account:
 
-1. Create the database: `npx wrangler d1 create guestbook`. When wrangler offers to add the binding (yes by default), answer **No**: it would add a second entry. Paste the ID into the existing `GUESTBOOK_DB` entry of `wrangler.jsonc`, replacing the zeros.
+1. Create the database: `npx wrangler d1 create guestbook`. When wrangler offers to add the binding (yes by default), answer **No**: it would add a second entry. Set the ID as the `database_id` of the `GUESTBOOK_DB` entry of `wrangler.jsonc`.
 2. Create the table: `npx wrangler d1 migrations apply guestbook --remote`.
 3. Create a Turnstile widget of type **Invisible**, listing the hostname where the site is really live: the `workers.dev` one until the custom domain is attached. A new hostname has to be added to the widget.
 4. **Prerequisite: a domain on Cloudflare DNS, in the same account.** In Email Service, add it as the sending domain and verify the destination address. Without the domain, skip this item and the two email secrets: signatures are still saved and can be reviewed, and only the notice fails, in the Worker's logs. If the domain has no DMARC record, Cloudflare adds one with `p=reject`: when other services send email from the domain, review it first. **Do not enable Email Routing:** it would replace the domain's current email settings.
@@ -576,7 +579,7 @@ Checked with `npm run preview:guestbook`.
 | B3 | Each invalid field shows its own error next to it, and nothing typed is lost |
 | B4 | With the Worker stopped, or with Turnstile's "always fails" test key, there is an error, the text stays, and a retry is possible |
 | B5 | A double click, or a retry of the same attempt, leaves one row and sends one email |
-| B6 | The same note twice in a row is not sent again |
+| B6 | The same name and note twice in a row are not sent again |
 | B7 | A filled trap field, a false token, or the sixth attempt in a minute saves nothing and sends nothing |
 | B8 | Exactly one email per saved signature, with its content |
 
