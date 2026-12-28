@@ -8,6 +8,7 @@ import NowPage from './NowPage.astro';
 import WritingPage from './WritingPage.astro';
 import ChangelogPage from './ChangelogPage.astro';
 import AboutPage from './AboutPage.astro';
+import GuestbookPage from './GuestbookPage.astro';
 
 /**
  * Section key → page component, rendered by src/pages/[locale]/[section].astro.
@@ -24,6 +25,7 @@ export const sectionPages = {
 	now: NowPage,
 	writing: WritingPage,
 	changelog: ChangelogPage,
+	guestbook: GuestbookPage,
 } as const satisfies Partial<Record<SectionKey, unknown>>;
 
 export type PageKey = keyof typeof sectionPages;

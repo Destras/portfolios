@@ -1,4 +1,4 @@
-/** DOM listeners that turn clicks, scroll and visible time into `track()` calls. The decisions are in rules.ts. */
+/** DOM listeners that turn clicks, scroll, visible time and a saved signature into `track()` calls. The decisions are in rules.ts. */
 import { track } from './index';
 import { fallbackClickEvent, linkLabel, newThresholds, propsFromDataset, scrollPercent } from './rules';
 
@@ -43,6 +43,8 @@ export function setupGlobalListeners(): void {
 		addEventListener(type, markInteraction, { passive: true, capture: true });
 	}
 	document.addEventListener('click', onClick, { capture: true });
+	// Sent by GuestbookForm.astro after a save. The event carries nothing, and nothing is read from it.
+	document.addEventListener('guestbook:signed', () => track('guestbook_sign'));
 }
 
 let pageReady = false;

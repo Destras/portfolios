@@ -33,6 +33,19 @@ The site can send visits, conversion clicks, scroll depth, engaged time, Web Vit
 
 Not using PostHog? Leave the key unset and delete the "Analytics" row of `colophon.rows` in `src/i18n/en.ts` and `src/i18n/es.ts` (and one `ColophonRow` from the tuple in `src/i18n/types.ts`).
 
+## Guestbook (optional)
+
+A page where visitors leave a short note. It is saved as pending and appears on the site only after you approve it. It needs your own Cloudflare D1 database and Turnstile widget, plus a domain on Cloudflare DNS if you want an email for each signature; without the four build values it is off, with no page and no link. `/portfolio-deploy` walks through the setup.
+
+Review signatures from the terminal. The `--` before an option is required: without it `npm run guestbook --local` opens the real database.
+
+| Command | Action |
+| :-- | :-- |
+| `npm run guestbook` | Approve or discard the pending signatures |
+| `npm run guestbook -- --published` | List the published ones, to take one down |
+| `npm run guestbook -- --rebuild` | Ask for a rebuild again, if the last request failed |
+| `npm run guestbook -- --local` | Review the local test database; never rebuilds |
+
 ## 🧞 Commands
 
 All commands are run from the root of the project, from a terminal:
@@ -47,6 +60,10 @@ All commands are run from the root of the project, from a terminal:
 | `npm test`                | Run the unit tests                               |
 | `npm run test:dist`       | Test the built `dist/` (run after build)         |
 | `npm run preview:cf`      | Build and preview on the Workers runtime         |
+| `npm run guestbook`       | Review guestbook signatures (see Guestbook)      |
+| `npm run build:guestbook-sample` | Build with made-up signatures into `dist-sample/` |
+| `npm run test:guestbook-dist` | Build the sample site and test it            |
+| `npm run preview:guestbook` | Build the sample site and run it with the Worker |
 | `npm run deploy`          | Build and publish to Cloudflare Workers          |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |

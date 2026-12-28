@@ -9,6 +9,8 @@ import { site } from '../src/data/site.ts';
 import { detailTitle, homeTitle } from '../src/lib/page-meta.ts';
 import { detailBases, routes } from '../src/i18n/routeMap.ts';
 import { parseChangelog } from '../src/lib/changelog.ts';
+import { guestbookMode } from '../src/lib/guestbook/config.ts';
+import { samples } from '../src/lib/guestbook/samples.ts';
 import { en } from '../src/i18n/en.ts';
 import { es } from '../src/i18n/es.ts';
 
@@ -479,5 +481,32 @@ test('internal links of the changelog point to built pages', { skip: changelog.l
 	for (const l of locales) {
 		const main = readDist(`${changelogPath(l).slice(1)}index.html`).match(/<main[\s\S]*<\/main>/)[0];
 		for (const [, href] of main.matchAll(/href="(\/[^"]*)"/g)) assert.ok(existsSync(join(dist, href, 'index.html')), href);
+	}
+});
+
+// The same decision as the build: `test:dist` loads .env, like Astro does.
+const guestbookOn = guestbookMode(process.env, { dev: false, sample: false }).mode === 'on';
+const guestbookPath = (l) => `/${l}/${routes.guestbook[l]}/`;
+
+test('the guestbook is built, linked after Uses and in the sitemap only when it is on', () => {
+	for (const [l, other] of [['es', 'en'], ['en', 'es']]) {
+		const home = readDist(`${l}/index.html`);
+		const links = [...home.match(/<footer[\s\S]*<\/footer>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+		const afterUses = links[links.indexOf(`/${l}/${routes.uses[l]}/`) + 1];
+		assert.equal(existsSync(join(dist, guestbookPath(l), 'index.html')), guestbookOn, l);
+		assert.equal(links.includes(guestbookPath(l)), guestbookOn, `${l} footer`);
+		assert.equal(afterUses === guestbookPath(l), guestbookOn, `${l} footer order`);
+		assert.ok(!navOf(home).includes(guestbookPath(l)), `${l} nav`);
+		assert.equal(readDist('sitemap-0.xml').includes(`${site.url}${guestbookPath(l)}<`), guestbookOn, `${l} sitemap`);
+		if (guestbookOn) assert.ok(readDist(`${guestbookPath(l).slice(1)}index.html`).includes(`hreflang="${other}" href="${site.url}${guestbookPath(other)}"`), `${l} hreflang`);
+	}
+	const allowTurnstile = distHtmlFiles().filter((f) => readDist(f).includes('challenges.cloudflare.com'));
+	assert.deepEqual(allowTurnstile.sort(), guestbookOn ? ['en', 'es'].map((l) => `${guestbookPath(l).slice(1)}index.html`) : []);
+});
+
+test('no sample signature is ever in dist/', () => {
+	for (const f of distHtmlFiles()) {
+		const html = readDist(f);
+		for (const { name } of samples) assert.ok(!html.includes(name), `${f}: ${name}`);
 	}
 });

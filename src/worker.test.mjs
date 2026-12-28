@@ -100,3 +100,60 @@ test('wrangler.jsonc sends the ingest path to the Worker', async () => {
 	const runWorkerFirst = config.match(/"run_worker_first":\s*(\[[^\]]*\])/)?.[1] ?? '[]';
 	assert.ok(JSON.parse(runWorkerFirst).includes(`${INGEST_PATH}/*`), runWorkerFirst);
 });
+
+test('the router sends /api/guestbook to the guestbook, and lookalikes to the assets binding', async () => {
+	const env = { ASSETS: { fetch: async () => new Response('asset') } };
+	const ctx = { waitUntil() {} };
+	// Without the D1 binding the guestbook answers 404: enough to tell who answered.
+	const res = await worker.fetch(request('https://example.com/api/guestbook?x=1', { method: 'POST', body: '{}' }), env, ctx);
+	assert.equal(res.status, 404);
+	assert.equal(res.headers.get('cache-control'), 'no-store');
+	for (const path of ['/api/guestbook-x', '/api/guestbook/', '/api/guestbook/1', '/api', '/en/api/guestbook']) {
+		assert.equal(await (await worker.fetch(request(`https://example.com${path}`), env, ctx)).text(), 'asset', path);
+	}
+});
+
+test('a signature goes through the router with the real fetch and ctx', async (t) => {
+	// Cloudflare's fetch throws "Illegal invocation" when it is called as a method of another object.
+	t.mock.method(globalThis, 'fetch', async function () {
+		assert.ok(this === undefined || this === globalThis, 'fetch called as a method');
+		return Response.json({ success: true });
+	});
+	const waiting = [];
+	const sent = [];
+	const statement = { bind: () => statement, first: async () => ({ pending: 0 }), run: async () => ({ meta: { changes: 1 } }) };
+	const env = {
+		ASSETS: { fetch: async () => new Response('asset') },
+		GUESTBOOK_DB: { prepare: () => statement },
+		GUESTBOOK_EMAIL: { send: async (message) => void sent.push(message) },
+		TURNSTILE_SECRET: 'x',
+		GUESTBOOK_EMAIL_TO: 'to@example.com',
+		GUESTBOOK_EMAIL_FROM: 'from@example.com',
+	};
+	const body = JSON.stringify({ submissionId: crypto.randomUUID(), name: 'Ana', note: 'Hola', token: 'x' });
+	const headers = { Origin: 'https://example.com', 'Content-Type': 'application/json' };
+	const res = await worker.fetch(request('https://example.com/api/guestbook', { method: 'POST', headers, body }), env, {
+		waitUntil: (promise) => void waiting.push(promise),
+	});
+	assert.equal(res.status, 201);
+	assert.equal(waiting.length, 1);
+	await Promise.all(waiting);
+	assert.equal(sent.length, 1);
+});
+
+test('wrangler.jsonc has the guestbook path with all its bindings, or nothing of the guestbook', async () => {
+	const { readFileSync } = await import('node:fs');
+	const { GUESTBOOK_PATH } = await import('./worker/guestbook.ts');
+	const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+	const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
+	const paths = config.assets.run_worker_first;
+	const parts = [paths.includes(GUESTBOOK_PATH), 'd1_databases' in config, 'ratelimits' in config, 'send_email' in config];
+	// A fork: portfolio-init removes the four together, so none of the owner's account is left.
+	if (!parts.includes(true)) return assert.deepEqual(paths, ['/', '/relay/*']);
+	assert.deepEqual(paths, ['/', '/relay/*', GUESTBOOK_PATH]);
+	assert.equal(config.d1_databases[0].binding, 'GUESTBOOK_DB');
+	assert.equal(config.d1_databases[0].migrations_dir, 'migrations');
+	assert.equal(config.ratelimits[0].name, 'GUESTBOOK_LIMIT');
+	assert.deepEqual(config.ratelimits[0].simple, { limit: 5, period: 60 });
+	assert.equal(config.send_email[0].name, 'GUESTBOOK_EMAIL');
+});

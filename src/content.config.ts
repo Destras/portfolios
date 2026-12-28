@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { guestbookLoader } from './lib/guestbook/loader.ts';
 
 /**
  * Work rows of the projects page (design/pages/projects.md, D-P8).
@@ -118,4 +119,17 @@ const notes = defineCollection({
 		.strict(),
 });
 
-export const collections = { projects, experiences, projectDetails, experienceDetails, caseStudies, notes };
+/** Approved signatures of the guestbook (ADR 0004), read at build time. Empty when the guestbook is off. */
+const guestbook = defineCollection({
+	loader: guestbookLoader,
+	schema: z.object({
+		id: z.number().int(),
+		name: z.string().min(1),
+		country: z.string().length(2).nullable(),
+		note: z.string().min(1),
+		website: z.url({ protocol: /^https?$/ }).nullable(),
+		createdAt: z.iso.datetime(),
+	}),
+});
+
+export const collections = { projects, experiences, projectDetails, experienceDetails, caseStudies, notes, guestbook };

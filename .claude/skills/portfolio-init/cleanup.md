@@ -20,6 +20,8 @@ Build the confirmation list from the repo, not from this file: name every work e
 | Process files | Delete exactly the files probe 3 lists, or, when it printed `PROBE3: no owner history`, the files the forker confirmed one by one as the previous owner's (the previous owner's `design/`, `docs/`, `TODO.md`, and `.claude/skills/implement-page/`, which needs `design/`), then remove any of those folders left empty. Never `rm -rf` the folders: a file the forker added there stays. |
 | `README.md` | Replace the whole file with the template below. |
 | `LICENSE` | Keep the file and its existing copyright line: the MIT License requires it. The forker may add their own `Copyright (c) <year> <name>` line below it. |
+| Guestbook setup | In `wrangler.jsonc`, delete the `d1_databases`, `ratelimits` and `send_email` entries, comments included, and remove `"/api/guestbook"` from `assets.run_worker_first`. They belong to the previous owner's Cloudflare account. All four go together (`npm test` checks it). If `assets` is then the last entry of the file, delete the comma after its closing brace: `npm test` reads the file with `JSON.parse`. In the comment above `main`, replace ``, proxies `/relay/*` to PostHog and receives signatures at `/api/guestbook`.`` with `` and proxies `/relay/*` to PostHog.`` The code stays: without the build values the guestbook is off, and `portfolio-deploy` explains how to turn it on. In resume mode, apply this row when probe 4 has an undismissed hit. |
+| Guestbook local files | If they exist, delete `.dev.vars` and `.wrangler/`, and delete the `GUESTBOOK_*` and `PUBLIC_TURNSTILE_SITE_KEY` lines of `.env`, only when the forker says they are not theirs. Git ignores all three, so a fresh clone has none. |
 | Code examples | Apply the table below, so the leftover grep is clean. |
 
 Not deleted here: `og.png`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`. Step 6 overwrites them in place, so the site is never without them. List them in the confirmation as "replaced with yours in a later step".
@@ -95,6 +97,7 @@ Rows that the previous owner wrote in first person about their own process. Draf
 | `colophon.meta.description` and `colophon.lead` | `Cómo está hecho este sitio, capa por capa, y por qué se eligió cada pieza.` | `How this site is built, layer by layer, and why each piece was picked.` |
 | Row `Estilos` / `Styles`, `why` | `Sin frameworks: cada color y cada medida sale de un token, con temas de color y modo noche.` | `No framework: every color and every size comes from a token, with color themes and a dark mode.` |
 | Row `Diseño` / `Design`: `tech`, `why` | `Plantilla de código abierto` · `Parto de un portfolio de código abierto; el contenido y los colores son míos.` | `Open-source template` · `It started as an open-source portfolio; the content and colors are mine.` |
+| Row `Deploy`, `why` | `Archivos estáticos servidos desde el edge; un Worker mínimo elige el idioma en /.` | `Static files served from the edge; a tiny Worker picks the language on /.` |
 | Row `Implementación` / `Build`, `why` | `Personalicé el sitio con las skills del repo: preguntan por el contenido y escriben el código.` | `I personalized the site with the repo's skills: they ask about the content and write the code.` |
 
 ## Skipped pages

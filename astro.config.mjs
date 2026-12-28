@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import { createHash } from 'node:crypto';
 import { unindexedPaths } from './src/i18n/routeMap.ts';
 import { site } from './src/data/site.ts';
+import { commandIntegration } from './src/lib/guestbook/command.ts';
 import { themeBootstrap } from './src/scripts/themeBootstrap.ts';
 
 // Hash of the is:inline pre-paint script, which Astro's CSP doesn't hash on its own.
@@ -92,6 +93,7 @@ export default defineConfig({
   markdown: { syntaxHighlight: false },
 
   integrations: [
+      commandIntegration(),
       sitemap({
           // Only canonical 200 pages: `/` is a 307 to /es/ or /en/ (src/worker.ts), unindexed sections are noindex,
           // and /notrack/ is the owner's opt-out switch (src/pages/notrack.astro).

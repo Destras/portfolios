@@ -20,7 +20,7 @@ git remote get-url origin
 grep -n "name: '" src/data/site.ts
 ```
 
-Then run the three owner-trace probes below, from the repo root, and pick the mode from their output, never by asking.
+Then run the four owner-trace probes below, from the repo root, and pick the mode from their output, never by asking.
 
 ### Owner-trace probes
 
@@ -52,6 +52,14 @@ Each prints the previous owner's content still in the repo; no output means none
 
    In **Fresh** mode, show that list in step 3 and have the forker confirm each file individually as theirs (kept) or the previous owner's (deleted with the rest). In **Re-run** (or Resume) mode, treat probe 3 as clean only after showing the list and asking once whether any of it is the previous owner's; delete only what they name, after one yes.
 
+4. **Guestbook entries**: the Cloudflare database, rate limit, email binding and path of the guestbook:
+
+   ```sh
+   grep -nE '"(d1_databases|ratelimits|send_email)"|"/api/guestbook"' wrangler.jsonc
+   ```
+
+   The entries do not say whose account they are, so ask: "Is this guestbook setup yours, on your own Cloudflare account?" A yes dismisses the hits. Otherwise they are the previous owner's.
+
 ### Mode
 
 | Mode | Observable | Path |
@@ -72,7 +80,7 @@ Continue only on an explicit yes in this conversation. Anything else ("no", "par
 
 ## 2. Identity interview
 
-Read the current values first (`src/data/site.ts`, and in both dictionaries the `home`, `about`, `site.footer`, `projects.meta`, `styleguide.meta`, `colophon` keys). In fresh mode every value is the previous owner's: ask every topic. In resume mode, skip the topics whose values are already the forker's.
+Read the current values first (`src/data/site.ts`, and in both dictionaries the `home`, `about`, `site.footer`, `projects.meta`, `styleguide.meta`, `guestbook.meta`, `colophon` keys). In fresh mode every value is the previous owner's: ask every topic. In resume mode, skip the topics whose values are already the forker's.
 
 Topics, one per message:
 
@@ -97,6 +105,7 @@ Topics, one per message:
 - `site.footer.signoff`: their line, or, when skipped, a neutral one from the city (`Hecho en <city>.` / `Made in <city>.`). It cannot be empty: the footer prints `<updated> · <signoff>`.
 - `projects.meta.description`: an opening with their name and job title only (`Proyectos y experiencia de <name>, <job title>.`); `portfolio-work` extends it once entries exist.
 - `styleguide.meta.description`: `Los tokens y estilos base de este sitio.` / `The tokens and base styles of this site.`
+- `guestbook.meta.description`: `Guestbook de <name>: dejá una nota corta y leé las de quienes ya pasaron por el sitio, filtradas por país.` / `<name>'s guestbook: leave a short note and read the ones left by people who stopped by, filtered by country.` (in the forker's register).
 - Colophon: the rows and lead that claim the previous owner's own choices, rewritten so nothing claims work the forker didn't do (drafts in [cleanup.md](cleanup.md), "Colophon").
 
 **Write** after approval: `site.ts` (also replace the `cvHref` doc comment with `Path of the CV in public/, or null = no CV: links are not rendered.`) and the dictionary keys above, in both locales. `cvHref` itself changes in steps 3 and 6; leave `themeColor` to `portfolio-theme`.
@@ -143,7 +152,7 @@ Chain `portfolio-theme` with the question "Keep the current themes (Salvia and B
 
 ## 8. Final check
 
-Run the three owner-trace probes (step 0–1) and the success checks below. A hit in the previous owner's data or prose gets fixed (rewrite it in both locales, with approval when it is prose); a listed upstream asset gets regenerated (step 6.2); listed process files get deleted after showing them and one yes, as in step 3. A hit that is the forker's own data is dismissed one by one, never by dropping the term, and you tell them which. Report done only when every check passes. Commit only if the forker asks.
+Run the four owner-trace probes (step 0–1) and the success checks below. A hit in the previous owner's data or prose gets fixed (rewrite it in both locales, with approval when it is prose); a listed upstream asset gets regenerated (step 6.2); listed process files get deleted after showing them and one yes, as in step 3; guestbook entries that are not the forker's get removed (cleanup.md, "Guestbook setup"). A hit that is the forker's own data is dismissed one by one, never by dropping the term, and you tell them which. Report done only when every check passes. Commit only if the forker asks.
 
 ## R. Re-run
 
@@ -165,6 +174,7 @@ git hash-object public/og.png public/favicon.svg public/favicon.ico public/apple
 B=$(git grep -q "name: 'Juan Ignacio Werkalec'" HEAD -- src/data/site.ts 2>/dev/null && echo HEAD || { C=$(git log -1 --format=%H -S"name: 'Juan Ignacio Werkalec'" -- src/data/site.ts 2>/dev/null); test -n "$C" && echo "$C^"; }); if test -z "$B" || ! git rev-parse -q --verify "$B^{commit}" >/dev/null 2>&1; then echo 'PROBE3: no owner history'; else git ls-tree -r --name-only "$B" -- design docs TODO.md .claude/skills/implement-page | while IFS= read -r f; do test -e "$f" && git show "$B:$f" | cmp -s - "$f" && printf '%s\n' "$f"; done; fi   # expect no output: no previous-owner process file left (the forker's own files there stay); `PROBE3: no owner history` means unknown, resolve it as in probe 3
 grep -n "name: '" src/data/site.ts                          # the forker's full name
 test "$(grep -c "kind: '" src/data/home.ts)" -ge 1 && echo featured
+grep -nE '"(d1_databases|ratelimits|send_email)"|"/api/guestbook"' wrangler.jsonc   # expect no output, or only the forker's own guestbook setup
 ls public/*.pdf 2>/dev/null                                 # only the forker's CV, or nothing when cvHref is null
 npm run check && npm test && npm run build && npm run test:dist
 ```

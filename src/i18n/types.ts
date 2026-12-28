@@ -88,6 +88,7 @@ export interface Dictionary {
 			cv: string;
 			now: string;
 			uses: string;
+			guestbook: string;
 			colophon: string;
 			changelog: string;
 			styleguide: string;
@@ -264,6 +265,42 @@ export interface Dictionary {
 		/** The page's h1. */
 		title: string;
 		lead: string;
+	};
+	/** Guestbook page (docs/specs/guestbook-dev-spec.md §10). The signatures live in D1. */
+	guestbook: {
+		meta: PageMeta;
+		/** The page's h1. */
+		title: string;
+		lead: string;
+		fields: { name: string; note: string; notePlaceholder: string; country: string; noCountryOption: string; website: string };
+		send: string;
+		sending: string;
+		/** Spoken by screen readers near the limit. Has {n}. */
+		charactersLeft: string;
+		/** Used when exactly one is left. */
+		characterLeft: string;
+		errors: {
+			nameRequired: string;
+			nameTooLong: string;
+			noteRequired: string;
+			noteTooLong: string;
+			countryInvalid: string;
+			websiteInvalid: string;
+			repeated: string;
+			rateLimited: string;
+			failed: string;
+		};
+		/** Replaces the form after sending. */
+		thanks: string;
+		noScript: string;
+		/** The link goes to Cloudflare's Turnstile Privacy Addendum (external, new tab). */
+		privacy: InlineLink;
+		listHeading: string;
+		/** Replaces the list when there are no signatures. */
+		empty: string;
+		/** `one` and `many` are spoken by screen readers. `many` has {n}. */
+		filter: { label: string; all: string; none: string; one: string; many: string };
+		removal: { text: string; link: string };
 	};
 	styleguide: {
 		meta: PageMeta;
