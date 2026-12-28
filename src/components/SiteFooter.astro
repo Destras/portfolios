@@ -169,6 +169,12 @@ const grams = carbon && new Intl.NumberFormat(locale).format(carbon.gramsPerVisi
 			grid-row: 2;
 		}
 
+		/* Spans both columns, so a long note above doesn't squeeze it. Only as wide as its links, so the carbon link stays clickable. */
+		.site-footer__row--secondary {
+			grid-column: 1 / -1;
+			justify-self: end;
+		}
+
 		.site-footer__note,
 		.site-footer__carbon {
 			grid-column: 1;
