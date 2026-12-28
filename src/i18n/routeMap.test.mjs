@@ -3,6 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { unindexedPaths } from './routeMap.ts';
 
-test('unindexedPaths lists the styleguide in every locale', () => {
-	assert.deepEqual(unindexedPaths().sort(), ['/en/styleguide/', '/es/styleguide/']);
+test('unindexedPaths lists the styleguide and the guestbook sign page in every locale', () => {
+	assert.deepEqual(unindexedPaths().sort(), ['/en/guestbook/sign/', '/en/styleguide/', '/es/guestbook/sign/', '/es/styleguide/']);
 });

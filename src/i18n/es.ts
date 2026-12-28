@@ -240,6 +240,16 @@ export const es: Dictionary = {
 		},
 		title: 'Guestbook',
 		lead: 'Pasaste por acá: dejá tu firma.',
+		cta: 'Firmar el guestbook',
+		sign: {
+			meta: {
+				title: 'Firmá el guestbook',
+				description: 'Dejá una nota corta en el guestbook. La leo antes de publicarla.',
+			},
+			back: '← Guestbook',
+			title: 'Firmá el guestbook',
+			lead: 'Una nota corta alcanza. La leo antes de publicarla.',
+		},
 		fields: {
 			name: 'Nombre',
 			note: 'Nota',

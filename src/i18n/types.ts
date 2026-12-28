@@ -272,6 +272,17 @@ export interface Dictionary {
 		/** The page's h1. */
 		title: string;
 		lead: string;
+		/** The button on the list that leads to the sign page. */
+		cta: string;
+		/** The sign page, under the guestbook: {guestbook}/sign/. */
+		sign: {
+			meta: PageMeta;
+			/** The link back to the list. */
+			back: string;
+			/** The page's h1. */
+			title: string;
+			lead: string;
+		};
 		fields: { name: string; note: string; notePlaceholder: string; country: string; noCountryOption: string; website: string };
 		send: string;
 		sending: string;

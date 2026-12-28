@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import GuestbookSignPage from '../../../components/pages/GuestbookSignPage.astro';
+import { locales, type Locale } from '../../../i18n/locales';
+import { getDictionary } from '../../../i18n/dictionaries';
+import { guestbookSignPaths, routes } from '../../../i18n/routes';
+import { pageTitle } from '../../../lib/page-meta';
+import { hasGuestbook } from '../../../lib/guestbook/mode';
+
+interface Props {
+	locale: Locale;
+}
+
+// The guestbook's sign page: /es/guestbook/sign/, /en/guestbook/sign/. A static file name, so it wins over [slug].astro.
+// Not built while the guestbook is not configured.
+export const getStaticPaths = (() => {
+	if (!hasGuestbook) return [];
+	return locales.map((locale) => ({
+		params: { locale, section: routes.guestbook[locale] },
+		props: { locale },
+	}));
+}) satisfies GetStaticPaths;
+
+const { locale } = Astro.props;
+const { meta } = getDictionary(locale).guestbook.sign;
+const paths = guestbookSignPaths();
+---
+
+<Layout title={pageTitle(meta.title)} description={meta.description} routeKey="guestbook" paths={paths} noindex>
+	<GuestbookSignPage locale={locale} />
+</Layout>
