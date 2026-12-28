@@ -586,8 +586,8 @@ Checked with `npm run guestbook -- --local`. The rebuild request is covered by t
 | F2 | Errors, the thank-you message and the filter result are exposed to screen readers |
 | F3 | It looks right in every theme, day and night, at 375 px and on desktop, with no horizontal scroll |
 | F4 | Only existing design tokens are used, and no object or array literals in props (`.claude/rules/`) |
-| F5 | No errors in the browser console, including the CSP's |
-| F6 | The other pages change only in what section 11 lists: footer link, colophon row and `data-lang-link` |
+| F5 | No errors in the browser console, including the CSP's. Exception accepted by the owner (2026-12-27): the browser logs each failed send by itself, and Turnstile's script may log its own warnings |
+| F6 | The other pages change only in what section 11 lists: footer link, colophon row and `data-lang-link`. Exception accepted by the owner (2026-12-27): the shared section stylesheet grows about 2 KB gzipped, the analytics script 70 bytes, and the CSP gains the hash of the filter's script |
 
 ### G. In production
 
